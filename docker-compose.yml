@@ -1,3 +1,33 @@
+# Local, platform-agnostic stack: PostgreSQL, a one-shot migration step, the API, the worker,
+# both SPAs and a local Stripe stand-in. Nothing here is production infrastructure; the
+# deployment guide (docs/DEPLOYMENT.md) covers real hosting.
+#
+# The values marked "local" are safe defaults for this disposable stack only. Override them in a
+# local .env file (never commit it) or in the environment. Production must set its own secrets.
+
+name: hotel-booking
+
+x-api-environment: &api-environment
+  NODE_ENV: ${NODE_ENV:-development}
+  PORT: "5001"
+  DATABASE_URL: postgres://postgres:postgres@postgres:5432/hotel_booking
+  JWT_SECRET_KEY: ${JWT_SECRET_KEY:-local-compose-jwt-secret-change-me}
+  CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_CLOUD_NAME:-local-compose-cloud}
+  CLOUDINARY_API_KEY: ${CLOUDINARY_API_KEY:-local-compose-key}
+  CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET:-local-compose-secret}
+  # Points the Stripe SDK at the local stand-in. Refused when NODE_ENV=production.
+  STRIPE_API_KEY: ${STRIPE_API_KEY:-sk_test_local_compose}
+  STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-whsec_local_compose}
+  STRIPE_API_BASE: ${STRIPE_API_BASE:-http://stripe-mock:12111}
+  # These must match the published SPA origins, or the API rejects their requests.
+  FRONTEND_URL: ${FRONTEND_URL:-http://localhost:5174}
+  ADMIN_URL: ${ADMIN_URL:-http://localhost:5175}
+  BACKEND_URL: ${BACKEND_URL:-http://localhost:5001}
+  TRUST_PROXY: ${TRUST_PROXY:-1}
+  LOG_FORMAT: ${LOG_FORMAT:-json}
+  LOG_LEVEL: ${LOG_LEVEL:-info}
+  ENABLE_API_DOCS: ${ENABLE_API_DOCS:-true}
+
 services:
   postgres:
     image: postgres:17-alpine
@@ -7,7 +37,7 @@ services:
       POSTGRES_PASSWORD: postgres
       POSTGRES_DB: hotel_booking
     ports:
-      - "5432:5432"
+      - "${POSTGRES_PORT:-5432}:5432"
     volumes:
       - postgres-data:/var/lib/postgresql/data
       - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
@@ -16,6 +46,149 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+
+  # One-shot, forward-only migration step. It runs before either API or worker starts, so
+  # /health/ready is meaningful and no process races another to migrate the same database.
+  migrate:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+      target: migrate
+    environment:
+      DATABASE_URL: postgres://postgres:postgres@postgres:5432/hotel_booking
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  stripe-mock:
+    # Local stand-in for the parts of Stripe the API calls. The API reaches it at
+    # http://stripe-mock:12111 via STRIPE_API_BASE; it never contacts Stripe.
+    image: node:22-alpine
+    restart: unless-stopped
+    working_dir: /mock
+    command: ["node", "stripe-mock.mjs"]
+    environment:
+      E2E_STRIPE_MOCK_HOST: 0.0.0.0
+      E2E_STRIPE_MOCK_PORT: "12111"
+      E2E_API_HOST: api
+      E2E_API_PORT: "5001"
+      E2E_STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-whsec_local_compose}
+    volumes:
+      - ./apps/web/e2e/support/stripe-mock.mjs:/mock/stripe-mock.mjs:ro
+    ports:
+      - "${STRIPE_MOCK_PORT:-12111}:12111"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:12111/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+      target: runner
+    restart: unless-stopped
+    environment: *api-environment
+    ports:
+      - "${API_PORT:-5001}:5001"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+      stripe-mock:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "require('http').get('http://127.0.0.1:5001/health/ready', (r) => process.exit(r.statusCode === 200 ? 0 : 1)).on('error', () => process.exit(1))",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+  worker:
+    # Same image, different entrypoint: it runs pg-boss, the outbox relay and the schedules.
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+      target: runner
+    restart: unless-stopped
+    command: ["node", "dist/apps/api/src/worker.js"]
+    environment:
+      <<: *api-environment
+      RUN_WORKER: "true"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+      stripe-mock:
+        condition: service_healthy
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:5001}
+        VITE_ADMIN_URL: ${VITE_ADMIN_URL:-http://localhost:5175}
+        VITE_STRIPE_PUB_KEY: ${VITE_STRIPE_PUB_KEY:-}
+        VITE_SENTRY_DSN: ${VITE_SENTRY_DSN:-}
+        VITE_APP_RELEASE: ${VITE_APP_RELEASE:-local-compose}
+    restart: unless-stopped
+    ports:
+      - "${WEB_PORT:-5174}:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "-", "http://127.0.0.1/healthz"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  admin:
+    build:
+      context: .
+      dockerfile: apps/admin/Dockerfile
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:5001}
+        VITE_WEB_URL: ${VITE_WEB_URL:-http://localhost:5174}
+        VITE_SENTRY_DSN: ${VITE_SENTRY_DSN:-}
+        VITE_APP_RELEASE: ${VITE_APP_RELEASE:-local-compose}
+    restart: unless-stopped
+    ports:
+      - "${ADMIN_PORT:-5175}:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "-", "http://127.0.0.1/healthz"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  mailpit:
+    # Placeholder inbox: email and vouchers are not implemented yet (#64), so nothing sends mail
+    # to it. It is here so the local stack has the shape the deployment guide describes.
+    image: axllent/mailpit:v1.27
+    restart: unless-stopped
+    ports:
+      - "${MAILPIT_SMTP_PORT:-1025}:1025"
+      - "${MAILPIT_UI_PORT:-8025}:8025"
 
 volumes:
   postgres-data:

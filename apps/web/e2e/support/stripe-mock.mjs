@@ -14,9 +14,13 @@ import { createServer } from "node:http";
  */
 
 const port = Number(process.env.E2E_STRIPE_MOCK_PORT ?? 12111);
+const host = process.env.E2E_STRIPE_MOCK_HOST ?? "127.0.0.1";
 const webhookSecret = process.env.E2E_STRIPE_WEBHOOK_SECRET ?? "whsec_e2e_playwright_mock";
 const apiPort = Number(process.env.E2E_API_PORT ?? 5001);
-const webhookUrl = `http://localhost:${apiPort}/webhooks/stripe`;
+// Playwright runs every service on the host; docker compose runs the mock in its own container,
+// where the API is reachable as the `api` service rather than as localhost.
+const apiHost = process.env.E2E_API_HOST ?? "localhost";
+const webhookUrl = `http://${apiHost}:${apiPort}/webhooks/stripe`;
 
 const SUCCEEDED_CARD = "4242424242424242";
 const DECLINED_CARD = "4000000000000002";
@@ -326,6 +330,6 @@ const server = createServer(async (req, res) => {
   }
 });
 
-server.listen(port, "127.0.0.1", () => {
-  console.log(`[stripe-mock] listening on http://localhost:${port}`);
+server.listen(port, host, () => {
+  console.log(`[stripe-mock] listening on http://${host}:${port}`);
 });
