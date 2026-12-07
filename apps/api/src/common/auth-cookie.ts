@@ -1,24 +1,31 @@
 export const SESSION_COOKIE_NAME = "session_id";
 
+/** A shared parent domain makes the cookie first-party across sibling subdomains. */
+const cookieDomain = () => process.env.COOKIE_DOMAIN || undefined;
+
 export const authCookieOptions = (maxAgeMs = 86400000) => {
   const isProd = process.env.NODE_ENV === "production";
+  const domain = cookieDomain();
   return {
     httpOnly: true,
     secure: isProd,
     sameSite: (isProd ? "none" : "lax") as "none" | "lax",
     maxAge: maxAgeMs,
     path: "/",
+    ...(domain ? { domain } : {}),
   };
 };
 
 export const clearAuthCookieOptions = () => {
   const isProd = process.env.NODE_ENV === "production";
+  const domain = cookieDomain();
   return {
     httpOnly: true,
     secure: isProd,
     sameSite: (isProd ? "none" : "lax") as "none" | "lax",
     expires: new Date(0),
     path: "/",
+    ...(domain ? { domain } : {}),
   };
 };
 

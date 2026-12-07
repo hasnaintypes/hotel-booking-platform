@@ -51,10 +51,46 @@ const INTEGER_SETTINGS: Array<[string, number, number]> = [
   ["JOB_MISSING_PROVIDER_GRACE_MINUTES", 1, 43_200],
   ["JOB_LEDGER_LOOKBACK_DAYS", 1, 3_650],
   ["JOB_LEDGER_BATCH_SIZE", 1, 10_000],
+  // Number of reverse-proxy hops in front of the API. `app.set("trust proxy", ...)` uses it to
+  // read X-Forwarded-* from the right hop; 0 means the API is exposed directly.
+  ["TRUST_PROXY", 0, 10],
 ];
 
 const LOG_LEVELS = ["fatal", "error", "warn", "info", "debug", "trace", "silent"];
 const LOG_FORMATS = ["json", "pretty"];
+const NODE_ENV_VALUES = ["development", "test", "production"];
+const LOCAL_DATABASE_HOSTS = new Set(["localhost", "127.0.0.1", "::1", "[::1]", "0.0.0.0"]);
+const PUBLIC_URL_VARS = ["FRONTEND_URL", "ADMIN_URL", "BACKEND_URL"] as const;
+// A bare parent domain, optionally written with the leading dot browsers accept.
+const COOKIE_DOMAIN_PATTERN =
+  /^\.?[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/i;
+
+/** An absolute http(s) origin with no path, query or fragment. */
+const assertOrigin = (name: string, raw: unknown, production: boolean) => {
+  const value = String(raw);
+  let parsed: URL;
+  try {
+    parsed = new URL(value);
+  } catch {
+    throw new Error(
+      `Invalid ${name} "${value}". Use an absolute http(s) origin such as https://app.example.com.`,
+    );
+  }
+
+  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+    throw new Error(`Invalid ${name} "${value}". Only http and https origins are supported.`);
+  }
+
+  if (parsed.pathname !== "/" || parsed.search || parsed.hash) {
+    throw new Error(`Invalid ${name} "${value}". Use an origin only (no path, query or fragment).`);
+  }
+
+  if (production && LOCAL_DATABASE_HOSTS.has(parsed.hostname)) {
+    throw new Error(
+      `Invalid ${name} "${value}". A production deployment must use a public origin, not localhost.`,
+    );
+  }
+};
 
 export const validateEnv = (config: Record<string, unknown>) => {
   const missing = REQUIRED_ENV_VARS.filter((key) => !config[key]);
@@ -63,6 +99,73 @@ export const validateEnv = (config: Record<string, unknown>) => {
     throw new Error(
       `Missing required environment variables:\n${missing.map((key) => `   - ${key}`).join("\n")}`,
     );
+  }
+
+  const nodeEnv = config.NODE_ENV === undefined ? "development" : String(config.NODE_ENV);
+  if (!NODE_ENV_VALUES.includes(nodeEnv)) {
+    throw new Error(
+      `Invalid NODE_ENV "${nodeEnv}". Allowed: ${NODE_ENV_VALUES.join(", ")}. Use production for ` +
+        "staging and production so secure cookies and production defaults apply.",
+    );
+  }
+  const isProduction = nodeEnv === "production";
+
+  // A deployment must point at its own database. The localhost fallback in configuration.ts is a
+  // development convenience only, and silently using it in production is a data-loss risk.
+  if (config.DATABASE_URL !== undefined && config.DATABASE_URL !== "") {
+    const raw = String(config.DATABASE_URL);
+    let parsed: URL;
+    try {
+      parsed = new URL(raw);
+    } catch {
+      throw new Error(
+        `Invalid DATABASE_URL "${raw}". Use a postgres:// connection string with an explicit database name.`,
+      );
+    }
+    if (parsed.protocol !== "postgres:" && parsed.protocol !== "postgresql:") {
+      throw new Error(`Invalid DATABASE_URL "${raw}". Only postgres:// URLs are supported.`);
+    }
+    if (!parsed.pathname || parsed.pathname === "/") {
+      throw new Error(`Invalid DATABASE_URL "${raw}". The URL must name a database.`);
+    }
+    if (isProduction && LOCAL_DATABASE_HOSTS.has(parsed.hostname)) {
+      throw new Error(
+        `Invalid DATABASE_URL "${raw}". A production deployment must use its own database host, ` +
+          "not localhost.",
+      );
+    }
+  } else if (isProduction) {
+    throw new Error(
+      "Missing required environment variable: DATABASE_URL. Set it to the production database " +
+        "connection string; there is no localhost fallback in production.",
+    );
+  }
+
+  // Public origins are required in production and validated everywhere they are set, so a typo
+  // fails at boot instead of producing broken CORS, OAuth redirects or Swagger servers.
+  for (const name of PUBLIC_URL_VARS) {
+    const value = config[name];
+    if (value === undefined || value === "") {
+      if (isProduction) {
+        throw new Error(
+          `Missing required environment variable: ${name}. Set it to the public origin for this ` +
+            "deployment; there is no localhost fallback in production.",
+        );
+      }
+      continue;
+    }
+    assertOrigin(name, value, isProduction);
+  }
+
+  const cookieDomain = config.COOKIE_DOMAIN;
+  if (cookieDomain !== undefined && cookieDomain !== "") {
+    const value = String(cookieDomain);
+    if (!COOKIE_DOMAIN_PATTERN.test(value)) {
+      throw new Error(
+        `Invalid COOKIE_DOMAIN "${value}". Use a bare parent domain such as example.com or ` +
+          ".example.com (no scheme, port, path or trailing dot).",
+      );
+    }
   }
 
   // Payments and bookings are not production-ready until milestone M2 (idempotent bookings with
