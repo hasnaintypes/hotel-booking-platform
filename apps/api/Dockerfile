@@ -1,18 +1,35 @@
 # Build context must be the repository root.
-# pnpm workspace: the API depends on @hotel-booking/db.
+# The API depends on @hotel-booking/contracts, @hotel-booking/db and @hotel-booking/pricing.
+# The same image runs the HTTP API (`main.js`) and the background worker (`worker.js`).
 
-FROM node:22-alpine AS builder
+FROM node:22-alpine AS deps
 RUN corepack enable
 WORKDIR /app
 
+# Copy every workspace manifest the API (and the migration target) needs before installing, so the
+# lockfile and the workspace links are resolved once and Docker can cache this layer.
 COPY pnpm-workspace.yaml package.json pnpm-lock.yaml ./
 COPY apps/api/package.json ./apps/api/
+COPY packages/contracts/package.json ./packages/contracts/
 COPY packages/db/package.json ./packages/db/
+COPY packages/pricing/package.json ./packages/pricing/
 RUN pnpm install --frozen-lockfile --filter @hotel-booking/api...
 
+# One-shot migration image. It keeps the development dependencies because drizzle-kit is a
+# devDependency of @hotel-booking/db. Run it before the API starts, never from the API entrypoint.
+FROM deps AS migrate
+COPY tsconfig.base.json ./
+COPY packages/db ./packages/db
+CMD ["pnpm", "--filter", "@hotel-booking/db", "db:migrate"]
+
+FROM deps AS builder
 COPY tsconfig.base.json ./
 COPY apps/api ./apps/api
+COPY packages/contracts ./packages/contracts
 COPY packages/db ./packages/db
+COPY packages/pricing ./packages/pricing
+RUN pnpm --filter @hotel-booking/contracts build
+RUN pnpm --filter @hotel-booking/pricing build
 RUN pnpm --filter @hotel-booking/db build
 RUN pnpm --filter @hotel-booking/api build
 
@@ -22,11 +39,15 @@ WORKDIR /app
 
 COPY pnpm-workspace.yaml package.json pnpm-lock.yaml ./
 COPY apps/api/package.json ./apps/api/
+COPY packages/contracts/package.json ./packages/contracts/
 COPY packages/db/package.json ./packages/db/
+COPY packages/pricing/package.json ./packages/pricing/
 RUN pnpm install --frozen-lockfile --prod --filter @hotel-booking/api...
 
 COPY --from=builder /app/apps/api/dist ./apps/api/dist
+COPY --from=builder /app/packages/contracts/dist ./packages/contracts/dist
 COPY --from=builder /app/packages/db/dist ./packages/db/dist
+COPY --from=builder /app/packages/pricing/dist ./packages/pricing/dist
 
 WORKDIR /app/apps/api
 ENV NODE_ENV=production
