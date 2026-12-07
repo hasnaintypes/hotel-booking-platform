@@ -24,6 +24,12 @@ export const configuration = () => {
       environment: nodeEnv,
     },
     port,
+    // Reverse-proxy hops in front of the API. 0 means it is exposed directly; the local compose
+    // stack sets 1 (the published port), and a typical PaaS has one load balancer.
+    trustProxy: parseInt(process.env.TRUST_PROXY || "1", 10),
+    // Set to the shared parent domain (for example `.example.com`) when the web app and API live on
+    // sibling subdomains, so the session cookie is first-party instead of cross-site.
+    cookieDomain: process.env.COOKIE_DOMAIN || undefined,
     metrics: {
       // When set, `/metrics` requires `Authorization: Bearer <token>`. In production an unset token
       // disables the endpoint entirely.

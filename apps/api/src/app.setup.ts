@@ -86,7 +86,7 @@ export function configureApp(app: NestExpressApplication): void {
     return callback(new ForbiddenException(CORS_REJECTION_MESSAGE));
   };
 
-  app.set("trust proxy", 1);
+  app.set("trust proxy", config.get<number>("trustProxy") ?? 1);
 
   // Assign the request id before anything that can reject a request (CORS, body parsing),
   // so every response and log line is correlated. pino-http reuses `req.id`, and the async-local

@@ -10,6 +10,15 @@ const base = {
   STRIPE_WEBHOOK_SECRET: "whsec_test_abc",
 };
 
+const production = {
+  ...base,
+  NODE_ENV: "production",
+  DATABASE_URL: "postgres://app:secret@db.example.com:5432/hotel_booking",
+  FRONTEND_URL: "https://app.example.com",
+  ADMIN_URL: "https://admin.example.com",
+  BACKEND_URL: "https://api.example.com",
+};
+
 describe("validateEnv", () => {
   it("accepts a complete environment", () => {
     expect(() => validateEnv(base)).not.toThrow();
@@ -29,13 +38,11 @@ describe("validateEnv", () => {
 
   describe("live Stripe keys in production (until milestone M2)", () => {
     it.each(["sk_live_abc123", "rk_live_abc123"])("refuses %s when NODE_ENV=production", (key) => {
-      expect(() => validateEnv({ ...base, NODE_ENV: "production", STRIPE_API_KEY: key })).toThrow(
-        /live Stripe key/,
-      );
+      expect(() => validateEnv({ ...production, STRIPE_API_KEY: key })).toThrow(/live Stripe key/);
     });
 
     it("allows a test key in production", () => {
-      expect(() => validateEnv({ ...base, NODE_ENV: "production" })).not.toThrow();
+      expect(() => validateEnv(production)).not.toThrow();
     });
 
     it.each(["development", "test", undefined])(
@@ -196,11 +203,87 @@ describe("validateEnv", () => {
     it("is refused in production even with a test key", () => {
       expect(() =>
         validateEnv({
-          ...base,
-          NODE_ENV: "production",
+          ...production,
           STRIPE_API_BASE: "http://localhost:12111",
         }),
       ).toThrow(/STRIPE_API_BASE/);
+    });
+  });
+
+  describe("deployment configuration", () => {
+    it.each(["development", "test", undefined])("accepts NODE_ENV=%s", (value) => {
+      expect(() => validateEnv({ ...base, NODE_ENV: value })).not.toThrow();
+    });
+
+    it("accepts production when its required values are present", () => {
+      expect(() => validateEnv(production)).not.toThrow();
+    });
+
+    it.each(["staging", "prod", "Production"])("rejects NODE_ENV=%s", (value) => {
+      expect(() => validateEnv({ ...base, NODE_ENV: value })).toThrow(/NODE_ENV/);
+    });
+
+    it("requires DATABASE_URL in production", () => {
+      const { DATABASE_URL: _database, ...rest } = production;
+      expect(() => validateEnv(rest)).toThrow(/DATABASE_URL/);
+    });
+
+    it.each([
+      "postgres://postgres:postgres@localhost:5432/hotel_booking",
+      "postgres://postgres:postgres@127.0.0.1:5432/hotel_booking",
+    ])("refuses the local database %s in production", (url) => {
+      expect(() => validateEnv({ ...production, DATABASE_URL: url })).toThrow(/DATABASE_URL/);
+    });
+
+    it("accepts a local database outside production", () => {
+      expect(() =>
+        validateEnv({
+          ...base,
+          DATABASE_URL: "postgres://postgres:postgres@localhost:5432/hotel_booking",
+        }),
+      ).not.toThrow();
+    });
+
+    it.each(["not a url", "ftp://app.example.com", "https://app.example.com/path"])(
+      "rejects FRONTEND_URL=%s",
+      (value) => {
+        expect(() => validateEnv({ ...production, FRONTEND_URL: value })).toThrow(/FRONTEND_URL/);
+      },
+    );
+
+    it("requires every public origin in production", () => {
+      for (const name of ["FRONTEND_URL", "ADMIN_URL", "BACKEND_URL"] as const) {
+        const { [name]: _removed, ...rest } = production;
+        expect(() => validateEnv(rest)).toThrow(new RegExp(name));
+      }
+    });
+
+    it("refuses a localhost public origin in production", () => {
+      expect(() => validateEnv({ ...production, FRONTEND_URL: "http://localhost:5174" })).toThrow(
+        /FRONTEND_URL/,
+      );
+    });
+
+    it.each(["example.com", ".example.com", "app.example.com"])(
+      "accepts COOKIE_DOMAIN=%s",
+      (value) => {
+        expect(() => validateEnv({ ...base, COOKIE_DOMAIN: value })).not.toThrow();
+      },
+    );
+
+    it.each(["https://example.com", "example.com/path", "example.com:443", "localhost"])(
+      "rejects COOKIE_DOMAIN=%s",
+      (value) => {
+        expect(() => validateEnv({ ...base, COOKIE_DOMAIN: value })).toThrow(/COOKIE_DOMAIN/);
+      },
+    );
+
+    it.each(["0", "1", "10"])("accepts TRUST_PROXY=%s", (value) => {
+      expect(() => validateEnv({ ...base, TRUST_PROXY: value })).not.toThrow();
+    });
+
+    it.each(["-1", "11", "one"])("rejects TRUST_PROXY=%s", (value) => {
+      expect(() => validateEnv({ ...base, TRUST_PROXY: value })).toThrow(/TRUST_PROXY/);
     });
   });
 
