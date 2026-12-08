@@ -1,11 +1,14 @@
 import { Module } from "@nestjs/common";
 import { AnalyticsModule } from "../modules/analytics/analytics.module";
 import { AdminRollupsController } from "../modules/analytics/admin-rollups.controller";
+import { AuditModule } from "../modules/audit/audit.module";
+import { AdminAuditController } from "../modules/audit/admin-audit.controller";
 import { BookingsModule } from "../modules/bookings/bookings.module";
 import { AdminBookingsController } from "../modules/bookings/admin-bookings.controller";
 import { BusinessInsightsModule } from "../modules/business-insights/business-insights.module";
 import { AdminReportsController } from "../modules/business-insights/admin-reports.controller";
 import { HealthServiceModule } from "../modules/health/health-service.module";
+import { AdminSystemService } from "../modules/health/admin-system.service";
 import { JobsModule } from "../modules/jobs/jobs.module";
 import { AdminSystemController } from "../modules/health/admin-system.controller";
 import { HotelsModule } from "../modules/hotels/hotels.module";
@@ -29,6 +32,7 @@ import { AdminUsersController } from "../modules/users/admin-users.controller";
     HealthServiceModule,
     JobsModule,
     ReconciliationModule,
+    AuditModule,
   ],
   controllers: [
     AdminUsersController,
@@ -39,6 +43,8 @@ import { AdminUsersController } from "../modules/users/admin-users.controller";
     AdminReportsController,
     AdminRollupsController,
     AdminSystemController,
+    AdminAuditController,
   ],
+  providers: [AdminSystemService],
 })
 export class AdminRoutesModule {}

@@ -15,6 +15,9 @@ export const PERMISSIONS = [
   "booking.mark_reviewed",
   "reconciliation.read",
   "reconciliation.manage",
+  "audit.read",
+  "system.read",
+  "system.manage",
 ] as const;
 
 export type Permission = (typeof PERMISSIONS)[number];

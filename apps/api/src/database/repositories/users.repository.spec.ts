@@ -4,6 +4,7 @@ import { createDb, type DatabaseHandle } from "@hotel-booking/db";
 import { mapException } from "../../common/errors/exception-mapper";
 import { UniqueViolationError } from "../../common/errors/postgres-errors";
 import { UsersRepository } from "./users.repository";
+import { AuditRepository } from "./audit.repository";
 
 const url = process.env.TEST_DATABASE_URL;
 
@@ -20,7 +21,7 @@ describe.skipIf(!url)("UsersRepository against PostgreSQL", () => {
 
   beforeAll(() => {
     handle = createDb({ connectionString: url! });
-    repository = new UsersRepository(handle.db);
+    repository = new UsersRepository(handle.db, new AuditRepository(handle.db));
   });
 
   afterEach(async () => {

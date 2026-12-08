@@ -34,6 +34,20 @@ const MATRIX: Case[] = [
   { name: "stripe webhook", method: "post", path: routes.webhooks.stripe, status: 400 },
   { name: "detailed health", method: "get", path: routes.healthDetailed, status: 401 },
   { name: "job metrics", method: "get", path: routes.jobs, status: 401 },
+  { name: "dead-letter jobs", method: "get", path: routes.system.deadLetter, status: 401 },
+  {
+    name: "retry dead-letter job",
+    method: "post",
+    path: routes.system.retryDeadLetter("email", id),
+    status: 401,
+  },
+  {
+    name: "discard dead-letter job",
+    method: "delete",
+    path: routes.system.discardDeadLetter("email", id),
+    status: 401,
+  },
+  { name: "audit log", method: "get", path: routes.auditLog, status: 401 },
 
   { name: "register", method: "post", path: routes.auth.register, status: 400 },
   { name: "login", method: "post", path: routes.auth.login, status: 400 },

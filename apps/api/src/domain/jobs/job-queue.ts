@@ -68,6 +68,23 @@ export type JobQueueMetrics = {
 
 export type JobQueueExecutor = Database | Transaction;
 
+/** One job parked in a queue's dead-letter queue, as the admin console lists it. */
+export type DeadLetterJobRecord = {
+  id: string;
+  queue: string;
+  sourceQueue: string | null;
+  data: JobPayload;
+  retryCount: number;
+  createdAt: Date;
+  failedAt: Date | null;
+};
+
+/** A dead-letter queue and how many jobs it currently holds. */
+export type DeadLetterQueueRecord = {
+  name: string;
+  count: number;
+};
+
 /**
  * Replaceable job-queue contract. The PostgreSQL implementation uses pg-boss, but application code
  * only depends on this interface so the backend can change without touching callers.
@@ -99,4 +116,13 @@ export interface JobQueue {
   /** Drains committed outbox rows once. The worker loop calls this on an interval. */
   dispatchOutbox(): Promise<number>;
   metrics(): Promise<JobQueueMetrics>;
+
+  /** The dead-letter queues that currently exist, with their queued counts. */
+  listDeadLetterQueues(): Promise<DeadLetterQueueRecord[]>;
+  /** Jobs parked in the dead-letter queues, newest first. */
+  listDeadLetterJobs(limitPerQueue?: number): Promise<DeadLetterJobRecord[]>;
+  /** Moves one job back to the queue it failed on. False when it is no longer there. */
+  retryDeadLetterJob(queue: string, id: string): Promise<boolean>;
+  /** Deletes one dead-letter job. False when it is no longer there. */
+  discardDeadLetterJob(queue: string, id: string): Promise<boolean>;
 }

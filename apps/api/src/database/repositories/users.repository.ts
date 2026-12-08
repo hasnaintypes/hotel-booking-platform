@@ -14,6 +14,8 @@ import type { CursorRow } from "../../common/pagination/cursor-page";
 import { afterDesc, timestampCursorKey } from "../../common/pagination/cursor-sql";
 import { isUuid } from "../../common/utils/uuid";
 import { DATABASE } from "../postgres.database";
+import { withRequestTransaction } from "../request-transaction";
+import { AuditRepository } from "./audit.repository";
 
 export type UserListFilters = {
   role?: User["role"];
@@ -57,7 +59,10 @@ export type UserWithCredential = {
  */
 @Injectable()
 export class UsersRepository {
-  constructor(@Inject(DATABASE) private readonly db: Database) {}
+  constructor(
+    @Inject(DATABASE) private readonly db: Database,
+    private readonly audit: AuditRepository,
+  ) {}
 
   async findById(id: string): Promise<User | undefined> {
     if (!isUuid(id)) return undefined;
@@ -203,12 +208,32 @@ export class UsersRepository {
 
   async updateRole(id: string, role: "user" | "admin"): Promise<User | undefined> {
     if (!isUuid(id)) return undefined;
-    const [user] = await this.db
-      .update(users)
-      .set({ role, updatedAt: new Date() })
-      .where(eq(users.id, id))
-      .returning();
-    return user;
+    return withRequestTransaction(this.db, async (tx) => {
+      const [current] = await tx
+        .select({ role: users.role })
+        .from(users)
+        .where(eq(users.id, id))
+        .limit(1);
+
+      const [user] = await tx
+        .update(users)
+        .set({ role, updatedAt: new Date() })
+        .where(eq(users.id, id))
+        .returning();
+
+      if (!user) return undefined;
+
+      await this.audit.record(tx, {
+        actor: {},
+        action: "user.role_changed",
+        entityType: "user",
+        entityId: user.id,
+        before: { role: current?.role ?? null },
+        after: { role: user.role },
+      });
+
+      return user;
+    });
   }
 
   async updateProfile(

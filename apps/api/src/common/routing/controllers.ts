@@ -1,6 +1,7 @@
 import type { Type } from "@nestjs/common";
 import { AiController } from "../../modules/ai/ai.controller";
 import { AdminRollupsController } from "../../modules/analytics/admin-rollups.controller";
+import { AdminAuditController } from "../../modules/audit/admin-audit.controller";
 import { AuthController } from "../../modules/auth/auth.controller";
 import { AdminBookingsController } from "../../modules/bookings/admin-bookings.controller";
 import { BookingsController } from "../../modules/bookings/bookings.controller";
@@ -61,6 +62,7 @@ export const AUDIENCE_GROUPS: readonly AudienceGroup[] = [
       AdminReportsController,
       AdminRollupsController,
       AdminSystemController,
+      AdminAuditController,
     ],
   },
   {
