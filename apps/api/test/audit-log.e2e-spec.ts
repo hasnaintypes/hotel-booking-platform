@@ -1,8 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import type { Database } from "@hotel-booking/db";
+import { withTransaction, type Database } from "@hotel-booking/db";
 import { DATABASE } from "../src/database/postgres.database";
+import { AuditRepository } from "../src/database/repositories/audit.repository";
 import { ReconciliationRepository } from "../src/database/repositories/reconciliation.repository";
 import { createTestApp, type TestApp } from "./support/create-app";
 import {
@@ -149,6 +150,74 @@ describe("operator audit log", () => {
       actorUserId: admin.user._id,
       actorRole: "admin",
     });
+  });
+
+  it("records an admin mark-reviewed note without changing status", async () => {
+    const booking = await insertBooking(t, guest.user._id, hotelId, { status: "needs_review" });
+
+    const response = await admin.agent
+      .post(routes.bookings.adminReview(booking.id))
+      .send({ reason: "Supplier confirmed the hold" });
+    expect(response.status).toBe(200);
+
+    const audit = await listAudit({
+      action: "booking.note_added",
+      entityId: booking.id,
+    }).expect(200);
+
+    expect(audit.body.data).toHaveLength(1);
+    expect(audit.body.data[0]).toMatchObject({
+      actorUserId: admin.user._id,
+      actorRole: "admin",
+      entityType: "booking",
+      reason: "Supplier confirmed the hold",
+      before: { status: "needs_review" },
+      after: { status: "needs_review" },
+    });
+  });
+
+  it("records the transition a manual retry makes", async () => {
+    const booking = await insertBooking(t, guest.user._id, hotelId, {
+      status: "needs_review",
+      paymentStatus: "pending",
+    });
+
+    const response = await admin.agent
+      .post(routes.bookings.adminRetry(booking.id))
+      .send({ reason: "Stripe shows the charge" });
+    expect(response.status).toBe(200);
+
+    const audit = await listAudit({
+      action: "booking.status_changed",
+      entityId: booking.id,
+    }).expect(200);
+
+    expect(
+      (audit.body.data as Array<{ before: { status: string }; after: { status: string } }>).map(
+        (row) => `${row.before.status}->${row.after.status}`,
+      ),
+    ).toContain("needs_review->confirming");
+  });
+
+  it("leaves no audit row when the business transaction rolls back", async () => {
+    const db = t.app.get<Database>(DATABASE);
+    const audit = t.app.get(AuditRepository);
+    const entityId = `rollback:${randomUUID()}`;
+
+    await expect(
+      withTransaction(db, async (tx) => {
+        await audit.record(tx, {
+          actor: { userId: null, systemName: "audit-test" },
+          action: "test.rolled_back",
+          entityType: "test",
+          entityId,
+        });
+        throw new Error("business failure");
+      }),
+    ).rejects.toThrow("business failure");
+
+    const auditRows = await listAudit({ entityId }).expect(200);
+    expect(auditRows.body.data).toEqual([]);
   });
 
   it("pages newest first and honours the from/to bounds", async () => {
