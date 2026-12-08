@@ -63,3 +63,46 @@ export type HealthStatus = z.infer<typeof healthStatusSchema>;
 export type Readiness = z.infer<typeof readinessSchema>;
 export type SystemHealth = z.infer<typeof systemHealthSchema>;
 export type JobQueueMetrics = z.infer<typeof jobQueueMetricsSchema>;
+
+/**
+ * One job that exhausted its retries and was parked in its queue's dead-letter queue. The payload is
+ * redacted by the API before it crosses the wire: an operator can identify the job without seeing
+ * tokens or provider secrets.
+ */
+export const deadLetterJobSchema = z.object({
+  id: z.string(),
+  queue: z.string(),
+  sourceQueue: z.string().nullable(),
+  data: z.record(z.string(), z.unknown()),
+  retryCount: z.number().int(),
+  createdAt: isoDateTimeSchema,
+  failedAt: isoDateTimeSchema.nullable(),
+});
+
+/** `GET /api/v1/admin/system/dead-letter` — each dead-letter queue with the jobs kept in it. */
+export const deadLetterListSchema = z.object({
+  queues: z.array(
+    z.object({
+      name: z.string(),
+      count: z.number().int(),
+    }),
+  ),
+  jobs: z.array(deadLetterJobSchema),
+});
+
+/** The result of retrying or discarding one dead-letter job. */
+export const deadLetterActionResultSchema = z.object({
+  queue: z.string(),
+  id: z.string(),
+  status: z.enum(["retried", "discarded"]),
+});
+
+/** `DELETE /api/v1/admin/system/dead-letter/:queue/:id`; discarding needs a written reason. */
+export const discardDeadLetterRequestSchema = z.object({
+  reason: z.string().trim().min(3).max(500),
+});
+
+export type DeadLetterJob = z.infer<typeof deadLetterJobSchema>;
+export type DeadLetterList = z.infer<typeof deadLetterListSchema>;
+export type DeadLetterActionResult = z.infer<typeof deadLetterActionResultSchema>;
+export type DiscardDeadLetterRequest = z.infer<typeof discardDeadLetterRequestSchema>;

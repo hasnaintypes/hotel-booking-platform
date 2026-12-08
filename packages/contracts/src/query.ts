@@ -55,3 +55,7 @@ export const optionalQueryEnum = <T extends readonly [string, ...string[]]>(valu
 /** A uuid-valued filter (for example `?hotelId=`); empty means "not provided". */
 export const optionalQueryUuid = () =>
   z.preprocess((value) => scalar(absent(value)), uuidSchema.optional());
+
+/** An ISO 8601 timestamp filter; empty means "not provided". */
+export const optionalQueryDateTime = () =>
+  z.preprocess((value) => scalar(absent(value)), z.iso.datetime({ offset: true }).optional());
