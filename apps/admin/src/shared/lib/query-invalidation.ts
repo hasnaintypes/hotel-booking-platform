@@ -18,3 +18,6 @@ export const invalidateAdminReviews = (queryClient: QueryClient) =>
 
 export const invalidateAdminInsights = (queryClient: QueryClient) =>
   invalidateKeys(queryClient, [adminKeys.insights, adminKeys.rollups]);
+
+export const invalidateAdminSystem = (queryClient: QueryClient) =>
+  invalidateKeys(queryClient, [adminKeys.system]);

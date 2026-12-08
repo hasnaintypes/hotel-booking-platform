@@ -12,7 +12,8 @@ const ReviewsPage = lazy(() => import("@/features/reviews/pages/ReviewsPage"));
 const BookingsPage = lazy(() => import("@/features/bookings/pages/BookingsPage"));
 const BookingDetailPage = lazy(() => import("@/features/bookings/pages/BookingDetailPage"));
 const ReconciliationPage = lazy(() => import("@/features/reconciliation/pages/ReconciliationPage"));
-const ActivityPage = lazy(() => import("@/features/activity/pages/ActivityPage"));
+const AuditLogPage = lazy(() => import("@/features/audit/pages/AuditLogPage"));
+const SystemPage = lazy(() => import("@/features/system/pages/SystemPage"));
 
 const App = () => (
   <BrowserRouter>
@@ -39,7 +40,8 @@ const App = () => (
           <Route path="/bookings" element={<BookingsPage />} />
           <Route path="/bookings/:id" element={<BookingDetailPage />} />
           <Route path="/reconciliation" element={<ReconciliationPage />} />
-          <Route path="/activity" element={<ActivityPage />} />
+          <Route path="/audit" element={<AuditLogPage />} />
+          <Route path="/system" element={<SystemPage />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

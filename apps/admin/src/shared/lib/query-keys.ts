@@ -7,4 +7,6 @@ export const adminKeys = {
   reconciliation: ["admin", "reconciliation"] as const,
   insights: ["admin", "insights"] as const,
   rollups: ["admin", "rollups"] as const,
+  auditLog: ["admin", "audit-log"] as const,
+  system: ["admin", "system"] as const,
 };
