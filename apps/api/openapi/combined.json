@@ -2371,6 +2371,25 @@
         ],
         "type": "object"
       },
+      "EmailProviderWebhookAckDto_Output": {
+        "additionalProperties": false,
+        "properties": {
+          "duplicate": {
+            "type": "boolean"
+          },
+          "received": {
+            "enum": [
+              true
+            ],
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "received",
+          "duplicate"
+        ],
+        "type": "object"
+      },
       "ForecastReportDto_Output": {
         "additionalProperties": false,
         "properties": {
@@ -3404,6 +3423,31 @@
         },
         "required": [
           "reason"
+        ],
+        "type": "object"
+      },
+      "NotificationPreferencesDto_Output": {
+        "additionalProperties": false,
+        "properties": {
+          "marketingOptIn": {
+            "type": "boolean"
+          },
+          "unsubscribedAt": {
+            "format": "date-time",
+            "nullable": true,
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "marketingOptIn",
+          "unsubscribedAt",
+          "updatedAt"
         ],
         "type": "object"
       },
@@ -5564,6 +5608,34 @@
         ],
         "type": "object"
       },
+      "UnsubscribeDto": {
+        "properties": {
+          "token": {
+            "maxLength": 512,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "token"
+        ],
+        "type": "object"
+      },
+      "UnsubscribeResponseDto_Output": {
+        "additionalProperties": false,
+        "properties": {
+          "unsubscribed": {
+            "enum": [
+              true
+            ],
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "unsubscribed"
+        ],
+        "type": "object"
+      },
       "UpdateDiscrepancyDto": {
         "properties": {
           "assignedToUserId": {
@@ -5585,6 +5657,17 @@
             "type": "string"
           }
         },
+        "type": "object"
+      },
+      "UpdateNotificationPreferencesDto": {
+        "properties": {
+          "marketingOptIn": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "marketingOptIn"
+        ],
         "type": "object"
       },
       "UpdateProfileDto": {
@@ -7097,6 +7180,71 @@
         ]
       }
     },
+    "/api/v1/bookings/{id}/voucher": {
+      "get": {
+        "operationId": "VoucherController_voucher_v1",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "maxLength": 512,
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "pdf",
+              "enum": [
+                "html",
+                "pdf"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              },
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "The voucher rendered from the booking snapshot"
+          },
+          "403": {
+            "description": "The token is invalid, tampered with or expired"
+          },
+          "404": {
+            "description": "No booking exists for the token"
+          }
+        },
+        "tags": [
+          "Voucher"
+        ]
+      }
+    },
     "/api/v1/hotels": {
       "get": {
         "operationId": "HotelsController_findAll_v1",
@@ -7856,6 +8004,87 @@
         ]
       }
     },
+    "/api/v1/notifications/preferences": {
+      "get": {
+        "operationId": "NotificationsController_preferences_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationPreferencesDto_Output"
+                }
+              }
+            },
+            "description": "The caller's notification preferences"
+          }
+        },
+        "tags": [
+          "Notifications"
+        ]
+      },
+      "patch": {
+        "operationId": "NotificationsController_updatePreferences_v1",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateNotificationPreferencesDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationPreferencesDto_Output"
+                }
+              }
+            },
+            "description": "The updated notification preferences"
+          }
+        },
+        "tags": [
+          "Notifications"
+        ]
+      }
+    },
+    "/api/v1/notifications/unsubscribe": {
+      "post": {
+        "operationId": "UnsubscribeController_unsubscribe_v1",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnsubscribeDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnsubscribeResponseDto_Output"
+                }
+              }
+            },
+            "description": "Marketing mail is now disabled for the account"
+          }
+        },
+        "tags": [
+          "Unsubscribe"
+        ]
+      }
+    },
     "/api/v1/offers": {
       "post": {
         "operationId": "OffersController_create_v1",
@@ -7977,6 +8206,44 @@
         },
         "tags": [
           "Metrics"
+        ]
+      }
+    },
+    "/webhooks/email/{provider}": {
+      "post": {
+        "operationId": "EmailWebhookController_receive",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "provider",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-email-signature",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmailProviderWebhookAckDto_Output"
+                }
+              }
+            },
+            "description": "The event was accepted; duplicate is true when it had already been processed"
+          }
+        },
+        "tags": [
+          "EmailWebhook"
         ]
       }
     },
