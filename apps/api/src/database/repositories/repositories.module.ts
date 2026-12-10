@@ -11,6 +11,7 @@ import { StripeWebhookRepository } from "./stripe-webhook.repository";
 import { HotelsRepository } from "./hotels.repository";
 import { IdempotencyRepository } from "./idempotency.repository";
 import { InboxRepository } from "./inbox.repository";
+import { NotificationRepository } from "./notification.repository";
 import { OutboxRepository } from "./outbox.repository";
 import { UsersRepository } from "./users.repository";
 
@@ -29,6 +30,7 @@ import { UsersRepository } from "./users.repository";
     ReconciliationRepository,
     OutboxRepository,
     InboxRepository,
+    NotificationRepository,
     IdempotencyRepository,
     StripeWebhookRepository,
   ],
@@ -45,6 +47,7 @@ import { UsersRepository } from "./users.repository";
     ReconciliationRepository,
     OutboxRepository,
     InboxRepository,
+    NotificationRepository,
     IdempotencyRepository,
     StripeWebhookRepository,
   ],

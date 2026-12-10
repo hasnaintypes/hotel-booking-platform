@@ -18,11 +18,15 @@ import { createFakeCloudinary } from "./fakes";
 import { createFakeStripe, type FakeStripeProvider } from "./fake-stripe";
 import { FaultController } from "./fault.controller";
 import { LogSink } from "./log-sink";
+import { EMAIL_PROVIDER } from "../../src/integrations/email/email-provider";
+import { SandboxEmailProvider } from "../../src/integrations/email/sandbox-email.provider";
 
 export type TestApp = {
   app: INestApplication;
   stripe: ReturnType<typeof createFakeStripe>;
   cloudinary: ReturnType<typeof createFakeCloudinary>;
+  /** The in-memory email transport, so a test can assert what the worker sent. */
+  email: SandboxEmailProvider;
   logs: LogSink;
   close: () => Promise<void>;
 };
@@ -47,6 +51,8 @@ export type CreateTestAppOptions = {
   resetDatabase?: boolean;
   /** Replaces error reporting, so a test can assert what a 5xx reported and what a 4xx did not. */
   errorTracker?: ErrorTracker;
+  /** Reuses a recording transport, so a test can assert exactly which messages were sent. */
+  emailProvider?: SandboxEmailProvider;
 };
 
 /**
@@ -56,6 +62,7 @@ export type CreateTestAppOptions = {
 export async function createTestApp(options: CreateTestAppOptions = {}): Promise<TestApp> {
   const stripe = createFakeStripe(options.stripeProvider);
   const cloudinary = createFakeCloudinary();
+  const email = options.emailProvider ?? new SandboxEmailProvider();
 
   const logs = new LogSink();
   const controllers = [
@@ -70,6 +77,8 @@ export async function createTestApp(options: CreateTestAppOptions = {}): Promise
     .useValue(stripe)
     .overrideProvider(CloudinaryService)
     .useValue(cloudinary)
+    .overrideProvider(EMAIL_PROVIDER)
+    .useValue(email)
     .overrideProvider(LOG_DESTINATION)
     .useValue(logs);
 
@@ -102,6 +111,8 @@ export async function createTestApp(options: CreateTestAppOptions = {}): Promise
       await tx.execute(sql`truncate table "users" cascade`);
       await tx.execute(sql`truncate table "analytics_snapshots"`);
       await tx.execute(sql`truncate table "idempotency_keys"`);
+      await tx.execute(sql`truncate table "notification_deliveries"`);
+      await tx.execute(sql`truncate table "email_suppressions"`);
     });
   }
 
@@ -109,6 +120,7 @@ export async function createTestApp(options: CreateTestAppOptions = {}): Promise
     app,
     stripe,
     cloudinary,
+    email,
     logs,
     close: async () => {
       await app.close();
