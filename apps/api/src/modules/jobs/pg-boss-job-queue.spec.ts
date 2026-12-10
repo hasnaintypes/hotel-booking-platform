@@ -150,3 +150,121 @@ describe("PgBossJobQueue payload validation", () => {
     expect(send).toHaveBeenLastCalledWith("test.jobs.arbitrary", { value: 1 }, expect.any(Object));
   });
 });
+
+describe("PgBossJobQueue dead-letter operations", () => {
+  const job = (overrides: Record<string, unknown> = {}) => ({
+    id: "job-1",
+    name: "email.dead-letter",
+    data: { bookingId: "booking-1" },
+    retryCount: 2,
+    retryLimit: 1,
+    state: "created",
+    createdOn: new Date("2026-05-01T10:00:00.000Z"),
+    completedOn: new Date("2026-05-01T09:59:00.000Z"),
+    sourceName: "email",
+    sourceRetryCount: 2,
+    ...overrides,
+  });
+
+  const queueWithBoss = (boss: unknown) => {
+    const queue = new PgBossJobQueue(settings, outboxStub().outbox);
+    const internals = queue as unknown as { start: () => Promise<void>; boss: unknown };
+    internals.start = async () => {};
+    internals.boss = boss;
+    return queue;
+  };
+
+  it("lists only dead-letter queues with their queued counts", async () => {
+    const queue = queueWithBoss({
+      getQueues: async () => [
+        { name: "email", queuedCount: 4 },
+        { name: "email.dead-letter", queuedCount: 2 },
+        { name: "reports.dead-letter", queuedCount: 0 },
+      ],
+    });
+
+    await expect(queue.listDeadLetterQueues()).resolves.toEqual([
+      { name: "email.dead-letter", count: 2 },
+      { name: "reports.dead-letter", count: 0 },
+    ]);
+  });
+
+  it("maps stored job metadata and sorts newest first", async () => {
+    const queue = queueWithBoss({
+      getQueues: async () => [
+        { name: "email.dead-letter", queuedCount: 1 },
+        { name: "reports.dead-letter", queuedCount: 1 },
+      ],
+      findJobs: async (name: string) =>
+        name === "email.dead-letter"
+          ? [job()]
+          : [
+              job({
+                id: "job-2",
+                createdOn: new Date("2026-05-02T10:00:00.000Z"),
+                sourceName: "reports",
+                sourceRetryCount: 3,
+              }),
+            ],
+    });
+
+    const jobs = await queue.listDeadLetterJobs();
+    expect(jobs.map((entry) => entry.id)).toEqual(["job-2", "job-1"]);
+    expect(jobs[1]).toMatchObject({
+      queue: "email.dead-letter",
+      sourceQueue: "email",
+      retryCount: 2,
+      failedAt: new Date("2026-05-01T09:59:00.000Z"),
+    });
+  });
+
+  it("redrives one job to the queue it failed on", async () => {
+    const redrive = vi.fn(async () => 1);
+    const queue = queueWithBoss({
+      findJobs: async () => [job()],
+      redrive,
+      createQueue: async () => {},
+    });
+
+    await expect(queue.retryDeadLetterJob("email.dead-letter", "job-1")).resolves.toBe(true);
+    expect(redrive).toHaveBeenCalledWith("email.dead-letter", {
+      ids: ["job-1"],
+      destination: "email",
+    });
+  });
+
+  it("derives the destination when the stored source queue is missing", async () => {
+    const redrive = vi.fn(async () => 1);
+    const queue = queueWithBoss({
+      findJobs: async () => [job({ sourceName: null })],
+      redrive,
+      createQueue: async () => {},
+    });
+
+    await queue.retryDeadLetterJob("email.dead-letter", "job-1");
+    expect(redrive).toHaveBeenCalledWith("email.dead-letter", {
+      ids: ["job-1"],
+      destination: "email",
+    });
+  });
+
+  it("refuses queues that are not dead-letter queues and jobs that are gone", async () => {
+    const queue = queueWithBoss({ findJobs: async () => [] });
+
+    await expect(queue.retryDeadLetterJob("email", "job-1")).resolves.toBe(false);
+    await expect(queue.discardDeadLetterJob("email", "job-1")).resolves.toBe(false);
+    await expect(queue.retryDeadLetterJob("email.dead-letter", "job-1")).resolves.toBe(false);
+    await expect(queue.discardDeadLetterJob("email.dead-letter", "job-1")).resolves.toBe(false);
+  });
+
+  it("discards a job that is still queued", async () => {
+    const deleteJob = vi.fn(async () => ({}));
+    const queue = queueWithBoss({
+      findJobs: async () => [job()],
+      deleteJob,
+    });
+
+    await expect(queue.discardDeadLetterJob("email.dead-letter", "job-1")).resolves.toBe(true);
+    expect(deleteJob).toHaveBeenCalledWith("email.dead-letter", "job-1");
+  });
+});

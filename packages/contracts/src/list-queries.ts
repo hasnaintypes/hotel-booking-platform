@@ -5,6 +5,7 @@ import { cursorPageQuerySchema } from "./pagination";
 import { DISCREPANCY_KIND_VALUES, DISCREPANCY_STATUS_VALUES } from "./reconciliation";
 import { USER_ROLE_VALUES, USER_STATUS_VALUES } from "./users";
 import {
+  optionalQueryDateTime,
   optionalQueryEnum,
   optionalQueryInt,
   optionalQueryIntList,
@@ -74,6 +75,16 @@ export const discrepancyListQuerySchema = cursorPageQuerySchema.extend({
 /** `GET /api/v1/admin/reports/rollups`. */
 export const rollupListQuerySchema = cursorPageQuerySchema;
 
+/** `GET /api/v1/admin/audit-log` — the append-only operator audit trail. */
+export const auditLogListQuerySchema = cursorPageQuerySchema.extend({
+  action: optionalQueryString(120),
+  entityType: optionalQueryString(80),
+  entityId: optionalQueryString(200),
+  actorUserId: optionalQueryUuid(),
+  from: optionalQueryDateTime(),
+  to: optionalQueryDateTime(),
+});
+
 /** `GET /api/v1/manage/hotels` — the signed-in owner's hotels. */
 export const myHotelListQuerySchema = cursorPageQuerySchema;
 
@@ -87,4 +98,5 @@ export type AdminUserListQuery = z.infer<typeof adminUserListQuerySchema>;
 export type AdminReviewListQuery = z.infer<typeof adminReviewListQuerySchema>;
 export type DiscrepancyListQuery = z.infer<typeof discrepancyListQuerySchema>;
 export type RollupListQuery = z.infer<typeof rollupListQuerySchema>;
+export type AuditLogListQuery = z.infer<typeof auditLogListQuerySchema>;
 export type MyHotelListQuery = z.infer<typeof myHotelListQuerySchema>;

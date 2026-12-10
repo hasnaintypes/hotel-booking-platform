@@ -1,5 +1,6 @@
 import { Global, Module } from "@nestjs/common";
 import { AnalyticsRepository } from "./analytics.repository";
+import { AuditRepository } from "./audit.repository";
 import { BookingsRepository } from "./bookings.repository";
 import { MigrationsRepository } from "./migrations.repository";
 import { OffersRepository } from "./offers.repository";
@@ -17,6 +18,7 @@ import { UsersRepository } from "./users.repository";
 @Module({
   providers: [
     AnalyticsRepository,
+    AuditRepository,
     UsersRepository,
     HotelsRepository,
     BookingsRepository,
@@ -32,6 +34,7 @@ import { UsersRepository } from "./users.repository";
   ],
   exports: [
     AnalyticsRepository,
+    AuditRepository,
     UsersRepository,
     HotelsRepository,
     BookingsRepository,

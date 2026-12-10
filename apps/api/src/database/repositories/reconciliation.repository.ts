@@ -10,6 +10,8 @@ import {
 import type { CursorRow } from "../../common/pagination/cursor-page";
 import { afterAsc, afterDesc, timestampCursorKey } from "../../common/pagination/cursor-sql";
 import { DATABASE } from "../postgres.database";
+import { withRequestTransaction } from "../request-transaction";
+import { AuditRepository } from "./audit.repository";
 
 export const DISCREPANCY_KINDS = [
   "payment_status_mismatch",
@@ -73,7 +75,10 @@ export type BookingPaymentTotals = {
  */
 @Injectable()
 export class ReconciliationRepository {
-  constructor(@Inject(DATABASE) private readonly db: Database) {}
+  constructor(
+    @Inject(DATABASE) private readonly db: Database,
+    private readonly audit: AuditRepository,
+  ) {}
 
   async record(input: NewDiscrepancyInput): Promise<ReconciliationDiscrepancy | undefined> {
     const [row] = await this.db
@@ -195,19 +200,48 @@ export class ReconciliationRepository {
     assignedToUserId: string | null,
     assignedByUserId: string,
   ): Promise<ReconciliationDiscrepancy | undefined> {
-    const [row] = await this.db
-      .update(reconciliationDiscrepancies)
-      .set({
-        assignedToUserId,
-        assignedAt: assignedToUserId ? new Date() : null,
-        assignedByUserId: assignedToUserId ? assignedByUserId : null,
-        updatedAt: new Date(),
-      })
-      .where(
-        and(eq(reconciliationDiscrepancies.id, id), eq(reconciliationDiscrepancies.status, "open")),
-      )
-      .returning();
-    return row;
+    return withRequestTransaction(this.db, async (tx) => {
+      const [current] = await tx
+        .select({ assignedToUserId: reconciliationDiscrepancies.assignedToUserId })
+        .from(reconciliationDiscrepancies)
+        .where(
+          and(
+            eq(reconciliationDiscrepancies.id, id),
+            eq(reconciliationDiscrepancies.status, "open"),
+          ),
+        )
+        .limit(1);
+
+      const [row] = await tx
+        .update(reconciliationDiscrepancies)
+        .set({
+          assignedToUserId,
+          assignedAt: assignedToUserId ? new Date() : null,
+          assignedByUserId: assignedToUserId ? assignedByUserId : null,
+          updatedAt: new Date(),
+        })
+        .where(
+          and(
+            eq(reconciliationDiscrepancies.id, id),
+            eq(reconciliationDiscrepancies.status, "open"),
+          ),
+        )
+        .returning();
+
+      if (!row) return undefined;
+
+      await this.audit.record(tx, {
+        actor: { userId: assignedByUserId },
+        action: "reconciliation.assigned",
+        entityType: "reconciliation_discrepancy",
+        entityId: row.id,
+        before: { assignedToUserId: current?.assignedToUserId ?? null },
+        after: { assignedToUserId: row.assignedToUserId, status: row.status },
+        reason: row.resolution,
+      });
+
+      return row;
+    });
   }
 
   /** Closes an open finding as resolved or ignored, recording who did it and why. */
@@ -219,20 +253,42 @@ export class ReconciliationRepository {
       resolvedByUserId?: string;
     },
   ): Promise<ReconciliationDiscrepancy | undefined> {
-    const [row] = await this.db
-      .update(reconciliationDiscrepancies)
-      .set({
-        status: input.status,
-        resolution: input.resolution,
-        resolvedByUserId: input.resolvedByUserId ?? null,
-        resolvedAt: new Date(),
-        updatedAt: new Date(),
-      })
-      .where(
-        and(eq(reconciliationDiscrepancies.id, id), eq(reconciliationDiscrepancies.status, "open")),
-      )
-      .returning();
-    return row;
+    return withRequestTransaction(this.db, async (tx) => {
+      const [row] = await tx
+        .update(reconciliationDiscrepancies)
+        .set({
+          status: input.status,
+          resolution: input.resolution,
+          resolvedByUserId: input.resolvedByUserId ?? null,
+          resolvedAt: new Date(),
+          updatedAt: new Date(),
+        })
+        .where(
+          and(
+            eq(reconciliationDiscrepancies.id, id),
+            eq(reconciliationDiscrepancies.status, "open"),
+          ),
+        )
+        .returning();
+
+      if (!row) return undefined;
+
+      await this.audit.record(tx, {
+        actor: { userId: input.resolvedByUserId ?? undefined },
+        action: "reconciliation.closed",
+        entityType: "reconciliation_discrepancy",
+        entityId: row.id,
+        before: { status: "open" },
+        after: {
+          status: row.status,
+          resolution: row.resolution,
+          resolvedByUserId: row.resolvedByUserId,
+        },
+        reason: row.resolution,
+      });
+
+      return row;
+    });
   }
 
   /** Signed ledger totals per booking for rows touched in the audit window. */

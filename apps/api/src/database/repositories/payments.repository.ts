@@ -14,6 +14,8 @@ import {
 import { throwPostgresError } from "../../common/errors/postgres-errors";
 import { isUuid } from "../../common/utils/uuid";
 import { DATABASE } from "../postgres.database";
+import { withRequestTransaction } from "../request-transaction";
+import { AuditRepository } from "./audit.repository";
 
 export type PaymentRecord = Payment;
 export type BookingRecord = Booking;
@@ -56,7 +58,10 @@ export type NewLedgerEntryInput = {
  */
 @Injectable()
 export class PaymentsRepository {
-  constructor(@Inject(DATABASE) private readonly db: Database) {}
+  constructor(
+    @Inject(DATABASE) private readonly db: Database,
+    private readonly audit: AuditRepository,
+  ) {}
 
   async findById(id: string): Promise<Payment | undefined> {
     if (!isUuid(id)) return undefined;
@@ -246,36 +251,76 @@ export class PaymentsRepository {
     token: string,
     capturedAmountMinor: number,
   ): Promise<Payment | undefined> {
-    const [row] = await this.db
-      .update(payments)
-      .set({
-        status: "paid",
-        capturedAmountMinor,
-        claimToken: null,
-        claimKind: null,
-        claimExpiresAt: null,
-        updatedAt: new Date(),
-      })
-      .where(and(eq(payments.id, paymentId), eq(payments.claimToken, token)))
-      .returning();
-    return row;
+    return withRequestTransaction(this.db, async (tx) => {
+      const [row] = await tx
+        .update(payments)
+        .set({
+          status: "paid",
+          capturedAmountMinor,
+          claimToken: null,
+          claimKind: null,
+          claimExpiresAt: null,
+          updatedAt: new Date(),
+        })
+        .where(and(eq(payments.id, paymentId), eq(payments.claimToken, token)))
+        .returning();
+
+      if (!row) return undefined;
+
+      await this.audit.record(tx, {
+        actor: {},
+        action: "payment.captured",
+        entityType: "payment",
+        entityId: row.id,
+        before: { status: "authorized" },
+        after: {
+          status: row.status,
+          bookingId: row.bookingId,
+          amountMinor: capturedAmountMinor,
+          currencyCode: row.currencyCode,
+        },
+      });
+
+      return row;
+    });
   }
 
   async settleRefund(
     refundPaymentId: string,
     providerPaymentId: string,
   ): Promise<Payment | undefined> {
-    const [row] = await this.db
-      .update(payments)
-      .set({
-        providerPaymentId,
-        status: "refunded",
-        capturedAmountMinor: null,
-        updatedAt: new Date(),
-      })
-      .where(eq(payments.id, refundPaymentId))
-      .returning();
-    return row;
+    return withRequestTransaction(this.db, async (tx) => {
+      const [row] = await tx
+        .update(payments)
+        .set({
+          providerPaymentId,
+          status: "refunded",
+          capturedAmountMinor: null,
+          updatedAt: new Date(),
+        })
+        .where(eq(payments.id, refundPaymentId))
+        .returning();
+
+      if (!row) return undefined;
+
+      await this.audit.record(tx, {
+        actor: {},
+        action: "payment.refunded",
+        entityType: "payment",
+        entityId: row.id,
+        before: { status: "pending" },
+        after: {
+          status: row.status,
+          bookingId: row.bookingId,
+          amountMinor: row.amountMinor,
+          currencyCode: row.currencyCode,
+          originalPaymentId: row.originalPaymentId,
+          providerPaymentId,
+        },
+      });
+
+      return row;
+    });
   }
 
   /**

@@ -23,6 +23,8 @@ import { throwPostgresError } from "../../common/errors/postgres-errors";
 import type { CursorRow } from "../../common/pagination/cursor-page";
 import { afterDesc, timestampCursorKey } from "../../common/pagination/cursor-sql";
 import { DATABASE } from "../postgres.database";
+import { withRequestTransaction } from "../request-transaction";
+import { AuditRepository } from "./audit.repository";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 export const SNAPSHOT_LIST_LIMIT = 50;
@@ -121,7 +123,10 @@ const clampLimit = (value: number, fallback: number, max = SNAPSHOT_LIST_LIMIT) 
 /** Read model for cross-table reporting. Every query aggregates or returns a bounded page. */
 @Injectable()
 export class AnalyticsRepository {
-  constructor(@Inject(DATABASE) private readonly db: Database) {}
+  constructor(
+    @Inject(DATABASE) private readonly db: Database,
+    private readonly audit: AuditRepository,
+  ) {}
 
   async overview(): Promise<AnalyticsOverview> {
     const refundedPaymentExists = sql<boolean>`exists (
@@ -551,11 +556,27 @@ export class AnalyticsRepository {
 
   async createSnapshot(input: SnapshotInput): Promise<AnalyticsSnapshot> {
     try {
-      const [snapshot] = await this.db
-        .insert(analyticsSnapshots)
-        .values({ ...input, date: new Date() })
-        .returning();
-      return snapshot;
+      return await withRequestTransaction(this.db, async (tx) => {
+        const [snapshot] = await tx
+          .insert(analyticsSnapshots)
+          .values({ ...input, date: new Date() })
+          .returning();
+
+        await this.audit.record(tx, {
+          actor: {},
+          action: "analytics.rollup_created",
+          entityType: "analytics_snapshot",
+          entityId: snapshot.id,
+          after: {
+            totalBookings: snapshot.totalBookings,
+            totalRevenueMinor: snapshot.totalRevenueMinor,
+            totalUsers: snapshot.totalUsers,
+            totalHotels: snapshot.totalHotels,
+          },
+        });
+
+        return snapshot;
+      });
     } catch (error) {
       return throwPostgresError(error);
     }

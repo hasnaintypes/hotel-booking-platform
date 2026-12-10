@@ -35,6 +35,7 @@ import {
   type BookingTransitionInput,
 } from "../../domain/bookings/booking-state-machine";
 import { DATABASE } from "../postgres.database";
+import { AuditRepository } from "./audit.repository";
 
 export type BookingWithPayments = {
   booking: Booking;
@@ -124,7 +125,10 @@ export type OwnerBookingCounts = {
  */
 @Injectable()
 export class BookingsRepository {
-  constructor(@Inject(DATABASE) private readonly db: Database) {}
+  constructor(
+    @Inject(DATABASE) private readonly db: Database,
+    private readonly audit: AuditRepository,
+  ) {}
 
   async findById(id: string): Promise<BookingWithPayments | undefined> {
     if (!isUuid(id)) return undefined;
@@ -234,6 +238,16 @@ export class BookingsRepository {
         })
         .returning();
 
+      await this.audit.record(tx, {
+        actor: { userId: input.actorUserId },
+        action: "booking.note_added",
+        entityType: "booking",
+        entityId: booking.id,
+        before: { status: booking.status },
+        after: { status: booking.status, note: input.metadata?.action ?? "note" },
+        reason: input.reason,
+      });
+
       return event;
     });
   }
@@ -303,6 +317,19 @@ export class BookingsRepository {
           actorUserId: input.ownerUserId,
           reason: "booking created",
           requestId: input.requestId ?? null,
+        });
+
+        await this.audit.record(tx, {
+          actor: { userId: input.ownerUserId },
+          action: "booking.created",
+          entityType: "booking",
+          entityId: booking.id,
+          after: {
+            status: booking.status,
+            hotelId: booking.hotelId,
+            totalAmountMinor: booking.totalAmountMinor,
+            currencyCode: booking.currencyCode,
+          },
         });
 
         return booking;
@@ -443,6 +470,19 @@ export class BookingsRepository {
       reason: input.reason ?? null,
       requestId: input.requestId ?? null,
       metadata: { ...input.metadata, ...systemActor },
+    });
+
+    await this.audit.record(tx, {
+      actor:
+        input.actor.type === "user"
+          ? { userId: input.actor.userId }
+          : { userId: null, systemName: input.actor.name },
+      action: "booking.status_changed",
+      entityType: "booking",
+      entityId: booking.id,
+      before: { status: input.from },
+      after: { status: input.to },
+      reason: input.reason ?? null,
     });
 
     return booking;

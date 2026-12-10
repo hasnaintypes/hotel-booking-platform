@@ -1,4 +1,5 @@
 import { analyticsSnapshots } from "./analytics-snapshots.js";
+import { auditLog } from "./audit-log.js";
 import { bookingEvents } from "./booking-events.js";
 import { bookings } from "./bookings.js";
 import { credentials } from "./credentials.js";
@@ -87,6 +88,9 @@ export type { LedgerEntry, NewLedgerEntry } from "./ledger-entries.js";
 export { bookingEvents };
 export type { BookingEvent, NewBookingEvent } from "./booking-events.js";
 
+export { auditLog };
+export type { AuditLog, NewAuditLog } from "./audit-log.js";
+
 export { analyticsSnapshots };
 export type {
   AnalyticsDestinationTotal,
@@ -158,6 +162,7 @@ export const schema = {
   payments,
   ledgerEntries,
   bookingEvents,
+  auditLog,
   analyticsSnapshots,
   reviews,
   outboxEvents,

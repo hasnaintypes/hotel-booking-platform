@@ -5,6 +5,8 @@ import type { Job, PgBoss } from "pg-boss" with { "resolution-mode": "import" };
 import { currentRequestId, runWithRequestContext } from "../../common/logging/request-context";
 import { OutboxRepository } from "../../database/repositories/outbox.repository";
 import type {
+  DeadLetterJobRecord,
+  DeadLetterQueueRecord,
   JobContext,
   JobEnqueueOptions,
   JobHandler,
@@ -425,7 +427,6 @@ export class PgBossJobQueue implements JobQueue {
   async metrics(): Promise<JobQueueMetrics> {
     await this.start();
     const [queues, outbox] = await Promise.all([this.boss!.getQueues(), this.outbox.metrics()]);
-
     const queueMetrics = await Promise.all(
       queues.map(async (queue) => {
         const [stats] = await this.boss!.getQueueStats(queue.name, { force: true });
@@ -458,5 +459,80 @@ export class PgBossJobQueue implements JobQueue {
       },
       outbox,
     };
+  }
+
+  async listDeadLetterQueues(): Promise<DeadLetterQueueRecord[]> {
+    await this.start();
+    const queues = await this.boss!.getQueues();
+    return queues
+      .filter((queue) => this.isDeadLetterQueue(queue.name))
+      .map((queue) => ({
+        name: queue.name,
+        count: Number(queue.queuedCount ?? 0),
+      }))
+      .sort((left, right) => left.name.localeCompare(right.name));
+  }
+
+  async listDeadLetterJobs(limitPerQueue = 100): Promise<DeadLetterJobRecord[]> {
+    await this.start();
+    const limit = Math.min(Math.max(limitPerQueue, 1), 500);
+    const queues = (await this.boss!.getQueues()).filter((queue) =>
+      this.isDeadLetterQueue(queue.name),
+    );
+
+    const pages = await Promise.all(
+      queues.map(async (queue) => {
+        const jobs = await this.boss!.findJobs<JobPayload>(queue.name, { limit });
+        return jobs.map((job) => ({
+          id: job.id,
+          queue: queue.name,
+          sourceQueue: job.sourceName,
+          data: job.data ?? {},
+          retryCount: job.sourceRetryCount ?? job.retryCount,
+          createdAt: job.createdOn,
+          failedAt: job.completedOn,
+        }));
+      }),
+    );
+
+    return pages.flat().sort((left, right) => right.createdAt.getTime() - left.createdAt.getTime());
+  }
+
+  async retryDeadLetterJob(queue: string, id: string): Promise<boolean> {
+    await this.start();
+    if (!this.isDeadLetterQueue(queue)) return false;
+
+    const [job] = await this.boss!.findJobs<JobPayload>(queue, { id, limit: 1 });
+    if (!job) return false;
+
+    const destination = job.sourceName ?? this.sourceQueueName(queue);
+    if (!destination) return false;
+    await this.ensureQueue(destination);
+
+    const moved = await this.boss!.redrive(queue, { ids: [id], destination });
+    return moved > 0;
+  }
+
+  async discardDeadLetterJob(queue: string, id: string): Promise<boolean> {
+    await this.start();
+    if (!this.isDeadLetterQueue(queue)) return false;
+
+    const [job] = await this.boss!.findJobs<JobPayload>(queue, { id, limit: 1 });
+    if (!job) return false;
+
+    // pg-boss answers `{ affected }`; checking existence first lets the API distinguish an
+    // already-drained job (404) from a successful delete without inventing a second query.
+    await this.boss!.deleteJob(queue, id);
+    return true;
+  }
+
+  private isDeadLetterQueue(name: string): boolean {
+    return name.endsWith(this.settings.deadLetterSuffix);
+  }
+
+  private sourceQueueName(deadLetterQueue: string): string | undefined {
+    if (!this.isDeadLetterQueue(deadLetterQueue)) return undefined;
+    const source = deadLetterQueue.slice(0, -this.settings.deadLetterSuffix.length);
+    return source.length > 0 ? source : undefined;
   }
 }

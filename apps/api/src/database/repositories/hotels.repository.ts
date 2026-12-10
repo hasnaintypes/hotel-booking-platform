@@ -22,6 +22,8 @@ import {
 import { countryCodeFor } from "../../common/utils/country-code";
 import { isUuid } from "../../common/utils/uuid";
 import { DATABASE } from "../postgres.database";
+import { withRequestTransaction } from "../request-transaction";
+import { AuditRepository } from "./audit.repository";
 
 export type HotelRelations = {
   images: string[];
@@ -127,7 +129,10 @@ const escapeLike = (value: string) => value.replace(/[\\%_]/g, "\\$&");
 
 @Injectable()
 export class HotelsRepository {
-  constructor(@Inject(DATABASE) private readonly db: Database) {}
+  constructor(
+    @Inject(DATABASE) private readonly db: Database,
+    private readonly audit: AuditRepository,
+  ) {}
 
   async findById(id: string): Promise<HotelRecord | undefined> {
     if (!isUuid(id)) return undefined;
@@ -461,17 +466,43 @@ export class HotelsRepository {
     ownerUserId?: string,
   ): Promise<HotelRecord | undefined> {
     if (!isUuid(id)) return undefined;
-    const [row] = await this.db
-      .update(hotels)
-      .set({ status: isActive ? "active" : "inactive", updatedAt: new Date() })
-      .where(
-        ownerUserId
-          ? and(eq(hotels.id, id), eq(hotels.ownerUserId, ownerUserId))
-          : eq(hotels.id, id),
-      )
-      .returning();
-    if (!row) return undefined;
-    const [record] = await this.withRelations([row]);
+    const updated = await withRequestTransaction(this.db, async (tx) => {
+      const [current] = await tx
+        .select({ status: hotels.status })
+        .from(hotels)
+        .where(
+          ownerUserId
+            ? and(eq(hotels.id, id), eq(hotels.ownerUserId, ownerUserId))
+            : eq(hotels.id, id),
+        )
+        .limit(1);
+
+      const [row] = await tx
+        .update(hotels)
+        .set({ status: isActive ? "active" : "inactive", updatedAt: new Date() })
+        .where(
+          ownerUserId
+            ? and(eq(hotels.id, id), eq(hotels.ownerUserId, ownerUserId))
+            : eq(hotels.id, id),
+        )
+        .returning();
+
+      if (!row) return undefined;
+
+      await this.audit.record(tx, {
+        actor: {},
+        action: "hotel.status_changed",
+        entityType: "hotel",
+        entityId: row.id,
+        before: { status: current?.status ?? null },
+        after: { status: row.status },
+      });
+
+      return row;
+    });
+
+    if (!updated) return undefined;
+    const [record] = await this.withRelations([updated]);
     return record;
   }
 

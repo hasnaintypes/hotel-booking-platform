@@ -3,6 +3,7 @@ export { EXPECTED_MIGRATION_COUNT } from "./migrations.js";
 export type { CreateDatabaseOptions, Database, DatabaseHandle } from "./client.js";
 export {
   analyticsSnapshots,
+  auditLog,
   bookingEvents,
   bookings,
   bookingStatus,
@@ -46,6 +47,7 @@ export type {
   AnalyticsPaymentBreakdown,
   AnalyticsSnapshot,
   AnalyticsStatusBreakdown,
+  AuditLog,
   Booking,
   BookingEvent,
   BookingStatus,
@@ -65,6 +67,7 @@ export type {
   LedgerEntryType,
   Membership,
   NewAnalyticsSnapshot,
+  NewAuditLog,
   NewBooking,
   NewBookingEvent,
   NewCredential,

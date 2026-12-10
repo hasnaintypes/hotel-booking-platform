@@ -11,6 +11,14 @@ export const routes = {
   },
   healthDetailed: "/api/v1/admin/system/health",
   jobs: "/api/v1/admin/system/jobs",
+  system: {
+    deadLetter: "/api/v1/admin/system/dead-letter",
+    retryDeadLetter: (queue: string, id: string) =>
+      `/api/v1/admin/system/dead-letter/${encodeURIComponent(queue)}/${id}/retry`,
+    discardDeadLetter: (queue: string, id: string) =>
+      `/api/v1/admin/system/dead-letter/${encodeURIComponent(queue)}/${id}`,
+  },
+  auditLog: "/api/v1/admin/audit-log",
   auth: {
     register: "/api/v1/auth/register",
     login: "/api/v1/auth/login",

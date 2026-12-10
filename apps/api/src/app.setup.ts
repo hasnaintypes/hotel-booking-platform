@@ -95,7 +95,7 @@ export function configureApp(app: NestExpressApplication): void {
     const requestId = resolveRequestId(req.headers[REQUEST_ID_HEADER]);
     req.id = requestId;
     res.setHeader("X-Request-Id", requestId);
-    runWithRequestContext({ requestId }, next);
+    runWithRequestContext({ requestId, ip: req.ip }, next);
   });
 
   // One observation per response, including requests rejected before routing.

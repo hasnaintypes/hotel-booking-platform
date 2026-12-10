@@ -11,6 +11,7 @@ import {
   LogOut,
   Menu,
   Scale,
+  ScrollText,
   Star,
   Users,
   X,
@@ -27,7 +28,8 @@ const nav = [
   { to: "/reviews", label: "Reviews", icon: Star },
   { to: "/bookings", label: "Bookings", icon: Calendar },
   { to: "/reconciliation", label: "Reconciliation", icon: Scale },
-  { to: "/activity", label: "Activity", icon: Activity },
+  { to: "/audit", label: "Audit log", icon: ScrollText },
+  { to: "/system", label: "Operations", icon: Activity },
 ];
 
 const AdminLayout = () => {

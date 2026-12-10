@@ -113,6 +113,13 @@
       "when": 1794834973375,
       "tag": "0015_pale_zzzax",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1796688204373,
+      "tag": "0016_large_hellcat",
+      "breakpoints": true
     }
   ]
 }

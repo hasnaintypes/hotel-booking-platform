@@ -2,7 +2,7 @@ import { CanActivate, ExecutionContext, Injectable } from "@nestjs/common";
 import { JwtService } from "@nestjs/jwt";
 import { UsersRepository } from "../../database/repositories/users.repository";
 import { enrichRequestContext } from "../logging/request-context";
-import { activeUserIdFromToken, extractToken } from "./jwt-auth.guard";
+import { activeUserFromToken, extractToken } from "./jwt-auth.guard";
 
 /**
  * For public routes whose response depends on who is asking. It identifies the caller when a valid
@@ -21,10 +21,10 @@ export class OptionalJwtAuthGuard implements CanActivate {
     const token = extractToken(request);
 
     if (token) {
-      const userId = await activeUserIdFromToken(this.jwtService, this.users, token);
-      if (userId) {
-        request.user = { userId };
-        enrichRequestContext({ userId });
+      const user = await activeUserFromToken(this.jwtService, this.users, token);
+      if (user) {
+        request.user = { userId: user.id };
+        enrichRequestContext({ userId: user.id, role: user.role });
       }
     }
 
