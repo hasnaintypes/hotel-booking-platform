@@ -199,6 +199,23 @@ describe("operator audit log", () => {
     ).toContain("needs_review->confirming");
   });
 
+  it("records an admin rollup capture as an admin action", async () => {
+    const response = await admin.agent.post(routes.insights.rollups);
+    expect(response.status).toBe(201);
+
+    const audit = await listAudit({
+      action: "analytics.rollup_created",
+      entityId: response.body._id,
+    }).expect(200);
+
+    expect(audit.body.data).toHaveLength(1);
+    expect(audit.body.data[0]).toMatchObject({
+      actorUserId: admin.user._id,
+      actorRole: "admin",
+      entityType: "analytics_snapshot",
+    });
+  });
+
   it("leaves no audit row when the business transaction rolls back", async () => {
     const db = t.app.get<Database>(DATABASE);
     const audit = t.app.get(AuditRepository);
