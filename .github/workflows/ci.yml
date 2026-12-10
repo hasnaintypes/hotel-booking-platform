@@ -159,6 +159,10 @@ jobs:
             -e CLOUDINARY_CLOUD_NAME=ci -e CLOUDINARY_API_KEY=ci -e CLOUDINARY_API_SECRET=ci \
             -e STRIPE_API_KEY=sk_test_ci \
             -e STRIPE_WEBHOOK_SECRET=whsec_test_ci \
+            -e MAIL_TRANSPORT=resend \
+            -e RESEND_API_KEY=re_ci_only_used_for_startup \
+            -e VOUCHER_SIGNING_SECRET=ci-voucher-signing-secret-32-chars \
+            -e UNSUBSCRIBE_SIGNING_SECRET=ci-unsubscribe-secret-32-chars \
             hotel-booking-api:ci
           for _ in $(seq 1 30); do
             curl -fsS http://localhost:5001/health/live > /dev/null 2>&1 && break
