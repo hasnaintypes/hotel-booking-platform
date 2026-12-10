@@ -17,6 +17,7 @@ import type { PaymentRecord } from "../../database/repositories/payments.reposit
 import { isUuid } from "../../common/utils/uuid";
 import { StripeService } from "../../integrations/stripe/stripe.service";
 import type { BookingStatus } from "../../domain/bookings/booking-state-machine";
+import { NotificationsService } from "../notifications/notifications.service";
 
 const PROVIDER = "stripe";
 const DEFAULT_TOLERANCE_SECONDS = 300;
@@ -42,6 +43,7 @@ export class StripeWebhookService {
   constructor(
     private readonly webhooks: StripeWebhookRepository,
     private readonly stripe: StripeService,
+    private readonly notifications: NotificationsService,
     private readonly config: ConfigService,
     private readonly logger: PinoLogger,
   ) {
@@ -270,6 +272,16 @@ export class StripeWebhookService {
 
     // The intent can still be retried with another payment method, so the booking keeps its
     // pending_payment hold until it succeeds or the expiry job closes it.
+    const booking = await tx.findBooking(payment.bookingId);
+    if (booking) {
+      await this.notifications.queuePaymentFailed({
+        executor: tx.executor,
+        booking,
+        paymentId: payment.id,
+        amountMinor: payment.amountMinor,
+        ...(failure?.message ? { reason: failure.message } : {}),
+      });
+    }
   }
 
   private async onPaymentCanceled(
@@ -290,6 +302,15 @@ export class StripeWebhookService {
     });
 
     await this.moveBooking(tx, payment.bookingId, "cancelled", "payment intent canceled");
+
+    const booking = await tx.findBooking(payment.bookingId);
+    if (booking) {
+      await this.notifications.queueBookingCancelled({
+        executor: tx.executor,
+        booking,
+        refundMinor: 0,
+      });
+    }
   }
 
   private async onChargeRefunded(tx: WebhookTransaction, charge: Stripe.Charge): Promise<void> {
@@ -422,6 +443,12 @@ export class StripeWebhookService {
         metadata: { target },
       });
       if (!moved) continue;
+
+      // The confirmation email is queued in the same transaction that moved the booking, so a
+      // webhook retry cannot confirm without an email and a rollback leaves neither behind.
+      if (step === "confirmed") {
+        await this.notifications.queueBookingConfirmation({ executor: tx.executor, booking });
+      }
     }
 
     this.logger.warn(`Booking ${bookingId} did not reach ${target} after concurrent updates`);

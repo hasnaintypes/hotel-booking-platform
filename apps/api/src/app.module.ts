@@ -14,6 +14,7 @@ import { validateEnv } from "./config/env.validation";
 import { PostgresModule } from "./database/postgres.module";
 import { DatabaseRepositoriesModule } from "./database/repositories/repositories.module";
 import { CloudinaryModule } from "./integrations/cloudinary/cloudinary.module";
+import { EmailModule } from "./integrations/email/email.module";
 import { LlmModule } from "./integrations/llm/llm.module";
 import { StripeModule } from "./integrations/stripe/stripe.module";
 import { JobsModule } from "./modules/jobs/jobs.module";
@@ -51,6 +52,7 @@ import { RoutesModule } from "./routes/routes.module";
     StripeModule,
     CloudinaryModule,
     LlmModule,
+    EmailModule,
     PaymentsModule,
     WebhooksModule,
     JobsModule,

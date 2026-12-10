@@ -6,6 +6,12 @@ import { HotelsModule } from "../modules/hotels/hotels.module";
 import { HotelsController } from "../modules/hotels/hotels.controller";
 import { InventoryModule } from "../modules/inventory/inventory.module";
 import { OffersController } from "../modules/inventory/offers.controller";
+import { NotificationsModule } from "../modules/notifications/notifications.module";
+import {
+  NotificationsController,
+  UnsubscribeController,
+} from "../modules/notifications/notifications.controller";
+import { VoucherController } from "../modules/notifications/voucher.controller";
 import { ReviewsModule } from "../modules/reviews/reviews.module";
 import { BookingReviewsController } from "../modules/reviews/booking-reviews.controller";
 import { HotelReviewsController } from "../modules/reviews/hotel-reviews.controller";
@@ -16,7 +22,15 @@ import { RegistrationController } from "../modules/users/registration.controller
 
 /** `/api/v1` — customer and public resources. */
 @Module({
-  imports: [AuthModule, UsersModule, HotelsModule, BookingsModule, InventoryModule, ReviewsModule],
+  imports: [
+    AuthModule,
+    UsersModule,
+    HotelsModule,
+    BookingsModule,
+    InventoryModule,
+    ReviewsModule,
+    NotificationsModule,
+  ],
   controllers: [
     AuthController,
     RegistrationController,
@@ -25,6 +39,9 @@ import { RegistrationController } from "../modules/users/registration.controller
     HotelReviewsController,
     BookingReviewsController,
     BookingsController,
+    VoucherController,
+    NotificationsController,
+    UnsubscribeController,
     OffersController,
   ],
 })

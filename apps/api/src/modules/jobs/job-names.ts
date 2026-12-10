@@ -10,6 +10,7 @@ export const JOB_NAMES = {
   reconcilePayments: JOB_TOPIC_VALUES[2],
   checkLedger: JOB_TOPIC_VALUES[3],
   cleanupPlatformTables: JOB_TOPIC_VALUES[4],
+  deliverNotificationEmail: JOB_TOPIC_VALUES[5],
 } as const;
 
 export type JobName = (typeof JOB_NAMES)[keyof typeof JOB_NAMES];
