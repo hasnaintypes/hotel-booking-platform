@@ -22,20 +22,34 @@ const event = (type: string, object: Record<string, unknown>) => ({
   data: { object },
 });
 
+/** A valid payload for every topic, including the strict notification payload. */
+const validPayload = (topic: string): Record<string, unknown> =>
+  topic === "notifications.email"
+    ? {
+        messageKey: "booking:confirmed:0f8fad5b-d9cb-469f-a165-70867728950e",
+        template: "booking_confirmation",
+        recipient: "grace@example.test",
+        locale: "en",
+        category: "transactional",
+      }
+    : {};
+
 describe("job payload contracts", () => {
-  it("accepts the empty payload for every topic", () => {
+  it("accepts a valid payload for every topic", () => {
     for (const topic of JOB_TOPIC_VALUES) {
       expect(jobTopicSchema.parse(topic)).toBe(topic);
-      expect(jobPayloadSchemas[topic].parse({})).toEqual({});
-      expect(parseJobPayload(topic, {})).toEqual({});
+      expect(jobPayloadSchemas[topic].parse(validPayload(topic))).toMatchObject(
+        validPayload(topic),
+      );
+      expect(parseJobPayload(topic, validPayload(topic))).toMatchObject(validPayload(topic));
     }
   });
 
   it("accepts a request id and keeps it in the parsed payload", () => {
     for (const topic of JOB_TOPIC_VALUES) {
-      const payload = { requestId: "edge-req-12345678" };
-      expect(jobPayloadSchemas[topic].parse(payload)).toEqual(payload);
-      expect(parseJobPayload(topic, payload)).toEqual(payload);
+      const payload = { ...validPayload(topic), requestId: "edge-req-12345678" };
+      expect(jobPayloadSchemas[topic].parse(payload)).toMatchObject(payload);
+      expect(parseJobPayload(topic, payload)).toMatchObject(payload);
     }
   });
 
@@ -48,14 +62,26 @@ describe("job payload contracts", () => {
         "payload",
         [],
         { value: 1 },
-        { requestId: "short" },
-        { requestId: "has spaces in it" },
-        { requestId: `${"a".repeat(129)}` },
-        { requestId: 42 },
+        { ...validPayload(topic), requestId: "short" },
+        { ...validPayload(topic), requestId: "has spaces in it" },
+        { ...validPayload(topic), requestId: `${"a".repeat(129)}` },
+        { ...validPayload(topic), requestId: 42 },
       ]) {
         expect(jobPayloadSchemas[topic].safeParse(payload).success).toBe(false);
         expect(() => parseJobPayload(topic, payload)).toThrow(topic);
       }
+    }
+  });
+
+  it("requires the notification payload's message key, template and recipient", () => {
+    for (const payload of [
+      {},
+      { messageKey: "k", template: "booking_confirmation" },
+      { messageKey: "k", template: "unknown", recipient: "grace@example.test" },
+      { messageKey: "", template: "booking_confirmation", recipient: "grace@example.test" },
+      { messageKey: "k", template: "booking_confirmation", recipient: "not-an-email" },
+    ]) {
+      expect(jobPayloadSchemas["notifications.email"].safeParse(payload).success).toBe(false);
     }
   });
 
