@@ -20,6 +20,7 @@ import {
   type BookingTransitionInput,
 } from "../../domain/bookings/booking-state-machine";
 import { DATABASE } from "../postgres.database";
+import type { JobQueueExecutor } from "../../domain/jobs/job-queue";
 import { BookingsRepository } from "./bookings.repository";
 
 export type WebhookInboxInput = {
@@ -55,6 +56,8 @@ export type WebhookLedgerInput = {
  * apply every write inside the inbox transaction without importing the database package.
  */
 export type WebhookTransaction = {
+  /** The underlying transaction, for callers that must enqueue a job atomically. */
+  executor: JobQueueExecutor;
   findBooking(bookingId: string): Promise<Booking | undefined>;
   findPaymentByProviderId(providerPaymentId: string): Promise<Payment | undefined>;
   findPaymentByIdempotencyKey(idempotencyKey: string): Promise<Payment | undefined>;
@@ -112,6 +115,7 @@ export class StripeWebhookRepository {
 
   private transaction(tx: Transaction): WebhookTransaction {
     return {
+      executor: tx,
       findBooking: async (bookingId) => {
         if (!isUuid(bookingId)) return undefined;
         const [row] = await tx.select().from(bookings).where(eq(bookings.id, bookingId)).limit(1);

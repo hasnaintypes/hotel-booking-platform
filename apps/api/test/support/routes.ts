@@ -8,6 +8,7 @@ export const routes = {
   metrics: "/metrics",
   webhooks: {
     stripe: "/webhooks/stripe",
+    email: (provider: string) => `/webhooks/email/${provider}`,
   },
   healthDetailed: "/api/v1/admin/system/health",
   jobs: "/api/v1/admin/system/jobs",
@@ -31,6 +32,10 @@ export const routes = {
     list: "/api/v1/admin/users",
     role: (id: string) => `/api/v1/admin/users/${id}`,
   },
+  notifications: {
+    preferences: "/api/v1/notifications/preferences",
+    unsubscribe: "/api/v1/notifications/unsubscribe",
+  },
   hotels: {
     list: "/api/v1/hotels",
     search: "/api/v1/hotels/search",
@@ -51,6 +56,7 @@ export const routes = {
     byReference: (reference: string) => `/api/v1/bookings/${reference}`,
     adminById: (id: string) => `/api/v1/admin/bookings/${id}`,
     cancel: (id: string) => `/api/v1/bookings/${id}/cancel`,
+    voucher: (id: string) => `/api/v1/bookings/${id}/voucher`,
     adminCancel: (id: string) => `/api/v1/admin/bookings/${id}/cancel`,
     adminRetry: (id: string) => `/api/v1/admin/bookings/${id}/retry`,
     adminReview: (id: string) => `/api/v1/admin/bookings/${id}/review`,

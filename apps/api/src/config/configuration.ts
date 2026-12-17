@@ -88,6 +88,44 @@ export const configuration = () => {
         10,
       ),
     },
+    mail: {
+      // `sandbox` records messages in memory and never contacts a provider. A production
+      // deployment must configure a real transport; env validation refuses a sandbox there.
+      transport: (process.env.MAIL_TRANSPORT ??
+        (nodeEnv === "production" ? "resend" : "sandbox")) as "sandbox" | "smtp" | "resend",
+      from: process.env.MAIL_FROM || "Hotel Booking Platform <no-reply@example.test>",
+      replyTo: process.env.MAIL_REPLY_TO || undefined,
+      locale: process.env.MAIL_LOCALE || "en",
+      smtp: {
+        host: process.env.SMTP_HOST,
+        port: parseInt(process.env.SMTP_PORT || "1025", 10),
+        secure: process.env.SMTP_SECURE === "true",
+        user: process.env.SMTP_USER,
+        pass: process.env.SMTP_PASS,
+      },
+      resend: {
+        apiKey: process.env.RESEND_API_KEY,
+      },
+      // Shared HMAC secret for `POST /webhooks/email/:provider`. When unset the endpoint refuses
+      // requests with 503 instead of accepting an unverified event.
+      webhookSecret: process.env.EMAIL_WEBHOOK_SECRET,
+      retryLimit: parseInt(process.env.NOTIFICATION_RETRY_LIMIT || "5", 10),
+      retryDelaySeconds: parseInt(process.env.NOTIFICATION_RETRY_DELAY_SECONDS || "30", 10),
+    },
+    voucher: {
+      // Development falls back to a fixed local secret so the compose stack works out of the box;
+      // production requires an explicit secret (env.validation.ts).
+      signingSecret:
+        process.env.VOUCHER_SIGNING_SECRET ??
+        (nodeEnv === "production" ? undefined : "development-voucher-signing-secret"),
+      ttlMinutes: parseInt(process.env.VOUCHER_TTL_MINUTES || "10080", 10),
+    },
+    unsubscribe: {
+      signingSecret:
+        process.env.UNSUBSCRIBE_SIGNING_SECRET ??
+        (nodeEnv === "production" ? undefined : "development-unsubscribe-signing-secret"),
+      ttlDays: parseInt(process.env.UNSUBSCRIBE_TTL_DAYS || "365", 10),
+    },
     auth: {
       // Failed sign-ins per account before it is locked for 15 minutes.
       maxFailedLogins: parseInt(process.env.AUTH_MAX_FAILED_LOGINS || "5", 10),

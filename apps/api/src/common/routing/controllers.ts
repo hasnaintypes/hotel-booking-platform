@@ -12,6 +12,11 @@ import { AdminHotelsController } from "../../modules/hotels/admin-hotels.control
 import { HotelsController } from "../../modules/hotels/hotels.controller";
 import { OffersController } from "../../modules/inventory/offers.controller";
 import { MyHotelsController } from "../../modules/my-hotels/my-hotels.controller";
+import {
+  NotificationsController,
+  UnsubscribeController,
+} from "../../modules/notifications/notifications.controller";
+import { VoucherController } from "../../modules/notifications/voucher.controller";
 import { PartnerCapabilitiesController } from "../../modules/partner/partner-capabilities.controller";
 import { AdminReconciliationController } from "../../modules/reconciliation/admin-reconciliation.controller";
 import { AdminReviewsController } from "../../modules/reviews/admin-reviews.controller";
@@ -42,6 +47,9 @@ export const AUDIENCE_GROUPS: readonly AudienceGroup[] = [
       HotelReviewsController,
       BookingReviewsController,
       BookingsController,
+      VoucherController,
+      NotificationsController,
+      UnsubscribeController,
       OffersController,
     ],
   },

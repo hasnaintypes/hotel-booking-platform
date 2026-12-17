@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { notificationEmailJobSchema } from "./notifications";
+import { requestIdSchema } from "./primitives";
 
 /**
  * The durable job vocabulary. The outbox stores these strings in `outbox_events.topic` and the
@@ -11,18 +13,10 @@ export const JOB_TOPIC_VALUES = [
   "payments.reconcile",
   "ledger.check",
   "platform.cleanup",
+  "notifications.email",
 ] as const;
 
 export const jobTopicSchema = z.enum(JOB_TOPIC_VALUES);
-
-/**
- * The correlation id an HTTP request receives in `X-Request-Id`. It is bounded and restricted to
- * characters that are safe in a log line and a header, so a value from a gateway or client can be
- * reused without allowing log injection. The API accepts exactly this shape.
- */
-export const requestIdSchema = z
-  .string()
-  .regex(/^[A-Za-z0-9._:-]{8,128}$/, "must be 8-128 characters of letters, digits, . _ : -");
 
 /**
  * Every job payload carries the id of the request that caused it, when there was one. Scheduled
@@ -37,6 +31,7 @@ export const jobPayloadSchemas = {
   "payments.reconcile": jobPayloadSchema,
   "ledger.check": jobPayloadSchema,
   "platform.cleanup": jobPayloadSchema,
+  "notifications.email": notificationEmailJobSchema,
 } as const satisfies Record<JobTopic, z.ZodType>;
 
 export type JobTopic = z.infer<typeof jobTopicSchema>;

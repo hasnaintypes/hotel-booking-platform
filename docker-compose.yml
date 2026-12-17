@@ -27,6 +27,17 @@ x-api-environment: &api-environment
   LOG_FORMAT: ${LOG_FORMAT:-json}
   LOG_LEVEL: ${LOG_LEVEL:-info}
   ENABLE_API_DOCS: ${ENABLE_API_DOCS:-true}
+  # Email goes to the local Mailpit inbox over SMTP; nothing leaves the host. The worker owns
+  # sending, and the API only writes to the outbox in the same transaction as the business change.
+  MAIL_TRANSPORT: ${MAIL_TRANSPORT:-smtp}
+  MAIL_FROM: ${MAIL_FROM:-Hotel Booking Platform <no-reply@hotel-booking.test>}
+  MAIL_REPLY_TO: ${MAIL_REPLY_TO:-support@hotel-booking.test}
+  SMTP_HOST: ${SMTP_HOST:-mailpit}
+  SMTP_PORT: ${SMTP_PORT:-1025}
+  SMTP_SECURE: ${SMTP_SECURE:-false}
+  EMAIL_WEBHOOK_SECRET: ${EMAIL_WEBHOOK_SECRET:-local-compose-email-webhook-secret}
+  VOUCHER_SIGNING_SECRET: ${VOUCHER_SIGNING_SECRET:-local-compose-voucher-signing-secret}
+  UNSUBSCRIBE_SIGNING_SECRET: ${UNSUBSCRIBE_SIGNING_SECRET:-local-compose-unsubscribe-secret}
 
 services:
   postgres:
@@ -137,6 +148,8 @@ services:
         condition: service_completed_successfully
       stripe-mock:
         condition: service_healthy
+      mailpit:
+        condition: service_started
 
   web:
     build:
@@ -182,8 +195,8 @@ services:
       retries: 10
 
   mailpit:
-    # Placeholder inbox: email and vouchers are not implemented yet (#64), so nothing sends mail
-    # to it. It is here so the local stack has the shape the deployment guide describes.
+    # Local inbox for development. The compose worker sends through it over SMTP; open
+    # http://localhost:8025 to read every message and download the attached voucher PDF.
     image: axllent/mailpit:v1.27
     restart: unless-stopped
     ports:

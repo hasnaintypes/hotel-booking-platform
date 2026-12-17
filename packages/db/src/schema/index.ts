@@ -4,6 +4,7 @@ import { bookingEvents } from "./booking-events.js";
 import { bookings } from "./bookings.js";
 import { credentials } from "./credentials.js";
 import { currencies } from "./currencies.js";
+import { emailSuppressions } from "./email-suppressions.js";
 import { exchangeRates } from "./exchange-rates.js";
 import { fxRateSnapshots } from "./fx-rate-snapshots.js";
 import { facilities, hotelFacilities } from "./facilities.js";
@@ -14,6 +15,8 @@ import { idempotencyKeys } from "./idempotency-keys.js";
 import { inboxEvents } from "./inbox-events.js";
 import { ledgerEntries } from "./ledger-entries.js";
 import { memberships } from "./memberships.js";
+import { notificationDeliveries } from "./notification-deliveries.js";
+import { notificationPreferences } from "./notification-preferences.js";
 import { oauthAccounts } from "./oauth-accounts.js";
 import { offers } from "./offers.js";
 import { organisationRoles, organisations, rolePermissions } from "./organisations.js";
@@ -110,6 +113,18 @@ export type { NewOutboxEvent, OutboxEvent } from "./outbox-events.js";
 export { inboxEvents };
 export type { InboxEvent, NewInboxEvent } from "./inbox-events.js";
 
+export { notificationDeliveries };
+export type { NewNotificationDelivery, NotificationDelivery } from "./notification-deliveries.js";
+
+export { notificationPreferences };
+export type {
+  NewNotificationPreference,
+  NotificationPreference,
+} from "./notification-preferences.js";
+
+export { emailSuppressions };
+export type { EmailSuppression, NewEmailSuppression } from "./email-suppressions.js";
+
 export { idempotencyKeys };
 export type { IdempotencyKey, NewIdempotencyKey } from "./idempotency-keys.js";
 
@@ -167,6 +182,9 @@ export const schema = {
   reviews,
   outboxEvents,
   inboxEvents,
+  notificationDeliveries,
+  notificationPreferences,
+  emailSuppressions,
   idempotencyKeys,
   reconciliationDiscrepancies,
 };

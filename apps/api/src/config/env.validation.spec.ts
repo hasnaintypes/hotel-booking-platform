@@ -17,6 +17,9 @@ const production = {
   FRONTEND_URL: "https://app.example.com",
   ADMIN_URL: "https://admin.example.com",
   BACKEND_URL: "https://api.example.com",
+  RESEND_API_KEY: "re_test_abc",
+  VOUCHER_SIGNING_SECRET: "voucher-secret-with-at-least-32-chars",
+  UNSUBSCRIBE_SIGNING_SECRET: "unsubscribe-secret-with-at-least-32-chars",
 };
 
 describe("validateEnv", () => {

@@ -32,6 +32,25 @@ const MATRIX: Case[] = [
   { name: "readiness", method: "get", path: routes.healthReady, status: 200 },
   { name: "prometheus metrics", method: "get", path: routes.metrics, status: 200 },
   { name: "stripe webhook", method: "post", path: routes.webhooks.stripe, status: 400 },
+  { name: "email webhook", method: "post", path: routes.webhooks.email("resend"), status: 400 },
+  {
+    name: "notification preferences",
+    method: "get",
+    path: routes.notifications.preferences,
+    status: 401,
+  },
+  {
+    name: "update notification preferences",
+    method: "patch",
+    path: routes.notifications.preferences,
+    status: 401,
+  },
+  {
+    name: "unsubscribe",
+    method: "post",
+    path: routes.notifications.unsubscribe,
+    status: 400,
+  },
   { name: "detailed health", method: "get", path: routes.healthDetailed, status: 401 },
   { name: "job metrics", method: "get", path: routes.jobs, status: 401 },
   { name: "dead-letter jobs", method: "get", path: routes.system.deadLetter, status: 401 },
@@ -100,6 +119,12 @@ const MATRIX: Case[] = [
     status: 401,
   },
   { name: "cancel booking", method: "post", path: routes.bookings.cancel(id), status: 401 },
+  {
+    name: "booking voucher",
+    method: "get",
+    path: routes.bookings.voucher(id),
+    status: 400,
+  },
   {
     name: "admin cancel booking",
     method: "post",

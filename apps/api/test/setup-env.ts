@@ -12,6 +12,13 @@ process.env.BACKEND_URL = "http://localhost:5001";
 process.env.GOOGLE_ID = "test-google-client-id";
 process.env.GOOGLE_SECRET = "test-google-client-secret";
 process.env.AI_ASSIST_ENABLED = "false";
+// Mail never leaves the process in tests. The recording sandbox provider is injected by the test
+// harness; these settings keep config validation and token signing deterministic.
+process.env.MAIL_TRANSPORT = "sandbox";
+process.env.MAIL_FROM = "Hotel Booking Platform <no-reply@example.test>";
+process.env.EMAIL_WEBHOOK_SECRET = "test-email-webhook-secret";
+process.env.VOUCHER_SIGNING_SECRET = "test-voucher-signing-secret-that-is-long-enough";
+process.env.UNSUBSCRIBE_SIGNING_SECRET = "test-unsubscribe-signing-secret-that-is-long-enough";
 // Fast hashing, and limits high enough that ordinary tests never meet them. The tests of those
 // limits lower them for the app they create.
 process.env.BCRYPT_COST = "4";

@@ -1,0 +1,339 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`email templates > renders a cancelled booking with a refund and the cancellation reason 1`] = `
+{
+  "html": "<!doctype html>
+<html lang="en">
+  <body style="margin:0;padding:24px 12px;background:#f4f6f5;font-family:Arial,Helvetica,sans-serif;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:10px;overflow:hidden;">
+      <tr>
+        <td style="background:#1f4d3a;padding:24px;">
+          
+          <span style="color:#ffffff;font-size:20px;font-weight:700;">Hotel Booking Platform</span>
+        </td>
+      </tr>
+      <tr>
+        <td style="padding:28px 24px 8px;">
+          <h1 style="margin:0 0 16px;color:#17251f;font-size:22px;line-height:1.3;">Booking cancelled</h1>
+          <p style="margin:0 0 12px;color:#17251f;font-size:15px;line-height:1.6;">Hello Grace Hopper. Booking HB-2026-0002 at Harbour House has been cancelled.</p>
+          <p style="margin:0 0 12px;color:#17251f;font-size:15px;line-height:1.6;">&quot;Plans changed&quot;</p>
+        </td>
+      </tr>
+      <tr><td style="padding:8px 24px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="padding:6px 0;color:#5b6b64;font-size:14px;">Booking reference</td><td style="padding:6px 0;color:#17251f;font-size:14px;text-align:right;font-weight:600;">HB-2026-0002</td></tr><tr><td style="padding:6px 0;color:#5b6b64;font-size:14px;">Stay</td><td style="padding:6px 0;color:#17251f;font-size:14px;text-align:right;font-weight:600;">14 Mar 2026 – 17 Mar 2026</td></tr><tr><td style="padding:6px 0;color:#5b6b64;font-size:14px;">Refund</td><td style="padding:6px 0;color:#17251f;font-size:14px;text-align:right;font-weight:600;">£100.00</td></tr></table></td></tr>
+      <tr>
+        <td style="padding:8px 24px 28px;">
+          
+          <p style="margin:16px 0 0;color:#5b6b64;font-size:13px;line-height:1.6;">If this was unexpected, contact us and we will investigate.</p>
+        </td>
+      </tr>
+      <tr>
+        <td style="padding:18px 24px;background:#eef2f0;color:#5b6b64;font-size:12px;line-height:1.6;">
+          Need help? Contact support@example.test.<br />This message was sent by Hotel Booking Platform. Please do not reply to this address.
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>",
+  "subject": "Booking HB-2026-0002 has been cancelled",
+  "text": "Hotel Booking Platform
+
+Booking cancelled
+
+Hello Grace Hopper. Booking HB-2026-0002 at Harbour House has been cancelled.
+"Plans changed"
+Booking reference: HB-2026-0002
+Stay: 14 Mar 2026 – 17 Mar 2026
+Refund: £100.00
+If this was unexpected, contact us and we will investigate.
+
+Need help? Contact support@example.test.
+This message was sent by Hotel Booking Platform. Please do not reply to this address.",
+}
+`;
+
+exports[`email templates > renders a payment failure with the retry link 1`] = `
+{
+  "html": "<!doctype html>
+<html lang="en">
+  <body style="margin:0;padding:24px 12px;background:#f4f6f5;font-family:Arial,Helvetica,sans-serif;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:10px;overflow:hidden;">
+      <tr>
+        <td style="background:#1f4d3a;padding:24px;">
+          
+          <span style="color:#ffffff;font-size:20px;font-weight:700;">Hotel Booking Platform</span>
+        </td>
+      </tr>
+      <tr>
+        <td style="padding:28px 24px 8px;">
+          <h1 style="margin:0 0 16px;color:#17251f;font-size:22px;line-height:1.3;">We could not take your payment</h1>
+          <p style="margin:0 0 12px;color:#17251f;font-size:15px;line-height:1.6;">Hello Grace Hopper. The payment for booking HB-2026-0004 at Harbour House did not go through.</p>
+          
+        </td>
+      </tr>
+      <tr><td style="padding:8px 24px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="padding:6px 0;color:#5b6b64;font-size:14px;">Booking reference</td><td style="padding:6px 0;color:#17251f;font-size:14px;text-align:right;font-weight:600;">HB-2026-0004</td></tr><tr><td style="padding:6px 0;color:#5b6b64;font-size:14px;">Amount</td><td style="padding:6px 0;color:#17251f;font-size:14px;text-align:right;font-weight:600;">£420.00</td></tr><tr><td style="padding:6px 0;color:#5b6b64;font-size:14px;">Reason</td><td style="padding:6px 0;color:#17251f;font-size:14px;text-align:right;font-weight:600;">Card declined</td></tr></table></td></tr>
+      <tr>
+        <td style="padding:8px 24px 28px;">
+          <p style="margin:24px 0;"><a href="https://app.example.test/bookings/HB-2026-0004" style="background:#1f4d3a;color:#ffffff;text-decoration:none;padding:12px 20px;border-radius:6px;font-size:15px;display:inline-block;">Retry payment</a></p>
+          <p style="margin:16px 0 0;color:#5b6b64;font-size:13px;line-height:1.6;">Your booking is still on hold. Retry the payment from your booking page before the hold expires.</p>
+        </td>
+      </tr>
+      <tr>
+        <td style="padding:18px 24px;background:#eef2f0;color:#5b6b64;font-size:12px;line-height:1.6;">
+          Need help? Contact support@example.test.<br />This message was sent by Hotel Booking Platform. Please do not reply to this address.
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>",
+  "subject": "Payment failed for booking HB-2026-0004",
+  "text": "Hotel Booking Platform
+
+We could not take your payment
+
+Hello Grace Hopper. The payment for booking HB-2026-0004 at Harbour House did not go through.
+Booking reference: HB-2026-0004
+Amount: £420.00
+Reason: Card declined
+
+Retry payment: https://app.example.test/bookings/HB-2026-0004
+Your booking is still on hold. Retry the payment from your booking page before the hold expires.
+
+Need help? Contact support@example.test.
+This message was sent by Hotel Booking Platform. Please do not reply to this address.",
+}
+`;
+
+exports[`email templates > renders marketing with a working unsubscribe button 1`] = `
+{
+  "html": "<!doctype html>
+<html lang="en">
+  <body style="margin:0;padding:24px 12px;background:#f4f6f5;font-family:Arial,Helvetica,sans-serif;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:10px;overflow:hidden;">
+      <tr>
+        <td style="background:#1f4d3a;padding:24px;">
+          
+          <span style="color:#ffffff;font-size:20px;font-weight:700;">Hotel Booking Platform</span>
+        </td>
+      </tr>
+      <tr>
+        <td style="padding:28px 24px 8px;">
+          <h1 style="margin:0 0 16px;color:#17251f;font-size:22px;line-height:1.3;">Book a spring escape</h1>
+          <p style="margin:0 0 12px;color:#17251f;font-size:15px;line-height:1.6;">Rooms from £99 a night.</p>
+          
+        </td>
+      </tr>
+      
+      <tr>
+        <td style="padding:8px 24px 28px;">
+          <p style="margin:24px 0;"><a href="https://app.example.test/unsubscribe?token=abc" style="background:#1f4d3a;color:#ffffff;text-decoration:none;padding:12px 20px;border-radius:6px;font-size:15px;display:inline-block;">Unsubscribe from marketing email</a></p>
+          <p style="margin:16px 0 0;color:#5b6b64;font-size:13px;line-height:1.6;">You are receiving this because you opted in to marketing email from Hotel Booking Platform.</p>
+        </td>
+      </tr>
+      <tr>
+        <td style="padding:18px 24px;background:#eef2f0;color:#5b6b64;font-size:12px;line-height:1.6;">
+          Need help? Contact support@example.test.<br />This message was sent by Hotel Booking Platform. Please do not reply to this address.
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>",
+  "subject": "Spring escapes",
+  "text": "Hotel Booking Platform
+
+Book a spring escape
+
+Rooms from £99 a night.
+
+Unsubscribe from marketing email: https://app.example.test/unsubscribe?token=abc
+You are receiving this because you opted in to marketing email from Hotel Booking Platform.
+
+Need help? Contact support@example.test.
+This message was sent by Hotel Booking Platform. Please do not reply to this address.",
+}
+`;
+
+exports[`email templates > renders the booking confirmation with the signed voucher link 1`] = `
+{
+  "html": "<!doctype html>
+<html lang="en">
+  <body style="margin:0;padding:24px 12px;background:#f4f6f5;font-family:Arial,Helvetica,sans-serif;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:10px;overflow:hidden;">
+      <tr>
+        <td style="background:#1f4d3a;padding:24px;">
+          
+          <span style="color:#ffffff;font-size:20px;font-weight:700;">Hotel Booking Platform</span>
+        </td>
+      </tr>
+      <tr>
+        <td style="padding:28px 24px 8px;">
+          <h1 style="margin:0 0 16px;color:#17251f;font-size:22px;line-height:1.3;">Your stay is confirmed</h1>
+          <p style="margin:0 0 12px;color:#17251f;font-size:15px;line-height:1.6;">Thank you, Grace Hopper. Your booking at Harbour House is confirmed.</p>
+          
+        </td>
+      </tr>
+      <tr><td style="padding:8px 24px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="padding:6px 0;color:#5b6b64;font-size:14px;">Booking reference</td><td style="padding:6px 0;color:#17251f;font-size:14px;text-align:right;font-weight:600;">HB-2026-0001</td></tr><tr><td style="padding:6px 0;color:#5b6b64;font-size:14px;">Stay</td><td style="padding:6px 0;color:#17251f;font-size:14px;text-align:right;font-weight:600;">14 Mar 2026 – 17 Mar 2026 (3 nights)</td></tr><tr><td style="padding:6px 0;color:#5b6b64;font-size:14px;">Guests</td><td style="padding:6px 0;color:#17251f;font-size:14px;text-align:right;font-weight:600;">2 guests</td></tr><tr><td style="padding:6px 0;color:#5b6b64;font-size:14px;">Total</td><td style="padding:6px 0;color:#17251f;font-size:14px;text-align:right;font-weight:600;">£420.00</td></tr></table></td></tr>
+      <tr>
+        <td style="padding:8px 24px 28px;">
+          <p style="margin:24px 0;"><a href="https://api.example.test/api/v1/bookings/abc/voucher?token=signed" style="background:#1f4d3a;color:#ffffff;text-decoration:none;padding:12px 20px;border-radius:6px;font-size:15px;display:inline-block;">View your voucher</a></p>
+          <p style="margin:16px 0 0;color:#5b6b64;font-size:13px;line-height:1.6;">Your voucher is attached to this email and is also available online.</p><p style="margin:16px 0 0;color:#5b6b64;font-size:13px;line-height:1.6;">We look forward to welcoming you.</p>
+        </td>
+      </tr>
+      <tr>
+        <td style="padding:18px 24px;background:#eef2f0;color:#5b6b64;font-size:12px;line-height:1.6;">
+          Need help? Contact support@example.test.<br />This message was sent by Hotel Booking Platform. Please do not reply to this address.
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>",
+  "subject": "Booking HB-2026-0001 is confirmed",
+  "text": "Hotel Booking Platform
+
+Your stay is confirmed
+
+Thank you, Grace Hopper. Your booking at Harbour House is confirmed.
+Booking reference: HB-2026-0001
+Stay: 14 Mar 2026 – 17 Mar 2026 (3 nights)
+Guests: 2 guests
+Total: £420.00
+
+View your voucher: https://api.example.test/api/v1/bookings/abc/voucher?token=signed
+Your voucher is attached to this email and is also available online.
+We look forward to welcoming you.
+
+Need help? Contact support@example.test.
+This message was sent by Hotel Booking Platform. Please do not reply to this address.",
+}
+`;
+
+exports[`email templates > renders the email verification 1`] = `
+{
+  "html": "<!doctype html>
+<html lang="en">
+  <body style="margin:0;padding:24px 12px;background:#f4f6f5;font-family:Arial,Helvetica,sans-serif;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:10px;overflow:hidden;">
+      <tr>
+        <td style="background:#1f4d3a;padding:24px;">
+          
+          <span style="color:#ffffff;font-size:20px;font-weight:700;">Hotel Booking Platform</span>
+        </td>
+      </tr>
+      <tr>
+        <td style="padding:28px 24px 8px;">
+          <h1 style="margin:0 0 16px;color:#17251f;font-size:22px;line-height:1.3;">Verify your email</h1>
+          <p style="margin:0 0 12px;color:#17251f;font-size:15px;line-height:1.6;">Hello Grace. Confirm this address to finish setting up your account.</p>
+          
+        </td>
+      </tr>
+      
+      <tr>
+        <td style="padding:8px 24px 28px;">
+          <p style="margin:24px 0;"><a href="https://app.example.test/verify?token=abc" style="background:#1f4d3a;color:#ffffff;text-decoration:none;padding:12px 20px;border-radius:6px;font-size:15px;display:inline-block;">Verify email</a></p>
+          <p style="margin:16px 0 0;color:#5b6b64;font-size:13px;line-height:1.6;">This link expires in 60 minutes.</p><p style="margin:16px 0 0;color:#5b6b64;font-size:13px;line-height:1.6;">If you did not create an account, you can ignore this email.</p>
+        </td>
+      </tr>
+      <tr>
+        <td style="padding:18px 24px;background:#eef2f0;color:#5b6b64;font-size:12px;line-height:1.6;">
+          Need help? Contact support@example.test.<br />This message was sent by Hotel Booking Platform. Please do not reply to this address.
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>",
+  "subject": "Verify your Hotel Booking Platform email address",
+  "text": "Hotel Booking Platform
+
+Verify your email
+
+Hello Grace. Confirm this address to finish setting up your account.
+
+Verify email: https://app.example.test/verify?token=abc
+This link expires in 60 minutes.
+If you did not create an account, you can ignore this email.
+
+Need help? Contact support@example.test.
+This message was sent by Hotel Booking Platform. Please do not reply to this address.",
+}
+`;
+
+exports[`email templates > renders the password reset 1`] = `
+{
+  "html": "<!doctype html>
+<html lang="en">
+  <body style="margin:0;padding:24px 12px;background:#f4f6f5;font-family:Arial,Helvetica,sans-serif;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:10px;overflow:hidden;">
+      <tr>
+        <td style="background:#1f4d3a;padding:24px;">
+          
+          <span style="color:#ffffff;font-size:20px;font-weight:700;">Hotel Booking Platform</span>
+        </td>
+      </tr>
+      <tr>
+        <td style="padding:28px 24px 8px;">
+          <h1 style="margin:0 0 16px;color:#17251f;font-size:22px;line-height:1.3;">Reset your password</h1>
+          <p style="margin:0 0 12px;color:#17251f;font-size:15px;line-height:1.6;">Hello Grace. Use the button below to choose a new password.</p>
+          
+        </td>
+      </tr>
+      
+      <tr>
+        <td style="padding:8px 24px 28px;">
+          <p style="margin:24px 0;"><a href="https://app.example.test/reset?token=abc" style="background:#1f4d3a;color:#ffffff;text-decoration:none;padding:12px 20px;border-radius:6px;font-size:15px;display:inline-block;">Reset password</a></p>
+          <p style="margin:16px 0 0;color:#5b6b64;font-size:13px;line-height:1.6;">This link expires in 30 minutes.</p><p style="margin:16px 0 0;color:#5b6b64;font-size:13px;line-height:1.6;">If you did not request a password reset, you can ignore this email; your password has not changed.</p>
+        </td>
+      </tr>
+      <tr>
+        <td style="padding:18px 24px;background:#eef2f0;color:#5b6b64;font-size:12px;line-height:1.6;">
+          Need help? Contact support@example.test.<br />This message was sent by Hotel Booking Platform. Please do not reply to this address.
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>",
+  "subject": "Reset your Hotel Booking Platform password",
+  "text": "Hotel Booking Platform
+
+Reset your password
+
+Hello Grace. Use the button below to choose a new password.
+
+Reset password: https://app.example.test/reset?token=abc
+This link expires in 30 minutes.
+If you did not request a password reset, you can ignore this email; your password has not changed.
+
+Need help? Contact support@example.test.
+This message was sent by Hotel Booking Platform. Please do not reply to this address.",
+}
+`;
+
+exports[`voucher view > renders the HTML voucher from the persisted snapshot 1`] = `
+"<!doctype html>
+<html lang="en">
+  <body style="margin:0;padding:24px;background:#f4f6f5;font-family:Arial,Helvetica,sans-serif;color:#17251f;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:640px;margin:0 auto;background:#ffffff;border-radius:10px;overflow:hidden;">
+      <tr>
+        <td style="background:#1f4d3a;padding:24px;">
+          <span style="color:#ffffff;font-size:12px;letter-spacing:2px;text-transform:uppercase;">Booking voucher</span>
+          <div style="color:#ffffff;font-size:22px;font-weight:700;margin-top:6px;">Harbour House</div>
+        </td>
+      </tr>
+      <tr>
+        <td style="padding:24px;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+            <tr><td style="padding:6px 0;color:#5b6b64;font-size:14px;">Guest</td><td style="padding:6px 0;color:#17251f;font-size:14px;text-align:right;font-weight:600;">Grace Hopper</td></tr>
+            <tr><td style="padding:6px 0;color:#5b6b64;font-size:14px;">Reference</td><td style="padding:6px 0;color:#17251f;font-size:14px;text-align:right;font-weight:600;">HB-2026-0006</td></tr>
+            <tr><td style="padding:6px 0;color:#5b6b64;font-size:14px;">Stay</td><td style="padding:6px 0;color:#17251f;font-size:14px;text-align:right;font-weight:600;">14 Mar 2026 – 17 Mar 2026</td></tr>
+            <tr><td style="padding:6px 0;color:#5b6b64;font-size:14px;">Nights</td><td style="padding:6px 0;color:#17251f;font-size:14px;text-align:right;font-weight:600;">3</td></tr>
+            <tr><td style="padding:6px 0;color:#5b6b64;font-size:14px;">Guests</td><td style="padding:6px 0;color:#17251f;font-size:14px;text-align:right;font-weight:600;">2</td></tr>
+            <tr><td style="padding:6px 0;color:#5b6b64;font-size:14px;">Address</td><td style="padding:6px 0;color:#17251f;font-size:14px;text-align:right;font-weight:600;">1 Quay Street, Bristol, United Kingdom</td></tr>
+            <tr><td style="padding:6px 0;color:#5b6b64;font-size:14px;">Total</td><td style="padding:6px 0;color:#17251f;font-size:14px;text-align:right;font-weight:600;">£420.00</td></tr>
+          </table>
+          <p style="margin:24px 0 0;color:#5b6b64;font-size:12px;line-height:1.6;">
+            Present this voucher at check-in. Issued 1 Feb 2026 by Hotel Booking Platform.
+          </p>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>"
+`;

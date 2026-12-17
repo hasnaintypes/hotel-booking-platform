@@ -54,11 +54,17 @@ const INTEGER_SETTINGS: Array<[string, number, number]> = [
   // Number of reverse-proxy hops in front of the API. `app.set("trust proxy", ...)` uses it to
   // read X-Forwarded-* from the right hop; 0 means the API is exposed directly.
   ["TRUST_PROXY", 0, 10],
+  ["SMTP_PORT", 1, 65_535],
+  ["VOUCHER_TTL_MINUTES", 1, 525_600],
+  ["UNSUBSCRIBE_TTL_DAYS", 1, 3_650],
+  ["NOTIFICATION_RETRY_LIMIT", 0, 100],
+  ["NOTIFICATION_RETRY_DELAY_SECONDS", 0, 3_600],
 ];
 
 const LOG_LEVELS = ["fatal", "error", "warn", "info", "debug", "trace", "silent"];
 const LOG_FORMATS = ["json", "pretty"];
 const NODE_ENV_VALUES = ["development", "test", "production"];
+const MAIL_TRANSPORTS = ["sandbox", "smtp", "resend"] as const;
 const LOCAL_DATABASE_HOSTS = new Set(["localhost", "127.0.0.1", "::1", "[::1]", "0.0.0.0"]);
 const PUBLIC_URL_VARS = ["FRONTEND_URL", "ADMIN_URL", "BACKEND_URL"] as const;
 // A bare parent domain, optionally written with the leading dot browsers accept.
@@ -241,6 +247,45 @@ export const validateEnv = (config: Record<string, unknown>) => {
   const sentryDsn = config.SENTRY_DSN;
   if (sentryDsn !== undefined && sentryDsn !== "" && !/^https?:\/\//.test(String(sentryDsn))) {
     throw new Error(`Invalid SENTRY_DSN "${String(sentryDsn)}". Use the https DSN from Sentry.`);
+  }
+
+  // Mail transport. Sandbox is allowed locally and in tests; a deployed API must use a real
+  // provider, and each transport requires the settings it needs.
+  const mailTransport = String(
+    config.MAIL_TRANSPORT ?? (isProduction ? "resend" : "sandbox"),
+  ) as (typeof MAIL_TRANSPORTS)[number];
+  if (!MAIL_TRANSPORTS.includes(mailTransport)) {
+    throw new Error(
+      `Invalid MAIL_TRANSPORT "${mailTransport}". Allowed: ${MAIL_TRANSPORTS.join(", ")}`,
+    );
+  }
+  if (isProduction && mailTransport === "sandbox") {
+    throw new Error(
+      "Refusing to start with NODE_ENV=production and MAIL_TRANSPORT=sandbox. Configure smtp or " +
+        "resend so guests receive booking mail.",
+    );
+  }
+  if (mailTransport === "smtp" && !config.SMTP_HOST) {
+    throw new Error("Missing required environment variable: SMTP_HOST (MAIL_TRANSPORT=smtp)");
+  }
+  if (mailTransport === "resend" && !config.RESEND_API_KEY) {
+    throw new Error(
+      "Missing required environment variable: RESEND_API_KEY (MAIL_TRANSPORT=resend)",
+    );
+  }
+
+  // Signed voucher and unsubscribe links are bearer credentials; production must supply its own
+  // high-entropy secrets rather than using the development fallback.
+  if (isProduction) {
+    for (const name of ["VOUCHER_SIGNING_SECRET", "UNSUBSCRIBE_SIGNING_SECRET"] as const) {
+      const value = String(config[name] ?? "");
+      if (value.length < 32) {
+        throw new Error(
+          `Missing or weak required environment variable: ${name}. Use at least 32 characters ` +
+            "(for example `openssl rand -hex 32`).",
+        );
+      }
+    }
   }
 
   for (const [name, min, max] of INTEGER_SETTINGS) {

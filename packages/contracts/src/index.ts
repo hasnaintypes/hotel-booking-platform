@@ -7,6 +7,7 @@ export * from "./body";
 export * from "./hotels";
 export * from "./jobs";
 export * from "./list-queries";
+export * from "./notifications";
 export * from "./offers";
 export * from "./pagination";
 export * from "./partner";

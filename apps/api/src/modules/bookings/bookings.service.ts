@@ -28,6 +28,7 @@ import {
   type BookingWithPayments,
   type CursorBooking,
 } from "../../database/repositories/bookings.repository";
+import { currentRequestTransaction } from "../../database/request-transaction";
 import { HotelsRepository, type HotelRecord } from "../../database/repositories/hotels.repository";
 import { UsersRepository } from "../../database/repositories/users.repository";
 import {
@@ -36,6 +37,7 @@ import {
 } from "../../domain/bookings/booking-state-machine";
 import { validateStay } from "../../domain/bookings/stay-validation";
 import { PaymentsService } from "../payments/payments.service";
+import { NotificationsService } from "../notifications/notifications.service";
 import { OffersService } from "../inventory/offers.service";
 import type {
   HotelBookingListQueryDto,
@@ -104,6 +106,7 @@ export class BookingsService {
     private readonly users: UsersRepository,
     private readonly payments: PaymentsService,
     private readonly offers: OffersService,
+    private readonly notifications: NotificationsService,
     private readonly config: ConfigService,
     @Inject(CLOCK) private readonly clock: Clock,
   ) {}
@@ -554,7 +557,8 @@ export class BookingsService {
     bookingId: string,
     userId: string,
     cancellationReason: string,
-    requestId?: string,
+    requestId: string | undefined,
+    refundMinor: number,
   ): Promise<void> {
     const record = await this.bookings.findById(bookingId);
     if (!record || record.booking.status !== "cancelling") return;
@@ -565,6 +569,16 @@ export class BookingsService {
         "cancelled",
         userId,
         cancellationReason,
+        requestId,
+      );
+      await this.queueCancellationEmail(
+        {
+          id: bookingId,
+          guestEmail: record.booking.guestEmail,
+          currencyCode: record.booking.currencyCode,
+          cancellationReason: cancellationReason || null,
+        },
+        refundMinor,
         requestId,
       );
     } catch (error) {
@@ -589,7 +603,13 @@ export class BookingsService {
         // park a booking the winner is cancelling: re-read and report what actually happened.
         const settled = await this.settledRefundMinor(id);
         if (settled > 0) {
-          await this.finishConcurrentCancellation(id, userId, cancellationReason, requestId);
+          await this.finishConcurrentCancellation(
+            id,
+            userId,
+            cancellationReason,
+            requestId,
+            settled,
+          );
           return { result: { refundMinor: settled } };
         }
         if (error instanceof ConflictException) throw error;
@@ -639,6 +659,17 @@ export class BookingsService {
       requestId,
     );
 
+    await this.queueCancellationEmail(
+      {
+        id,
+        guestEmail: current?.booking.guestEmail ?? null,
+        currencyCode: current?.booking.currencyCode ?? "GBP",
+        cancellationReason: cancellationReason || null,
+      },
+      refundMinor,
+      requestId,
+    );
+
     return { result: { refundMinor, ...(plan.skipped ? { skipped: plan.skipped } : {}) } };
   }
 
@@ -669,6 +700,16 @@ export class BookingsService {
         cancellationReason,
         requestId,
       );
+      await this.queueCancellationEmail(
+        {
+          id: booking.id,
+          guestEmail: booking.guestEmail,
+          currencyCode: booking.currencyCode,
+          cancellationReason: cancellationReason || null,
+        },
+        refundedMinor,
+        requestId,
+      );
       return { result: { refundMinor: refundedMinor } };
     }
 
@@ -697,6 +738,36 @@ export class BookingsService {
     }
 
     return this.settleCancellation(booking.id, userId, cancellationReason, requestId, plan);
+  }
+
+  /**
+   * Queues the cancellation email inside the detached cancellation transaction, after the refund
+   * and the terminal transition succeeded. A booking that never reached `cancelled` never sends it,
+   * and a rollback removes the email with the rest of the cancellation.
+   */
+  private async queueCancellationEmail(
+    booking: {
+      id: string;
+      guestEmail: string | null;
+      currencyCode: string;
+      cancellationReason: string | null;
+    },
+    refundMinor: number,
+    requestId?: string,
+  ): Promise<void> {
+    const executor = currentRequestTransaction();
+    if (!executor) {
+      this.logger.error(
+        `Cancellation email for booking ${booking.id} was not queued: no transaction context`,
+      );
+      return;
+    }
+    await this.notifications.queueBookingCancelled({
+      executor,
+      booking,
+      refundMinor,
+      ...(requestId ? { requestId } : {}),
+    });
   }
 
   /** Returns an error message instead of throwing so callers can park the booking first. */
