@@ -1,5 +1,6 @@
 import { Injectable, Logger } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
+import { DatabaseThrottlerStorage } from "../../common/security/database-throttler-storage";
 import { IdempotencyRepository } from "../../database/repositories/idempotency.repository";
 import { InboxRepository } from "../../database/repositories/inbox.repository";
 import { OutboxRepository } from "../../database/repositories/outbox.repository";
@@ -26,6 +27,7 @@ export class JobHandlers {
     private readonly inbox: InboxRepository,
     private readonly idempotency: IdempotencyRepository,
     private readonly offers: OffersService,
+    private readonly rateLimits: DatabaseThrottlerStorage,
     private readonly config: ConfigService,
   ) {}
 
@@ -48,16 +50,18 @@ export class JobHandlers {
   private async cleanup(jobId: string): Promise<void> {
     const retentionDays = this.config.get<number>("jobs.retentionDays") ?? 30;
     const cutoff = new Date(Date.now() - retentionDays * DAY_MS);
-    const [outbox, inbox, idempotency, offers] = await Promise.all([
+    const [outbox, inbox, idempotency, offers, rateLimits] = await Promise.all([
       this.outbox.deleteDispatchedBefore(cutoff),
       this.inbox.deleteProcessedBefore(cutoff),
       this.idempotency.deleteExpiredBefore(new Date()),
       this.offers.cleanupExpired(),
+      this.rateLimits.cleanupExpired(),
     ]);
 
     this.logger.log(
       `Cleanup ${jobId}: removed ${outbox} dispatched outbox row(s), ${inbox} processed inbox ` +
-        `row(s), ${idempotency} expired idempotency key(s) and ${offers} expired offer(s)`,
+        `row(s), ${idempotency} expired idempotency key(s), ${offers} expired offer(s) and ` +
+        `${rateLimits} expired rate-limit row(s)`,
     );
   }
 }

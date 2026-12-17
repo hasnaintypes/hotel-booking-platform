@@ -19,7 +19,7 @@ import { StripeWebhookService } from "./stripe-webhook.service";
  * request never trusts the body until the signature over the raw bytes is valid.
  */
 @Controller({ path: "webhooks/stripe", version: VERSION_NEUTRAL })
-@SkipThrottle()
+@SkipThrottle({ default: true, account: true })
 export class StripeWebhookController {
   constructor(private readonly webhooks: StripeWebhookService) {}
 

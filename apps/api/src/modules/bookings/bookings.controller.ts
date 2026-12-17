@@ -11,6 +11,7 @@ import {
   Res,
   UseGuards,
 } from "@nestjs/common";
+import { Throttle } from "@nestjs/throttler";
 import type { Request, Response } from "express";
 import { ZodResponse } from "nestjs-zod";
 import { CurrentUser } from "../../common/decorators/current-user.decorator";
@@ -19,6 +20,7 @@ import { Idempotent } from "../../common/idempotency/idempotent.decorator";
 import { JwtAuthGuard } from "../../common/guards/jwt-auth.guard";
 import { BookingReferencePipe } from "../../common/pipes/booking-reference.pipe";
 import { UuidPipe } from "../../common/pipes/uuid.pipe";
+import { BOOKING_RATE_LIMIT } from "../../common/security/auth-rate-limit";
 import { AuthenticatedUser } from "../../common/types/jwt-payload.interface";
 import { BookingsService } from "./bookings.service";
 import { MyBookingListQueryDto } from "./dto/booking-list-queries.dto";
@@ -50,6 +52,7 @@ export class BookingsController {
 
   @Post()
   @HttpCode(HttpStatus.CREATED)
+  @Throttle(BOOKING_RATE_LIMIT)
   @Idempotent("bookings.create", { required: true })
   @ZodResponse({
     type: BookingCreationDto,
@@ -84,6 +87,7 @@ export class BookingsController {
    */
   @Post(":id/cancel")
   @HttpCode(HttpStatus.OK)
+  @Throttle(BOOKING_RATE_LIMIT)
   @Idempotent("bookings.cancel", { required: true })
   @ZodResponse({
     type: CancelBookingResponseDto,
