@@ -19,6 +19,23 @@ export const REDACT_PATHS: string[] = [
   "*.apiKey",
   "*.cardNumber",
   "*.cvc",
+  "*.email",
+  "*.firstName",
+  "*.lastName",
+  "*.phone",
+  "*.guestFirstName",
+  "*.guestLastName",
+  "*.guestEmail",
+  "*.guestPhone",
+  "*.contactEmail",
+  "*.contactPhone",
+  "*.addressLine1",
+  "*.addressLine2",
+  "*.specialRequests",
+  "*.recipient",
+  "*.tokenHash",
+  "*.resetToken",
+  "*.verificationToken",
 ];
 
 export const REDACT_CENSOR = "[Redacted]";

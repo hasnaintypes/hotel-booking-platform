@@ -56,7 +56,7 @@ export class ResendEmailProvider implements EmailProvider {
     }
     if (!body.id) throw new Error("Resend response did not include a message id");
 
-    this.logger.debug(`Resend accepted message to ${message.to}`);
+    this.logger.debug("Resend accepted message");
     return { providerMessageId: body.id };
   }
 }
