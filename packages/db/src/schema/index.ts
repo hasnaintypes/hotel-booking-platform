@@ -23,6 +23,8 @@ import { offers } from "./offers.js";
 import { organisationRoles, organisations, rolePermissions } from "./organisations.js";
 import { outboxEvents } from "./outbox-events.js";
 import { payments } from "./payments.js";
+import { privacyRequests } from "./privacy-requests.js";
+import { rateLimitHits } from "./rate-limit-hits.js";
 import { reconciliationDiscrepancies } from "./reconciliation-discrepancies.js";
 import { reviews } from "./reviews.js";
 import { sessions } from "./sessions.js";
@@ -136,6 +138,12 @@ export type { EmailSuppression, NewEmailSuppression } from "./email-suppressions
 export { idempotencyKeys };
 export type { IdempotencyKey, NewIdempotencyKey } from "./idempotency-keys.js";
 
+export { rateLimitHits };
+export type { NewRateLimitHit, RateLimitHit } from "./rate-limit-hits.js";
+
+export { privacyRequests };
+export type { NewPrivacyRequest, PrivacyRequest } from "./privacy-requests.js";
+
 export { reconciliationDiscrepancies };
 export type {
   NewReconciliationDiscrepancy,
@@ -197,4 +205,6 @@ export const schema = {
   emailSuppressions,
   idempotencyKeys,
   reconciliationDiscrepancies,
+  rateLimitHits,
+  privacyRequests,
 };
