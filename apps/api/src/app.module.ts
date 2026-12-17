@@ -3,6 +3,8 @@ import { ConfigModule, ConfigService } from "@nestjs/config";
 import { APP_GUARD } from "@nestjs/core";
 import { JwtModule } from "@nestjs/jwt";
 import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
+import { AccountThrottleTracker } from "./common/security/account-throttle-tracker";
+import { DatabaseThrottlerStorage } from "./common/security/database-throttler-storage";
 import { ClockModule } from "./common/clock";
 import { CommonModule } from "./common/common.module";
 import { ErrorTrackingModule } from "./common/errors/error-tracking.module";
@@ -43,12 +45,26 @@ import { RoutesModule } from "./routes/routes.module";
         secret: config.get<string>("jwt.secret"),
       }),
     }),
-    ThrottlerModule.forRoot([{ name: "default", ttl: 900000, limit: 200 }]),
     ClockModule,
     CommonModule,
     IdempotencyModule,
     PostgresModule,
     DatabaseRepositoriesModule,
+    ThrottlerModule.forRootAsync({
+      inject: [DatabaseThrottlerStorage, AccountThrottleTracker],
+      useFactory: (storage: DatabaseThrottlerStorage, tracker: AccountThrottleTracker) => ({
+        storage,
+        throttlers: [
+          { name: "default", ttl: 900_000, limit: 200 },
+          {
+            name: "account",
+            ttl: 900_000,
+            limit: 200,
+            getTracker: (req) => tracker.track(req),
+          },
+        ],
+      }),
+    }),
     StripeModule,
     CloudinaryModule,
     LlmModule,

@@ -20,7 +20,7 @@ import { EmailWebhookService } from "./email-webhook.service";
  * already processed.
  */
 @Controller({ path: "webhooks/email", version: VERSION_NEUTRAL })
-@SkipThrottle()
+@SkipThrottle({ default: true, account: true })
 export class EmailWebhookController {
   constructor(private readonly webhooks: EmailWebhookService) {}
 

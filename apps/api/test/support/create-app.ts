@@ -113,6 +113,7 @@ export async function createTestApp(options: CreateTestAppOptions = {}): Promise
       await tx.execute(sql`truncate table "idempotency_keys"`);
       await tx.execute(sql`truncate table "notification_deliveries"`);
       await tx.execute(sql`truncate table "email_suppressions"`);
+      await tx.execute(sql`truncate table "rate_limit_hits"`);
     });
   }
 

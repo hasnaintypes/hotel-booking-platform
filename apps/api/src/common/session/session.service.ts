@@ -172,6 +172,15 @@ export class SessionService {
     return this.sessions.findActiveByTokenHash(hashOpaqueToken(token), now, nextIdle);
   }
 
+  /**
+   * Read-only resolution of a live session's user id for rate-limit keying. Unlike
+   * `resolveActive`, it never slides the idle expiry.
+   */
+  async resolveUserId(token: string): Promise<string | undefined> {
+    if (!OPAQUE_TOKEN_PATTERN.test(token)) return undefined;
+    return this.sessions.findActiveUserIdByTokenHash(hashOpaqueToken(token), this.clock.now());
+  }
+
   async revokeByToken(token: string, reason = "logout"): Promise<number> {
     if (!OPAQUE_TOKEN_PATTERN.test(token)) return 0;
     return this.sessions.revokeByTokenHash(hashOpaqueToken(token), this.clock.now(), reason);
