@@ -13,6 +13,7 @@ export * from "./pagination";
 export * from "./partner";
 export * from "./passwords";
 export * from "./primitives";
+export * from "./privacy";
 export * from "./problem";
 export * from "./query";
 export * from "./reconciliation";
