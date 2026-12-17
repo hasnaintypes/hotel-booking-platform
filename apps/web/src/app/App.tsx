@@ -8,6 +8,9 @@ import useAuth from "@/features/auth/hooks/useAuth";
 
 const Register = lazy(() => import("@/features/auth/pages/RegisterPage"));
 const SignIn = lazy(() => import("@/features/auth/pages/SignInPage"));
+const ForgotPassword = lazy(() => import("@/features/auth/pages/ForgotPasswordPage"));
+const ResetPassword = lazy(() => import("@/features/auth/pages/ResetPasswordPage"));
+const VerifyEmail = lazy(() => import("@/features/auth/pages/VerifyEmailPage"));
 const AddHotel = lazy(() => import("@/features/hotel-management/pages/AddHotelPage"));
 const MyHotels = lazy(() => import("@/features/hotel-management/pages/MyHotelsPage"));
 const EditHotel = lazy(() => import("@/features/hotel-management/pages/EditHotelPage"));
@@ -87,6 +90,30 @@ const App = () => {
             element={
               <AuthLayout>
                 <SignIn />
+              </AuthLayout>
+            }
+          />
+          <Route
+            path="/forgot-password"
+            element={
+              <AuthLayout>
+                <ForgotPassword />
+              </AuthLayout>
+            }
+          />
+          <Route
+            path="/reset-password"
+            element={
+              <AuthLayout>
+                <ResetPassword />
+              </AuthLayout>
+            }
+          />
+          <Route
+            path="/verify-email"
+            element={
+              <AuthLayout>
+                <VerifyEmail />
               </AuthLayout>
             }
           />

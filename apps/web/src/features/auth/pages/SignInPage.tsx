@@ -167,6 +167,14 @@ const SignIn = () => {
                       </Badge>
                     </div>
                   )}
+                  <div className="text-right">
+                    <Link
+                      to="/forgot-password"
+                      className="text-sm font-medium text-primary-600 hover:text-primary-700 transition-colors duration-200"
+                    >
+                      Forgot password?
+                    </Link>
+                  </div>
                 </StaggerItem>
 
                 <StaggerItem index={4}>

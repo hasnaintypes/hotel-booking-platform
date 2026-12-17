@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, waitFor } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, useLocation } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import SignIn from "./SignInPage";
@@ -59,5 +59,13 @@ describe("SignInPage after Google sign-in", () => {
   it("shows nothing when there is no error", () => {
     renderAt("/sign-in");
     expect(mocks.showToast).not.toHaveBeenCalled();
+  });
+
+  it("links to the forgot password page", () => {
+    renderAt("/sign-in");
+    expect(screen.getByRole("link", { name: /forgot password/i })).toHaveAttribute(
+      "href",
+      "/forgot-password",
+    );
   });
 });
