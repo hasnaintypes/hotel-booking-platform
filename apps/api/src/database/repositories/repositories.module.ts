@@ -1,12 +1,14 @@
 import { Global, Module } from "@nestjs/common";
 import { AnalyticsRepository } from "./analytics.repository";
 import { AuditRepository } from "./audit.repository";
+import { AuthTokensRepository } from "./auth-token.repository";
 import { BookingsRepository } from "./bookings.repository";
 import { MigrationsRepository } from "./migrations.repository";
 import { OffersRepository } from "./offers.repository";
 import { PaymentsRepository } from "./payments.repository";
 import { ReconciliationRepository } from "./reconciliation.repository";
 import { ReviewsRepository } from "./reviews.repository";
+import { SessionsRepository } from "./session.repository";
 import { StripeWebhookRepository } from "./stripe-webhook.repository";
 import { HotelsRepository } from "./hotels.repository";
 import { IdempotencyRepository } from "./idempotency.repository";
@@ -20,6 +22,8 @@ import { UsersRepository } from "./users.repository";
   providers: [
     AnalyticsRepository,
     AuditRepository,
+    AuthTokensRepository,
+    SessionsRepository,
     UsersRepository,
     HotelsRepository,
     BookingsRepository,
@@ -37,6 +41,8 @@ import { UsersRepository } from "./users.repository";
   exports: [
     AnalyticsRepository,
     AuditRepository,
+    AuthTokensRepository,
+    SessionsRepository,
     UsersRepository,
     HotelsRepository,
     BookingsRepository,

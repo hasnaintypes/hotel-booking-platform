@@ -58,7 +58,7 @@ export const loginRequestSchema = z.object({
   password: z.string().min(LOGIN_PASSWORD_MIN_LENGTH),
 });
 
-const newPasswordSchema = z
+export const newPasswordSchema = z
   .string()
   .min(PASSWORD_MIN_LENGTH, { error: PASSWORD_MIN_MESSAGE })
   .max(PASSWORD_MAX_LENGTH, { error: PASSWORD_MAX_MESSAGE });

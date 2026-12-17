@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { configuration } from "./configuration";
 import { validateEnv } from "./env.validation";
 
 const base = {
@@ -287,6 +288,212 @@ describe("validateEnv", () => {
 
     it.each(["-1", "11", "one"])("rejects TRUST_PROXY=%s", (value) => {
       expect(() => validateEnv({ ...base, TRUST_PROXY: value })).toThrow(/TRUST_PROXY/);
+    });
+  });
+
+  describe("session cookie configuration", () => {
+    it("uses secure SameSite=None defaults in production and relaxed local defaults elsewhere", () => {
+      const keys = [
+        "NODE_ENV",
+        "SESSION_COOKIE_NAME",
+        "SESSION_COOKIE_SECURE",
+        "SESSION_COOKIE_SAME_SITE",
+        "COOKIE_DOMAIN",
+        "SESSION_IDLE_TIMEOUT_MINUTES",
+        "SESSION_ABSOLUTE_TIMEOUT_HOURS",
+        "PASSWORD_RESET_TTL_MINUTES",
+        "EMAIL_VERIFICATION_TTL_HOURS",
+      ] as const;
+      const saved = Object.fromEntries(keys.map((key) => [key, process.env[key]]));
+      try {
+        for (const key of keys.slice(1)) delete process.env[key];
+        process.env.NODE_ENV = "production";
+        expect(configuration().session).toMatchObject({
+          cookieName: "session_id",
+          cookieDomain: undefined,
+          cookieSecure: true,
+          cookieSameSite: "none",
+          idleTimeoutMinutes: 30,
+          absoluteTimeoutHours: 168,
+          passwordResetTtlMinutes: 45,
+          emailVerificationTtlHours: 24,
+        });
+
+        process.env.NODE_ENV = "test";
+        expect(configuration().session).toMatchObject({
+          cookieSecure: false,
+          cookieSameSite: "lax",
+        });
+      } finally {
+        for (const key of keys) {
+          if (saved[key] === undefined) delete process.env[key];
+          else process.env[key] = saved[key];
+        }
+      }
+    });
+
+    it("accepts production defaults and explicit secure settings", () => {
+      expect(() => validateEnv(production)).not.toThrow();
+      expect(() =>
+        validateEnv({
+          ...production,
+          SESSION_COOKIE_NAME: "__Host-hotel_session",
+          SESSION_COOKIE_SECURE: "true",
+          SESSION_COOKIE_SAME_SITE: "strict",
+        }),
+      ).not.toThrow();
+      expect(() =>
+        validateEnv({
+          ...base,
+          SESSION_COOKIE_SAME_SITE: "none",
+          SESSION_COOKIE_SECURE: "true",
+        }),
+      ).not.toThrow();
+    });
+
+    it("refuses insecure session cookies in production", () => {
+      expect(() => validateEnv({ ...production, SESSION_COOKIE_SECURE: "false" })).toThrow(
+        /SESSION_COOKIE_SECURE/,
+      );
+    });
+
+    it("requires Secure whenever SameSite=None", () => {
+      expect(() =>
+        validateEnv({
+          ...base,
+          SESSION_COOKIE_SAME_SITE: "none",
+          SESSION_COOKIE_SECURE: "false",
+        }),
+      ).toThrow(/SESSION_COOKIE_SAME_SITE/);
+    });
+
+    it.each(["yes", "1", "TRUE", ""])("rejects SESSION_COOKIE_SECURE=%s", (value) => {
+      expect(() => validateEnv({ ...base, SESSION_COOKIE_SECURE: value })).toThrow(
+        /SESSION_COOKIE_SECURE/,
+      );
+    });
+
+    it.each(["None", "Strict", "cross-site"])("rejects SESSION_COOKIE_SAME_SITE=%s", (value) => {
+      expect(() => validateEnv({ ...base, SESSION_COOKIE_SAME_SITE: value })).toThrow(
+        /SESSION_COOKIE_SAME_SITE/,
+      );
+    });
+
+    it.each(["session id", "session;id", "session=id", "a".repeat(257)])(
+      "rejects SESSION_COOKIE_NAME=%s",
+      (value) => {
+        expect(() => validateEnv({ ...base, SESSION_COOKIE_NAME: value })).toThrow(
+          /SESSION_COOKIE_NAME/,
+        );
+      },
+    );
+
+    it("enforces the __Host- prefix rules", () => {
+      expect(() =>
+        validateEnv({
+          ...base,
+          SESSION_COOKIE_NAME: "__Host-session",
+          SESSION_COOKIE_SECURE: "false",
+        }),
+      ).toThrow(/__Host-/);
+      expect(() =>
+        validateEnv({
+          ...base,
+          SESSION_COOKIE_NAME: "__Host-session",
+          SESSION_COOKIE_SECURE: "true",
+          COOKIE_DOMAIN: "example.com",
+        }),
+      ).toThrow(/COOKIE_DOMAIN/);
+      expect(() =>
+        validateEnv({
+          ...production,
+          SESSION_COOKIE_NAME: "__Host-session",
+          COOKIE_DOMAIN: ".example.com",
+        }),
+      ).toThrow(/COOKIE_DOMAIN/);
+    });
+
+    it("requires Secure for the __Secure- prefix", () => {
+      expect(() =>
+        validateEnv({
+          ...base,
+          SESSION_COOKIE_NAME: "__Secure-session",
+          SESSION_COOKIE_SECURE: "false",
+        }),
+      ).toThrow(/__Secure-/);
+      expect(() =>
+        validateEnv({
+          ...base,
+          SESSION_COOKIE_NAME: "__Secure-session",
+          SESSION_COOKIE_SECURE: "true",
+          COOKIE_DOMAIN: ".example.com",
+        }),
+      ).not.toThrow();
+    });
+
+    it("refuses localhost-like cookie domains in production", () => {
+      expect(() => validateEnv({ ...production, COOKIE_DOMAIN: "app.localhost" })).toThrow(
+        /COOKIE_DOMAIN/,
+      );
+      expect(() => validateEnv({ ...production, COOKIE_DOMAIN: "foo.localhost" })).toThrow(
+        /COOKIE_DOMAIN/,
+      );
+      expect(() => validateEnv({ ...production, COOKIE_DOMAIN: "127.0.0.1" })).toThrow(
+        /COOKIE_DOMAIN/,
+      );
+      expect(() => validateEnv({ ...production, COOKIE_DOMAIN: ".example.com" })).not.toThrow();
+    });
+  });
+
+  describe("session and auth token lifetimes", () => {
+    it.each([
+      ["SESSION_IDLE_TIMEOUT_MINUTES", "0"],
+      ["SESSION_IDLE_TIMEOUT_MINUTES", "1441"],
+      ["SESSION_IDLE_TIMEOUT_MINUTES", "30m"],
+      ["SESSION_ABSOLUTE_TIMEOUT_HOURS", "0"],
+      ["SESSION_ABSOLUTE_TIMEOUT_HOURS", "8761"],
+      ["SESSION_ABSOLUTE_TIMEOUT_HOURS", "7d"],
+      ["PASSWORD_RESET_TTL_MINUTES", "4"],
+      ["PASSWORD_RESET_TTL_MINUTES", "1441"],
+      ["PASSWORD_RESET_TTL_MINUTES", "30m"],
+      ["EMAIL_VERIFICATION_TTL_HOURS", "0"],
+      ["EMAIL_VERIFICATION_TTL_HOURS", "169"],
+      ["EMAIL_VERIFICATION_TTL_HOURS", "24h"],
+    ])("rejects %s=%s", (name, value) => {
+      expect(() => validateEnv({ ...base, [name]: value })).toThrow(new RegExp(name));
+    });
+
+    it.each([
+      ["5", "1", "5"],
+      ["1440", "24", "1440"],
+      ["30", "168", "45"],
+    ])("accepts idle=%s, absolute=%s and reset=%s", (idleMinutes, absoluteHours, resetMinutes) => {
+      expect(() =>
+        validateEnv({
+          ...base,
+          SESSION_IDLE_TIMEOUT_MINUTES: idleMinutes,
+          SESSION_ABSOLUTE_TIMEOUT_HOURS: absoluteHours,
+          PASSWORD_RESET_TTL_MINUTES: resetMinutes,
+          EMAIL_VERIFICATION_TTL_HOURS: "1",
+        }),
+      ).not.toThrow();
+    });
+
+    it("refuses an idle timeout longer than the absolute lifetime", () => {
+      expect(() =>
+        validateEnv({
+          ...base,
+          SESSION_IDLE_TIMEOUT_MINUTES: "120",
+          SESSION_ABSOLUTE_TIMEOUT_HOURS: "1",
+        }),
+      ).toThrow(/idle timeout/);
+      expect(() =>
+        validateEnv({
+          ...base,
+          SESSION_IDLE_TIMEOUT_MINUTES: "60",
+          SESSION_ABSOLUTE_TIMEOUT_HOURS: "1",
+        }),
+      ).not.toThrow();
     });
   });
 

@@ -14,8 +14,10 @@ import type { CursorRow } from "../../common/pagination/cursor-page";
 import { afterDesc, timestampCursorKey } from "../../common/pagination/cursor-sql";
 import { isUuid } from "../../common/utils/uuid";
 import { DATABASE } from "../postgres.database";
+import type { DatabaseExecutor } from "../executor";
 import { withRequestTransaction } from "../request-transaction";
 import { AuditRepository } from "./audit.repository";
+import { SessionsRepository } from "./session.repository";
 
 export type UserListFilters = {
   role?: User["role"];
@@ -62,6 +64,7 @@ export class UsersRepository {
   constructor(
     @Inject(DATABASE) private readonly db: Database,
     private readonly audit: AuditRepository,
+    private readonly sessions: SessionsRepository,
   ) {}
 
   async findById(id: string): Promise<User | undefined> {
@@ -108,31 +111,37 @@ export class UsersRepository {
     }
   }
 
-  /** Creates a password account and its credential in one transaction. */
-  async createWithPassword(input: NewPasswordAccount): Promise<User> {
-    try {
-      return await withTransaction(this.db, async (tx) => {
-        const [user] = await tx
-          .insert(users)
-          .values({
-            email: input.email,
-            firstName: input.firstName,
-            lastName: input.lastName,
-            phone: input.phone,
-            role: input.role,
-            status: input.status,
-            emailVerifiedAt: input.emailVerifiedAt,
-          })
-          .returning();
+  /**
+   * Creates a password account and its credential in one transaction, or on the caller's
+   * transaction when registration also writes a token, email job and session.
+   */
+  async createWithPassword(input: NewPasswordAccount, executor?: DatabaseExecutor): Promise<User> {
+    const run = async (tx: DatabaseExecutor) => {
+      const [user] = await tx
+        .insert(users)
+        .values({
+          email: input.email,
+          firstName: input.firstName,
+          lastName: input.lastName,
+          phone: input.phone,
+          role: input.role,
+          status: input.status,
+          emailVerifiedAt: input.emailVerifiedAt,
+        })
+        .returning();
 
-        await tx.insert(credentials).values({
-          userId: user.id,
-          passwordHash: input.passwordHash,
-          passwordUpdatedAt: new Date(),
-        });
-
-        return user;
+      await tx.insert(credentials).values({
+        userId: user.id,
+        passwordHash: input.passwordHash,
+        passwordUpdatedAt: new Date(),
       });
+
+      return user;
+    };
+
+    try {
+      if (executor) return await run(executor);
+      return await withTransaction(this.db, run);
     } catch (error) {
       return throwPostgresError(error);
     }
@@ -254,21 +263,38 @@ export class UsersRepository {
     await this.db.update(users).set({ image, updatedAt: new Date() }).where(eq(users.id, id));
   }
 
-  async updatePasswordHash(userId: string, passwordHash: string): Promise<void> {
-    await this.db
+  async updatePasswordHash(
+    userId: string,
+    passwordHash: string,
+    executor: DatabaseExecutor = this.db,
+  ): Promise<void> {
+    await executor
       .update(credentials)
       .set({ passwordHash, passwordUpdatedAt: new Date(), updatedAt: new Date() })
       .where(eq(credentials.userId, userId));
   }
 
+  /**
+   * Suspending an account also revokes every live session in the same transaction, so reactivating
+   * it later does not bring the old sessions back.
+   */
   async setStatus(id: string, status: "active" | "suspended"): Promise<void> {
     if (!isUuid(id)) return;
-    await this.db.update(users).set({ status, updatedAt: new Date() }).where(eq(users.id, id));
+    await withRequestTransaction(this.db, async (tx) => {
+      await tx.update(users).set({ status, updatedAt: new Date() }).where(eq(users.id, id));
+      if (status === "suspended") {
+        await this.sessions.revokeAllForUser(id, new Date(), "account_suspended", tx);
+      }
+    });
   }
 
-  async setEmailVerifiedAt(id: string, emailVerifiedAt: Date | null): Promise<void> {
+  async setEmailVerifiedAt(
+    id: string,
+    emailVerifiedAt: Date | null,
+    executor: DatabaseExecutor = this.db,
+  ): Promise<void> {
     if (!isUuid(id)) return;
-    await this.db
+    await executor
       .update(users)
       .set({ emailVerifiedAt, updatedAt: new Date() })
       .where(eq(users.id, id));

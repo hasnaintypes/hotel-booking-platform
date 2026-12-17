@@ -9,6 +9,7 @@ import type { AppRole } from "../decorators/roles.decorator";
  * "is an admin" to "may perform this action".
  */
 export const PERMISSIONS = [
+  "user.revoke_sessions",
   "booking.read",
   "booking.cancel",
   "booking.retry",
