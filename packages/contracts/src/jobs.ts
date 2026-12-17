@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { notificationEmailJobSchema } from "./notifications";
 import { requestIdSchema } from "./primitives";
+import { privacyJobPayloadSchema } from "./privacy";
 
 /**
  * The durable job vocabulary. The outbox stores these strings in `outbox_events.topic` and the
@@ -14,6 +15,8 @@ export const JOB_TOPIC_VALUES = [
   "ledger.check",
   "platform.cleanup",
   "notifications.email",
+  "privacy.export",
+  "privacy.deletion",
 ] as const;
 
 export const jobTopicSchema = z.enum(JOB_TOPIC_VALUES);
@@ -32,6 +35,8 @@ export const jobPayloadSchemas = {
   "ledger.check": jobPayloadSchema,
   "platform.cleanup": jobPayloadSchema,
   "notifications.email": notificationEmailJobSchema,
+  "privacy.export": privacyJobPayloadSchema,
+  "privacy.deletion": privacyJobPayloadSchema,
 } as const satisfies Record<JobTopic, z.ZodType>;
 
 export type JobTopic = z.infer<typeof jobTopicSchema>;
