@@ -41,6 +41,10 @@ export const routes = {
     preferences: "/api/v1/notifications/preferences",
     unsubscribe: "/api/v1/notifications/unsubscribe",
   },
+  privacy: {
+    dataExport: "/api/v1/me/data-export",
+    deleteAccount: "/api/v1/me",
+  },
   hotels: {
     list: "/api/v1/hotels",
     search: "/api/v1/hotels/search",

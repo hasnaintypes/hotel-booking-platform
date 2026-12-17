@@ -11,6 +11,8 @@ export const JOB_NAMES = {
   checkLedger: JOB_TOPIC_VALUES[3],
   cleanupPlatformTables: JOB_TOPIC_VALUES[4],
   deliverNotificationEmail: JOB_TOPIC_VALUES[5],
+  exportUserData: JOB_TOPIC_VALUES[6],
+  deleteUserAccount: JOB_TOPIC_VALUES[7],
 } as const;
 
 export type JobName = (typeof JOB_NAMES)[keyof typeof JOB_NAMES];

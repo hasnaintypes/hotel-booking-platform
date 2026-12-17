@@ -80,6 +80,8 @@ const MATRIX: Case[] = [
 
   { name: "current user", method: "get", path: routes.users.me, status: 401 },
   { name: "update current user", method: "patch", path: routes.users.me, status: 401 },
+  { name: "data export", method: "get", path: routes.privacy.dataExport, status: 401 },
+  { name: "delete account", method: "delete", path: routes.privacy.deleteAccount, status: 401 },
   { name: "list users", method: "get", path: routes.users.list, status: 401 },
   { name: "update user", method: "patch", path: routes.users.role(id), status: 401 },
   {
