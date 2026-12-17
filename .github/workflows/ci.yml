@@ -140,6 +140,17 @@ jobs:
       - name: Build the API image
         run: docker build -f apps/api/Dockerfile -t hotel-booking-api:ci .
 
+      - name: Scan the API image for high and critical vulnerabilities
+        run: |
+          docker run --rm \
+            -v /var/run/docker.sock:/var/run/docker.sock \
+            aquasec/trivy:0.58.1 image \
+            --severity HIGH,CRITICAL \
+            --ignore-unfixed \
+            --exit-code 1 \
+            --no-progress \
+            hotel-booking-api:ci
+
       - name: Runs as a non-root user
         run: |
           uid="$(docker run --rm --entrypoint id hotel-booking-api:ci -u)"
