@@ -58,8 +58,77 @@ describe("redaction config", () => {
         "*.secret",
         "*.cardNumber",
         "*.cvc",
+        "*.email",
+        "*.firstName",
+        "*.lastName",
+        "*.phone",
+        "*.guestEmail",
+        "*.guestPhone",
+        "*.contactEmail",
+        "*.contactPhone",
+        "*.addressLine1",
+        "*.addressLine2",
+        "*.specialRequests",
+        "*.recipient",
+        "*.tokenHash",
+        "*.resetToken",
+        "*.verificationToken",
       ]),
     );
+  });
+
+  it("redacts personal data fields from logged objects", () => {
+    let output = "";
+    const stream = { write: (chunk: string) => void (output += chunk) };
+    const logger = pino({ redact: { paths: REDACT_PATHS, censor: REDACT_CENSOR } }, stream);
+
+    logger.info(
+      {
+        profile: {
+          email: "person@example.test",
+          firstName: "Grace",
+          lastName: "Hopper",
+          phone: "+441234567890",
+          addressLine1: "1 Secret Street",
+          addressLine2: "Flat 2",
+          specialRequests: "Allergic to nuts",
+        },
+        booking: {
+          guestFirstName: "Grace",
+          guestLastName: "Hopper",
+          guestEmail: "person@example.test",
+          guestPhone: "+441234567890",
+        },
+        hotel: {
+          contactEmail: "host@example.test",
+          contactPhone: "+441234567890",
+        },
+        delivery: { recipient: "person@example.test" },
+        session: {
+          tokenHash: "hash-secret",
+          resetToken: "reset-secret",
+          verificationToken: "verify-secret",
+        },
+      },
+      "pii redaction check",
+    );
+
+    for (const secret of [
+      "person@example.test",
+      "Grace",
+      "Hopper",
+      "+441234567890",
+      "1 Secret Street",
+      "Flat 2",
+      "Allergic to nuts",
+      "host@example.test",
+      "hash-secret",
+      "reset-secret",
+      "verify-secret",
+    ]) {
+      expect(output).not.toContain(secret);
+    }
+    expect(output).toContain(REDACT_CENSOR);
   });
 
   it("redacts representative values with pino", () => {

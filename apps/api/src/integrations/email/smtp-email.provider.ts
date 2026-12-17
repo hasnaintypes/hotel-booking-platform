@@ -57,7 +57,7 @@ export class SmtpEmailProvider implements EmailProvider {
           }
         : {}),
     });
-    this.logger.debug(`SMTP accepted message to ${message.to}`);
+    this.logger.debug("SMTP accepted message");
     return { providerMessageId: info.messageId };
   }
 }
