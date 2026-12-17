@@ -23,6 +23,8 @@ import {
   organisations,
   outboxEvents,
   payments,
+  privacyRequests,
+  rateLimitHits,
   reconciliationDiscrepancies,
   reviews,
   rolePermissions,
@@ -77,6 +79,8 @@ describe("schema types", () => {
       reconciliationDiscrepancies,
       sessions,
       authTokens,
-    ]).toHaveLength(28);
+      rateLimitHits,
+      privacyRequests,
+    ]).toHaveLength(30);
   });
 });
