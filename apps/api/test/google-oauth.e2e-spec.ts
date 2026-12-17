@@ -1,7 +1,8 @@
 import { JwtService } from "@nestjs/jwt";
-import { createHash, randomUUID } from "node:crypto";
+import { createHash } from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createTestApp, type TestApp } from "./support/create-app";
+import { SessionService } from "../src/common/session/session.service";
 import { UsersRepository } from "../src/database/repositories/users.repository";
 import { anonymous, withEnv } from "./support/helpers";
 import { routes } from "./support/routes";
@@ -256,8 +257,15 @@ describe("Google sign-in", () => {
     it("is refused when a session token is offered in place of the state token", async () => {
       const app = await boot();
       const { state } = await start(app);
-      const session = app.app.get(JwtService).sign({ userId: randomUUID() });
-      await expectRefused(app, await callback(app, { code: "c", state }, session));
+      const account = await users(app).createWithPassword({
+        email: "grace@example.test",
+        firstName: "Grace",
+        lastName: "Local",
+        passwordHash: "$2a$04$abcdefghijklmnopqrstuuABCDEFGHIJKLMNOPQRSTUVWXYZ01234",
+      });
+      const session = app.app.get(SessionService);
+      const { token } = await session.issue({ userId: account.id });
+      await expectRefused(app, await callback(app, { code: "c", state }, token));
     });
 
     it("cannot use the state token as a session", async () => {

@@ -1,6 +1,6 @@
 import { JwtService } from "@nestjs/jwt";
 import bcrypt from "bcryptjs";
-import { randomUUID } from "node:crypto";
+import { randomBytes } from "node:crypto";
 import { afterEach, describe, expect, it } from "vitest";
 import { createTestApp, type TestApp } from "./support/create-app";
 import { UsersRepository } from "../src/database/repositories/users.repository";
@@ -66,7 +66,7 @@ describe("auth hardening", () => {
       expect(wrong.body.message).toBe("Invalid Credentials");
     });
 
-    it("ends an existing session when the account is deactivated, and restores it on reactivation", async () => {
+    it("revokes existing sessions when the account is suspended and keeps them dead after reactivation", async () => {
       const app = await boot();
       const { agent, user } = await registerUser(app);
       expect((await agent.get(routes.users.me)).status).toBe(200);
@@ -75,7 +75,7 @@ describe("auth hardening", () => {
       expect((await agent.get(routes.users.me)).status).toBe(401);
 
       await users(app).setStatus(user._id, "active");
-      expect((await agent.get(routes.users.me)).status).toBe(200);
+      expect((await agent.get(routes.users.me)).status).toBe(401);
     });
 
     it("treats a deactivated owner as anonymous on public routes", async () => {
@@ -91,34 +91,31 @@ describe("auth hardening", () => {
   });
 
   describe("session tokens", () => {
-    const bearer = (app: TestApp, payload: Record<string, unknown>) =>
-      `Bearer ${app.app.get(JwtService).sign(payload)}`;
+    const opaque = () => randomBytes(32).toString("base64url");
 
-    it("rejects a token for an account that no longer exists", async () => {
+    it("rejects a well-formed opaque token that matches no session", async () => {
       const app = await boot();
       const res = await anonymous(app)
         .get(routes.users.me)
-        .set("Authorization", bearer(app, { userId: randomUUID() }));
+        .set("Authorization", `Bearer ${opaque()}`);
       expect(res.status).toBe(401);
     });
 
     it.each([
-      ["no user id", { other: "claim" }],
-      ["a user id that is not an id", { userId: "abc" }],
-      ["a user id that is not text", { userId: { $ne: null } }],
-      ["a numeric user id", { userId: 12345 }],
-    ])("rejects a token with %s", async (_name, payload) => {
+      ["an empty string", "Bearer "],
+      ["a malformed token", "Bearer not-a-token"],
+      ["a token of the wrong length", `Bearer ${"a".repeat(42)}`],
+      ["a token with invalid characters", `Bearer ${"a".repeat(42)}!`],
+    ])("rejects %s", async (_name, header) => {
       const app = await boot();
-      const res = await anonymous(app)
-        .get(routes.users.me)
-        .set("Authorization", bearer(app, payload));
+      const res = await anonymous(app).get(routes.users.me).set("Authorization", header);
       expect(res.status).toBe(401);
     });
 
-    it("rejects a token signed with another secret", async () => {
+    it("rejects a legacy-style JWT session token", async () => {
       const app = await boot();
       const forged = new JwtService({ secret: "some-other-secret" }).sign({
-        userId: randomUUID(),
+        userId: opaque(),
       });
       const res = await anonymous(app)
         .get(routes.users.me)
