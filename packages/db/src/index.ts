@@ -4,6 +4,7 @@ export type { CreateDatabaseOptions, Database, DatabaseHandle } from "./client.j
 export {
   analyticsSnapshots,
   auditLog,
+  authTokens,
   bookingEvents,
   bookings,
   bookingStatus,
@@ -40,6 +41,7 @@ export {
   reviews,
   rolePermissions,
   schema,
+  sessions,
   users,
   userRole,
   userStatus,
@@ -51,6 +53,7 @@ export type {
   AnalyticsSnapshot,
   AnalyticsStatusBreakdown,
   AuditLog,
+  AuthToken,
   Booking,
   BookingEvent,
   BookingStatus,
@@ -72,6 +75,7 @@ export type {
   Membership,
   NewAnalyticsSnapshot,
   NewAuditLog,
+  NewAuthToken,
   NewBooking,
   NewBookingEvent,
   NewCredential,
@@ -100,6 +104,7 @@ export type {
   NewReconciliationDiscrepancy,
   NewReview,
   NewRolePermission,
+  NewSession,
   NewUser,
   NotificationDelivery,
   NotificationPreference,
@@ -114,6 +119,7 @@ export type {
   ReconciliationDiscrepancy,
   Review,
   RolePermission,
+  Session,
   User,
 } from "./schema/index.js";
 export { findPostgresError, isRetryableTransactionError, POSTGRES_ERROR_CODES } from "./errors.js";

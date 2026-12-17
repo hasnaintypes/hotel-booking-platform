@@ -1,5 +1,6 @@
 import { analyticsSnapshots } from "./analytics-snapshots.js";
 import { auditLog } from "./audit-log.js";
+import { authTokens } from "./auth-tokens.js";
 import { bookingEvents } from "./booking-events.js";
 import { bookings } from "./bookings.js";
 import { credentials } from "./credentials.js";
@@ -24,10 +25,17 @@ import { outboxEvents } from "./outbox-events.js";
 import { payments } from "./payments.js";
 import { reconciliationDiscrepancies } from "./reconciliation-discrepancies.js";
 import { reviews } from "./reviews.js";
+import { sessions } from "./sessions.js";
 import { users } from "./users.js";
 
 export { users };
 export type { NewUser, User } from "./users.js";
+
+export { sessions };
+export type { NewSession, Session } from "./sessions.js";
+
+export { authTokens };
+export type { AuthToken, NewAuthToken } from "./auth-tokens.js";
 
 export { credentials };
 export type { Credential, NewCredential } from "./credentials.js";
@@ -157,6 +165,8 @@ export type {
 
 export const schema = {
   users,
+  sessions,
+  authTokens,
   credentials,
   oauthAccounts,
   currencies,

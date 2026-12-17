@@ -127,6 +127,13 @@
       "when": 1796944481915,
       "tag": "0017_chunky_alex_wilder",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1797546016162,
+      "tag": "0018_sessions_and_auth_tokens",
+      "breakpoints": true
     }
   ]
 }
