@@ -100,5 +100,10 @@ describe("request pipeline (CORS and origin guard)", () => {
       const res = await agent.post(routes.ai.suggest).send(body);
       expect(res.status).toBe(503);
     });
+
+    it("exempts safe methods even with an untrusted Referer", async () => {
+      const res = await anonymous(t).get(routes.health).set("Referer", `${UNTRUSTED}/page`);
+      expect(res.status).toBe(200);
+    });
   });
 });

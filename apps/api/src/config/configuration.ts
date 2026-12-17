@@ -147,6 +147,10 @@ export const configuration = () => {
       // Failed sign-ins per account before it is locked for 15 minutes.
       maxFailedLogins: parseInt(process.env.AUTH_MAX_FAILED_LOGINS || "5", 10),
     },
+    privacy: {
+      // Target window for the background worker to complete a data export or account deletion.
+      completionWindowHours: parseInt(process.env.PRIVACY_REQUEST_COMPLETION_HOURS || "24", 10),
+    },
     booking: {
       maxNights: parseInt(process.env.BOOKING_MAX_NIGHTS || "30", 10),
     },

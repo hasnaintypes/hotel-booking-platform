@@ -63,6 +63,7 @@ const INTEGER_SETTINGS: Array<[string, number, number]> = [
   ["SESSION_ABSOLUTE_TIMEOUT_HOURS", 1, 8_760],
   ["PASSWORD_RESET_TTL_MINUTES", 5, 1_440],
   ["EMAIL_VERIFICATION_TTL_HOURS", 1, 168],
+  ["PRIVACY_REQUEST_COMPLETION_HOURS", 1, 720],
 ];
 
 const LOG_LEVELS = ["fatal", "error", "warn", "info", "debug", "trace", "silent"];

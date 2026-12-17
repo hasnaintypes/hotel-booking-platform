@@ -15,6 +15,7 @@ import { IdempotencyRepository } from "./idempotency.repository";
 import { InboxRepository } from "./inbox.repository";
 import { NotificationRepository } from "./notification.repository";
 import { OutboxRepository } from "./outbox.repository";
+import { PrivacyRepository } from "./privacy.repository";
 import { UsersRepository } from "./users.repository";
 
 @Global()
@@ -37,6 +38,7 @@ import { UsersRepository } from "./users.repository";
     NotificationRepository,
     IdempotencyRepository,
     StripeWebhookRepository,
+    PrivacyRepository,
   ],
   exports: [
     AnalyticsRepository,
@@ -56,6 +58,7 @@ import { UsersRepository } from "./users.repository";
     NotificationRepository,
     IdempotencyRepository,
     StripeWebhookRepository,
+    PrivacyRepository,
   ],
 })
 export class DatabaseRepositoriesModule {}

@@ -18,6 +18,7 @@ import {
 } from "../../modules/notifications/notifications.controller";
 import { VoucherController } from "../../modules/notifications/voucher.controller";
 import { PartnerCapabilitiesController } from "../../modules/partner/partner-capabilities.controller";
+import { PrivacyController } from "../../modules/privacy/privacy.controller";
 import { AdminReconciliationController } from "../../modules/reconciliation/admin-reconciliation.controller";
 import { AdminReviewsController } from "../../modules/reviews/admin-reviews.controller";
 import { BookingReviewsController } from "../../modules/reviews/booking-reviews.controller";
@@ -43,6 +44,7 @@ export const AUDIENCE_GROUPS: readonly AudienceGroup[] = [
       AuthController,
       RegistrationController,
       MeController,
+      PrivacyController,
       HotelsController,
       HotelReviewsController,
       BookingReviewsController,
