@@ -26,8 +26,8 @@ export const privacyRequests = pgTable(
     userId: uuid("user_id")
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
-    kind: text("kind").notNull(),
-    status: text("status").notNull().default("pending"),
+    kind: text("kind").$type<"export" | "deletion">().notNull(),
+    status: text("status").$type<"pending" | "completed" | "failed">().notNull().default("pending"),
     requestedAt: timestamp("requested_at", { withTimezone: true, mode: "date" })
       .notNull()
       .defaultNow(),
