@@ -161,8 +161,9 @@ describe("sessions and missing auth features", () => {
 
     it("accepts the opaque token as a Bearer credential as well as a cookie", async () => {
       const { agent } = await registerUser(t);
+      const current = await agent.get(routes.users.me);
       const response = await agent.post(routes.auth.login).send({
-        email: (await agent.get(routes.users.me)).body.email,
+        email: current.body.email,
         password: PASSWORD,
       });
       expect(response.status).toBe(200);
@@ -409,7 +410,7 @@ describe("sessions and missing auth features", () => {
       const { token: otherToken } = cookieValue(otherDevice);
 
       const { job } = await requestResetToken(credentials.email);
-      const message = await deliver(job);
+      const message = await deliver(job.payload);
       expect(message.to).toBe(credentials.email);
       expect(message.subject).toMatch(/reset/i);
       const token = tokenFromLink(message, "reset-password");
@@ -520,7 +521,7 @@ describe("sessions and missing auth features", () => {
     });
 
     it("cannot use a verification token to reset a password", async () => {
-      const { credentials } = await registerUser(t);
+      await registerUser(t);
       const job = (await emailJobs("email_verification"))[0]!;
       const message = await deliver(job.payload);
       const verificationToken = tokenFromLink(message, "verify-email");

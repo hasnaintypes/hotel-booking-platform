@@ -201,13 +201,14 @@ describe("Google sign-in", () => {
     const expectRefused = async (
       app: TestApp,
       res: { status: number; headers: Record<string, unknown> },
+      expectedUsers = 0,
     ) => {
       expect(res.status).toBe(302);
       expect(reason(res)).toBe("oauth_state");
       expect(String(res.headers.location)).toMatch(/\/sign-in\?error=oauth_state$/);
       expect(sessionCookie(res)).toBeUndefined();
       expect(googleCalls).toHaveLength(0);
-      expect(await users(app).count()).toBe(0);
+      expect(await users(app).count()).toBe(expectedUsers);
     };
 
     it("is refused when the state cookie is missing", async () => {
@@ -265,7 +266,7 @@ describe("Google sign-in", () => {
       });
       const session = app.app.get(SessionService);
       const { token } = await session.issue({ userId: account.id });
-      await expectRefused(app, await callback(app, { code: "c", state }, token));
+      await expectRefused(app, await callback(app, { code: "c", state }, token), 1);
     });
 
     it("cannot use the state token as a session", async () => {
