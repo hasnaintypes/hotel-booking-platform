@@ -4,19 +4,19 @@ import {
   privacyDeletionSummarySchema,
   type AccountDeletionResponse,
   type DataExportResponse,
-  type PrivacyDeletionSummary,
   type PrivacyJobPayload,
   type PrivacyRequestKind,
 } from "@hotel-booking/contracts";
-import { withTransaction, type Database, type PrivacyRequest } from "@hotel-booking/db";
 import { currentRequestId } from "../../common/logging/request-context";
 import { AuditRepository } from "../../database/repositories/audit.repository";
 import { PrivacyRepository } from "../../database/repositories/privacy.repository";
 import { withRequestTransaction } from "../../database/request-transaction";
-import { DATABASE } from "../../database/postgres.database";
+import { DATABASE, type Database } from "../../database/postgres.database";
 import type { JobQueue } from "../../domain/jobs/job-queue";
 import { JOB_NAMES } from "../jobs/job-names";
 import { JOB_QUEUE } from "../jobs/job-queue.settings";
+
+type PrivacyRequestRecord = NonNullable<Awaited<ReturnType<PrivacyRepository["findById"]>>>;
 
 export type PrivacyRouteResponse<T> = {
   status: 200 | 202;
@@ -76,12 +76,13 @@ export class PrivacyService {
   async runExport(privacyRequestId: string): Promise<void> {
     const request = await this.privacy.findById(privacyRequestId);
     if (!request) throw new Error(`Privacy request ${privacyRequestId} not found`);
-    if (request.kind !== "export") throw new Error(`Privacy request ${privacyRequestId} is not an export`);
+    if (request.kind !== "export")
+      throw new Error(`Privacy request ${privacyRequestId} is not an export`);
     if (request.status === "completed") return;
 
     try {
       const data = await this.privacy.collectExportData(request.userId);
-      await withTransaction(this.db, async (tx) => {
+      await withRequestTransaction(this.db, async (tx) => {
         const locked = await this.privacy.lockById(tx, privacyRequestId);
         if (!locked || locked.status === "completed") return;
         const completed = await this.privacy.markCompleted(tx, privacyRequestId, data);
@@ -109,7 +110,7 @@ export class PrivacyService {
     if (request.status === "completed") return;
 
     try {
-      await withTransaction(this.db, async (tx) => {
+      await withRequestTransaction(this.db, async (tx) => {
         const locked = await this.privacy.lockById(tx, privacyRequestId);
         if (!locked || locked.status === "completed") return;
         const user = await this.privacy.lockUserForUpdate(tx, locked.userId);
@@ -142,7 +143,7 @@ export class PrivacyService {
   private async createRequest(
     userId: string,
     kind: PrivacyRequestKind,
-  ): Promise<PrivacyRequest> {
+  ): Promise<PrivacyRequestRecord> {
     return withRequestTransaction(this.db, async (tx) => {
       const { request, created } = await this.privacy.createPending(tx, userId, kind);
       if (!created) return request;
@@ -152,8 +153,7 @@ export class PrivacyService {
         privacyRequestId: request.id,
         ...(requestId ? { requestId } : {}),
       };
-      const topic =
-        kind === "export" ? JOB_NAMES.exportUserData : JOB_NAMES.deleteUserAccount;
+      const topic = kind === "export" ? JOB_NAMES.exportUserData : JOB_NAMES.deleteUserAccount;
       await this.queue.enqueueInTransaction(
         tx,
         topic,
@@ -170,7 +170,7 @@ export class PrivacyService {
     });
   }
 
-  private baseFields(request: PrivacyRequest) {
+  private baseFields(request: PrivacyRequestRecord) {
     return {
       id: request.id,
       status: request.status,
@@ -180,19 +180,18 @@ export class PrivacyService {
     };
   }
 
-  private exportResponse(
-    request: PrivacyRequest,
-    includeData: boolean,
-  ): DataExportResponse {
+  private exportResponse(request: PrivacyRequestRecord, includeData: boolean): DataExportResponse {
     return {
       ...this.baseFields(request),
       kind: "export",
       data:
-        includeData && isRecord(request.result) ? (request.result as Record<string, unknown>) : null,
+        includeData && isRecord(request.result)
+          ? (request.result as Record<string, unknown>)
+          : null,
     };
   }
 
-  private deletionResponse(request: PrivacyRequest): AccountDeletionResponse {
+  private deletionResponse(request: PrivacyRequestRecord): AccountDeletionResponse {
     const parsed = privacyDeletionSummarySchema.safeParse(request.result);
     return {
       ...this.baseFields(request),
