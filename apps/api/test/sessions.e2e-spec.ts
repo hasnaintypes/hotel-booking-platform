@@ -546,11 +546,13 @@ describe("sessions and missing auth features", () => {
       const jobs = await emailJobs("email_verification");
       expect(jobs).toHaveLength(1);
       expect(jobs[0]!.payload.recipient).toBe(credentials.email);
-      const verifyUrl = String((jobs[0]!.payload.data as { verifyUrl?: string }).verifyUrl ?? "");
-      expect(verifyUrl).toMatch(
-        new RegExp(`^${FRONTEND.replace(/\./g, "\\.")}/verify-email\\?token=[A-Za-z0-9_-]{43}$`),
+      const verifyUrl = new URL(
+        String((jobs[0]!.payload.data as { verifyUrl?: string }).verifyUrl ?? ""),
       );
-      const rawToken = new URL(verifyUrl).searchParams.get("token") ?? "";
+      expect(verifyUrl.origin).toBe(FRONTEND);
+      expect(verifyUrl.pathname).toBe("/verify-email");
+      expect(verifyUrl.searchParams.get("token") ?? "").toMatch(OPAQUE_TOKEN_PATTERN);
+      const rawToken = verifyUrl.searchParams.get("token") ?? "";
       expect(rows[0]!.tokenHash).toBe(sha256(rawToken));
 
       const message = await deliver(jobs[0]!.payload);
