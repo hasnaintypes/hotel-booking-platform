@@ -1,8 +1,10 @@
 import { Inject, Injectable } from "@nestjs/common";
-import type { ThrottlerStorage, ThrottlerStorageRecord } from "@nestjs/throttler";
+import type { ThrottlerStorage } from "@nestjs/throttler";
 import { sql } from "drizzle-orm";
 import type { Database } from "@hotel-booking/db";
 import { DATABASE } from "../../database/postgres.database";
+
+type ThrottlerStorageRecord = Awaited<ReturnType<ThrottlerStorage["increment"]>>;
 
 type IncrementRow = {
   total_hits: number;
