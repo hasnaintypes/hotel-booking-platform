@@ -1,5 +1,6 @@
 import { describe, expect, expectTypeOf, it } from "vitest";
 import {
+  authTokens,
   bookingEvents,
   bookings,
   credentials,
@@ -25,6 +26,7 @@ import {
   reconciliationDiscrepancies,
   reviews,
   rolePermissions,
+  sessions,
   users,
   type NewUser,
   type User,
@@ -73,6 +75,8 @@ describe("schema types", () => {
       inboxEvents,
       idempotencyKeys,
       reconciliationDiscrepancies,
-    ]).toHaveLength(26);
+      sessions,
+      authTokens,
+    ]).toHaveLength(28);
   });
 });

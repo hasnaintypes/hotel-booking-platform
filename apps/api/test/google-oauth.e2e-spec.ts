@@ -1,7 +1,8 @@
 import { JwtService } from "@nestjs/jwt";
-import { createHash, randomUUID } from "node:crypto";
+import { createHash } from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createTestApp, type TestApp } from "./support/create-app";
+import { SessionService } from "../src/common/session/session.service";
 import { UsersRepository } from "../src/database/repositories/users.repository";
 import { anonymous, withEnv } from "./support/helpers";
 import { routes } from "./support/routes";
@@ -200,13 +201,14 @@ describe("Google sign-in", () => {
     const expectRefused = async (
       app: TestApp,
       res: { status: number; headers: Record<string, unknown> },
+      expectedUsers = 0,
     ) => {
       expect(res.status).toBe(302);
       expect(reason(res)).toBe("oauth_state");
       expect(String(res.headers.location)).toMatch(/\/sign-in\?error=oauth_state$/);
       expect(sessionCookie(res)).toBeUndefined();
       expect(googleCalls).toHaveLength(0);
-      expect(await users(app).count()).toBe(0);
+      expect(await users(app).count()).toBe(expectedUsers);
     };
 
     it("is refused when the state cookie is missing", async () => {
@@ -256,8 +258,15 @@ describe("Google sign-in", () => {
     it("is refused when a session token is offered in place of the state token", async () => {
       const app = await boot();
       const { state } = await start(app);
-      const session = app.app.get(JwtService).sign({ userId: randomUUID() });
-      await expectRefused(app, await callback(app, { code: "c", state }, session));
+      const account = await users(app).createWithPassword({
+        email: "grace@example.test",
+        firstName: "Grace",
+        lastName: "Local",
+        passwordHash: "$2a$04$abcdefghijklmnopqrstuuABCDEFGHIJKLMNOPQRSTUVWXYZ01234",
+      });
+      const session = app.app.get(SessionService);
+      const { token } = await session.issue({ userId: account.id });
+      await expectRefused(app, await callback(app, { code: "c", state }, token), 1);
     });
 
     it("cannot use the state token as a session", async () => {

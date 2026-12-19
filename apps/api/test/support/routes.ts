@@ -24,6 +24,10 @@ export const routes = {
     register: "/api/v1/auth/register",
     login: "/api/v1/auth/login",
     logout: "/api/v1/auth/logout",
+    logoutAll: "/api/v1/auth/logout-all",
+    forgotPassword: "/api/v1/auth/forgot-password",
+    resetPassword: "/api/v1/auth/reset-password",
+    verifyEmail: "/api/v1/auth/verify-email",
     google: "/api/v1/auth/oauth/google/authorize",
     googleCallback: "/api/v1/auth/oauth/google/callback",
   },
@@ -31,6 +35,7 @@ export const routes = {
     me: "/api/v1/me",
     list: "/api/v1/admin/users",
     role: (id: string) => `/api/v1/admin/users/${id}`,
+    revokeSessions: (id: string) => `/api/v1/admin/users/${id}/revoke-sessions`,
   },
   notifications: {
     preferences: "/api/v1/notifications/preferences",

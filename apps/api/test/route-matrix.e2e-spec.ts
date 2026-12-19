@@ -71,6 +71,10 @@ const MATRIX: Case[] = [
   { name: "register", method: "post", path: routes.auth.register, status: 400 },
   { name: "login", method: "post", path: routes.auth.login, status: 400 },
   { name: "logout", method: "post", path: routes.auth.logout, status: 204 },
+  { name: "logout everywhere", method: "post", path: routes.auth.logoutAll, status: 401 },
+  { name: "forgot password", method: "post", path: routes.auth.forgotPassword, status: 400 },
+  { name: "reset password", method: "post", path: routes.auth.resetPassword, status: 400 },
+  { name: "verify email", method: "post", path: routes.auth.verifyEmail, status: 400 },
   { name: "google start", method: "get", path: routes.auth.google, status: 302 },
   { name: "google callback", method: "get", path: routes.auth.googleCallback, status: 302 },
 
@@ -78,6 +82,12 @@ const MATRIX: Case[] = [
   { name: "update current user", method: "patch", path: routes.users.me, status: 401 },
   { name: "list users", method: "get", path: routes.users.list, status: 401 },
   { name: "update user", method: "patch", path: routes.users.role(id), status: 401 },
+  {
+    name: "revoke user sessions",
+    method: "post",
+    path: routes.users.revokeSessions(id),
+    status: 401,
+  },
 
   { name: "list hotels", method: "get", path: routes.hotels.list, status: 200 },
   { name: "list admin hotels", method: "get", path: routes.hotels.adminList, status: 401 },

@@ -4,6 +4,13 @@ export const configuration = () => {
   const port = parseInt(process.env.PORT || "5001", 10);
 
   const nodeEnv = process.env.NODE_ENV || "development";
+  const isProduction = nodeEnv === "production";
+  const cookieSecure =
+    process.env.SESSION_COOKIE_SECURE === undefined
+      ? isProduction
+      : process.env.SESSION_COOKIE_SECURE === "true";
+  const cookieSameSite = (process.env.SESSION_COOKIE_SAME_SITE ??
+    (isProduction ? "none" : "lax")) as "lax" | "strict" | "none";
 
   return {
     nodeEnv,
@@ -56,8 +63,18 @@ export const configuration = () => {
       lockTimeoutMs: parseInt(process.env.DATABASE_LOCK_TIMEOUT_MS || "3000", 10),
     },
     jwt: {
+      // Used only to sign the short-lived OAuth state token; sessions are opaque database rows.
       secret: process.env.JWT_SECRET_KEY,
-      expiresIn: "1d",
+    },
+    session: {
+      cookieName: process.env.SESSION_COOKIE_NAME || "session_id",
+      cookieDomain: process.env.COOKIE_DOMAIN || undefined,
+      cookieSecure,
+      cookieSameSite,
+      idleTimeoutMinutes: parseInt(process.env.SESSION_IDLE_TIMEOUT_MINUTES || "30", 10),
+      absoluteTimeoutHours: parseInt(process.env.SESSION_ABSOLUTE_TIMEOUT_HOURS || "168", 10),
+      passwordResetTtlMinutes: parseInt(process.env.PASSWORD_RESET_TTL_MINUTES || "45", 10),
+      emailVerificationTtlHours: parseInt(process.env.EMAIL_VERIFICATION_TTL_HOURS || "24", 10),
     },
     google: {
       clientId: process.env.GOOGLE_ID,

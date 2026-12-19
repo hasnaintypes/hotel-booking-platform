@@ -1,5 +1,4 @@
-import { JwtService } from "@nestjs/jwt";
-import { randomUUID } from "node:crypto";
+import { randomBytes } from "node:crypto";
 import { afterEach, describe, expect, it } from "vitest";
 import { createTestApp, type TestApp } from "./support/create-app";
 import { UsersRepository } from "../src/database/repositories/users.repository";
@@ -27,9 +26,9 @@ describe("API documentation", () => {
   };
 
   /**
-   * Creates a user and a session token for it. With NODE_ENV=production the session cookie is
-   * `Secure`, which the plain-HTTP test client does not send back, so the id is read from the
-   * database rather than from /api/users/me.
+   * Creates a user and keeps the opaque session token from the register response. The token is
+   * read from `Set-Cookie` so it works even in production where the cookie is `Secure` and the
+   * plain-HTTP test client would not send it back.
    */
   const createUser = async (app: TestApp, role: "user" | "admin" = "user") => {
     const credentials = newCredentials();
@@ -38,10 +37,14 @@ describe("API documentation", () => {
       throw new Error(`register failed: ${res.status} ${JSON.stringify(res.body)}`);
     }
     const id = String(res.body._id);
+    const setCookie = (res.headers["set-cookie"] as unknown as string[]) ?? [];
+    const raw = setCookie.find((cookie) => cookie.startsWith("session_id="));
+    const token = raw?.split(";")[0].slice("session_id=".length) ?? "";
+    if (!token) throw new Error("register did not set a session cookie");
     if (role === "admin") {
       await app.app.get(UsersRepository).updateRole(id, role);
     }
-    return { id, token: app.app.get(JwtService).sign({ userId: id }) };
+    return { id, token };
   };
 
   const withBearer = (app: TestApp, path: string, token: string) =>
@@ -170,20 +173,20 @@ describe("API documentation", () => {
         expect(viaCookie.status).toBe(200);
       });
 
-      it("refuses a deactivated admin and a token for a user that does not exist", async () => {
+      it("refuses a deactivated admin and a token for a session that does not exist", async () => {
         const app = await boot(enabled);
         const admin = await createUser(app, "admin");
         await app.app.get(UsersRepository).setStatus(admin.id, "suspended");
 
         expect((await withBearer(app, JSON_DOC, admin.token)).status).toBe(401);
 
-        const ghost = app.app.get(JwtService).sign({ userId: randomUUID() });
+        const ghost = randomBytes(32).toString("base64url");
         expect((await withBearer(app, JSON_DOC, ghost)).status).toBe(401);
       });
 
-      it("refuses a token that carries no user id", async () => {
+      it("refuses a valid-looking token that is not a live session", async () => {
         const app = await boot(enabled);
-        const token = app.app.get(JwtService).sign({ something: "else" });
+        const token = randomBytes(32).toString("base64url");
 
         expect((await withBearer(app, JSON_DOC, token)).status).toBe(401);
       });

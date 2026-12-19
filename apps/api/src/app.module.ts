@@ -38,9 +38,9 @@ import { RoutesModule } from "./routes/routes.module";
     JwtModule.registerAsync({
       global: true,
       inject: [ConfigService],
+      // Sessions are opaque database rows; JwtService only signs the short-lived OAuth state token.
       useFactory: (config: ConfigService) => ({
         secret: config.get<string>("jwt.secret"),
-        signOptions: { expiresIn: config.get<string>("jwt.expiresIn") as any },
       }),
     }),
     ThrottlerModule.forRoot([{ name: "default", ttl: 900000, limit: 200 }]),

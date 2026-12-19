@@ -1,6 +1,5 @@
 import { BadRequestException, ForbiddenException } from "@nestjs/common";
 import type { ConfigService } from "@nestjs/config";
-import type { JwtService } from "@nestjs/jwt";
 import bcrypt from "bcryptjs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { RateLimitedException } from "../../common/errors/rate-limited.exception";
@@ -38,13 +37,17 @@ describe("AuthService.login", () => {
       updatePasswordHash: vi.fn().mockResolvedValue(undefined),
     };
     const config = {
-      get: (key: string) => ({ "auth.maxFailedLogins": 3 })[key],
+      get: (key: string) => ({ "auth.maxFailedLogins": 3, "session.idleTimeoutMinutes": 30 })[key],
     } as unknown as ConfigService;
     attempts = new LoginAttemptTracker(config);
     service = new AuthService(
+      {} as never,
       users as never,
-      { sign: () => "token" } as unknown as JwtService,
+      { issue: vi.fn().mockResolvedValue({ token: "session-token" }) } as never,
+      { issue: vi.fn(), consume: vi.fn() } as never,
+      { queuePasswordReset: vi.fn(), queueEmailVerification: vi.fn() } as never,
       attempts,
+      config,
     );
   });
   afterEach(() => {

@@ -2497,6 +2497,34 @@
         ],
         "type": "object"
       },
+      "ForgotPasswordDto": {
+        "properties": {
+          "email": {
+            "format": "email",
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email"
+        ],
+        "type": "object"
+      },
+      "ForgotPasswordResponseDto_Output": {
+        "additionalProperties": false,
+        "properties": {
+          "message": {
+            "enum": [
+              "If that email is registered, a password reset link has been sent."
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "type": "object"
+      },
       "HealthStatusDto_Output": {
         "additionalProperties": false,
         "properties": {
@@ -4583,6 +4611,39 @@
         ],
         "type": "object"
       },
+      "ResetPasswordDto": {
+        "properties": {
+          "password": {
+            "maxLength": 72,
+            "minLength": 10,
+            "type": "string"
+          },
+          "token": {
+            "pattern": "^[A-Za-z0-9_-]{43}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token",
+          "password"
+        ],
+        "type": "object"
+      },
+      "ResetPasswordResponseDto_Output": {
+        "additionalProperties": false,
+        "properties": {
+          "message": {
+            "enum": [
+              "Your password has been reset. Please sign in with your new password."
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "type": "object"
+      },
       "ReviewDto_Output": {
         "additionalProperties": false,
         "properties": {
@@ -4840,6 +4901,20 @@
           "hotelId",
           "averageRating",
           "reviewCount"
+        ],
+        "type": "object"
+      },
+      "RevokeSessionsResponseDto_Output": {
+        "additionalProperties": false,
+        "properties": {
+          "revoked": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "revoked"
         ],
         "type": "object"
       },
@@ -5704,6 +5779,33 @@
         },
         "required": [
           "role"
+        ],
+        "type": "object"
+      },
+      "VerifyEmailDto": {
+        "properties": {
+          "token": {
+            "pattern": "^[A-Za-z0-9_-]{43}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token"
+        ],
+        "type": "object"
+      },
+      "VerifyEmailResponseDto_Output": {
+        "additionalProperties": false,
+        "properties": {
+          "message": {
+            "enum": [
+              "Your email address has been verified."
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "message"
         ],
         "type": "object"
       }
@@ -6782,6 +6884,36 @@
         ]
       }
     },
+    "/api/v1/admin/users/{id}/revoke-sessions": {
+      "post": {
+        "operationId": "AdminUsersController_revokeSessions_v1",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RevokeSessionsResponseDto_Output"
+                }
+              }
+            },
+            "description": "Every live session for the account is revoked"
+          }
+        },
+        "tags": [
+          "AdminUsers"
+        ]
+      }
+    },
     "/api/v1/audit-log": {
       "get": {
         "operationId": "AdminAuditController_list_v1",
@@ -6880,6 +7012,37 @@
         ]
       }
     },
+    "/api/v1/auth/forgot-password": {
+      "post": {
+        "operationId": "AuthController_forgotPassword_v1",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ForgotPasswordDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForgotPasswordResponseDto_Output"
+                }
+              }
+            },
+            "description": "Generic acknowledgement; a reset link is emailed only when the address applies"
+          }
+        },
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
     "/api/v1/auth/login": {
       "post": {
         "operationId": "AuthController_login_v1",
@@ -6903,7 +7066,7 @@
                 }
               }
             },
-            "description": "The signed-in account; the session token is set as a cookie"
+            "description": "The signed-in account; the opaque session token is set as a cookie"
           }
         },
         "tags": [
@@ -6917,7 +7080,21 @@
         "parameters": [],
         "responses": {
           "204": {
-            "description": "The session cookie is cleared"
+            "description": "The presented session is revoked and the session cookie is cleared"
+          }
+        },
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/v1/auth/logout-all": {
+      "post": {
+        "operationId": "AuthController_logoutAll_v1",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": "Every session for the signed-in account is revoked and the cookie is cleared"
           }
         },
         "tags": [
@@ -6992,11 +7169,73 @@
                 }
               }
             },
-            "description": "The created account; the session token is set as a cookie"
+            "description": "The created account; the opaque session token is set as a cookie"
           }
         },
         "tags": [
           "Registration"
+        ]
+      }
+    },
+    "/api/v1/auth/reset-password": {
+      "post": {
+        "operationId": "AuthController_resetPassword_v1",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResetPasswordDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResetPasswordResponseDto_Output"
+                }
+              }
+            },
+            "description": "The password is replaced and every existing session is revoked"
+          }
+        },
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/v1/auth/verify-email": {
+      "post": {
+        "operationId": "AuthController_verifyEmail_v1",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyEmailDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VerifyEmailResponseDto_Output"
+                }
+              }
+            },
+            "description": "The email address is now verified"
+          }
+        },
+        "tags": [
+          "Auth"
         ]
       }
     },

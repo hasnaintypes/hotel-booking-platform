@@ -59,6 +59,10 @@ const INTEGER_SETTINGS: Array<[string, number, number]> = [
   ["UNSUBSCRIBE_TTL_DAYS", 1, 3_650],
   ["NOTIFICATION_RETRY_LIMIT", 0, 100],
   ["NOTIFICATION_RETRY_DELAY_SECONDS", 0, 3_600],
+  ["SESSION_IDLE_TIMEOUT_MINUTES", 1, 1_440],
+  ["SESSION_ABSOLUTE_TIMEOUT_HOURS", 1, 8_760],
+  ["PASSWORD_RESET_TTL_MINUTES", 5, 1_440],
+  ["EMAIL_VERIFICATION_TTL_HOURS", 1, 168],
 ];
 
 const LOG_LEVELS = ["fatal", "error", "warn", "info", "debug", "trace", "silent"];
@@ -70,6 +74,10 @@ const PUBLIC_URL_VARS = ["FRONTEND_URL", "ADMIN_URL", "BACKEND_URL"] as const;
 // A bare parent domain, optionally written with the leading dot browsers accept.
 const COOKIE_DOMAIN_PATTERN =
   /^\.?[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/i;
+const COOKIE_NAME_PATTERN = /^[A-Za-z0-9!#$%&'*+\-.^_`|~]+$/;
+const COOKIE_SAME_SITE_VALUES = ["lax", "strict", "none"] as const;
+const IPV4_PATTERN = /^\d{1,3}(?:\.\d{1,3}){3}$/;
+const LOCAL_COOKIE_HOSTS = new Set(["localhost", "127.0.0.1", "::1"]);
 
 /** An absolute http(s) origin with no path, query or fragment. */
 const assertOrigin = (name: string, raw: unknown, production: boolean) => {
@@ -171,6 +179,20 @@ export const validateEnv = (config: Record<string, unknown>) => {
         `Invalid COOKIE_DOMAIN "${value}". Use a bare parent domain such as example.com or ` +
           ".example.com (no scheme, port, path or trailing dot).",
       );
+    }
+    if (isProduction) {
+      const bare = value.replace(/^\./, "").toLowerCase();
+      if (
+        LOCAL_COOKIE_HOSTS.has(bare) ||
+        bare.endsWith(".localhost") ||
+        IPV4_PATTERN.test(bare) ||
+        bare.includes(":")
+      ) {
+        throw new Error(
+          `Invalid COOKIE_DOMAIN "${value}". A production deployment must use a public domain, ` +
+            "not localhost or an IP address.",
+        );
+      }
     }
   }
 
@@ -297,6 +319,83 @@ export const validateEnv = (config: Record<string, unknown>) => {
         `Invalid ${name} "${String(value)}". Use a whole number from ${min} to ${max}`,
       );
     }
+  }
+
+  // Session cookie settings. Defaults are secure in production (SameSite=None requires Secure),
+  // and prefix rules (`__Host-`, `__Secure-`) are enforced so a misconfigured deployment fails at
+  // boot rather than issuing a cookie the browser silently rejects.
+  const rawCookieName = config.SESSION_COOKIE_NAME;
+  const cookieName =
+    rawCookieName === undefined || rawCookieName === "" ? "session_id" : String(rawCookieName);
+  if (cookieName.length > 256 || !COOKIE_NAME_PATTERN.test(cookieName)) {
+    throw new Error(
+      `Invalid SESSION_COOKIE_NAME "${cookieName}". Use cookie-name token characters only ` +
+        "(letters, digits and ! # $ % & ' * + - . ^ _ ` | ~).",
+    );
+  }
+
+  const rawCookieSecure = config.SESSION_COOKIE_SECURE;
+  let cookieSecure = isProduction;
+  if (rawCookieSecure !== undefined) {
+    if (rawCookieSecure !== "true" && rawCookieSecure !== "false") {
+      throw new Error(
+        `Invalid SESSION_COOKIE_SECURE "${String(rawCookieSecure)}". Use "true" or "false".`,
+      );
+    }
+    cookieSecure = rawCookieSecure === "true";
+  }
+
+  const rawSameSite = config.SESSION_COOKIE_SAME_SITE;
+  const cookieSameSite =
+    rawSameSite === undefined ? (isProduction ? "none" : "lax") : String(rawSameSite);
+  if (
+    !COOKIE_SAME_SITE_VALUES.includes(cookieSameSite as (typeof COOKIE_SAME_SITE_VALUES)[number])
+  ) {
+    throw new Error(
+      `Invalid SESSION_COOKIE_SAME_SITE "${cookieSameSite}". Allowed: ` +
+        COOKIE_SAME_SITE_VALUES.join(", "),
+    );
+  }
+  if (isProduction && !cookieSecure) {
+    throw new Error(
+      "Invalid SESSION_COOKIE_SECURE: production requires secure session cookies (true).",
+    );
+  }
+  if (cookieSameSite === "none" && !cookieSecure) {
+    throw new Error(
+      "Invalid SESSION_COOKIE_SAME_SITE: SameSite=None requires SESSION_COOKIE_SECURE=true.",
+    );
+  }
+  if (cookieName.startsWith("__Host-")) {
+    if (!cookieSecure) {
+      throw new Error(
+        "Invalid SESSION_COOKIE_NAME: a __Host- cookie requires SESSION_COOKIE_SECURE=true.",
+      );
+    }
+    if (cookieDomain !== undefined && cookieDomain !== "") {
+      throw new Error(
+        "Invalid COOKIE_DOMAIN: a __Host- session cookie must not set a Domain attribute.",
+      );
+    }
+  }
+  if (cookieName.startsWith("__Secure-") && !cookieSecure) {
+    throw new Error(
+      "Invalid SESSION_COOKIE_NAME: a __Secure- cookie requires SESSION_COOKIE_SECURE=true.",
+    );
+  }
+
+  const readInteger = (name: string, fallback: number) => {
+    const raw = config[name];
+    if (raw === undefined || raw === "") return fallback;
+    return Number(raw);
+  };
+  const idleTimeoutMinutes = readInteger("SESSION_IDLE_TIMEOUT_MINUTES", 30);
+  const absoluteTimeoutHours = readInteger("SESSION_ABSOLUTE_TIMEOUT_HOURS", 168);
+  if (idleTimeoutMinutes > absoluteTimeoutHours * 60) {
+    throw new Error(
+      `Invalid SESSION_IDLE_TIMEOUT_MINUTES "${idleTimeoutMinutes}". The idle timeout must not ` +
+        `exceed the absolute session lifetime (${absoluteTimeoutHours} hours).`,
+    );
   }
 
   // BCRYPT_COST exists so tests can hash quickly. A production server must not be weakened by it.

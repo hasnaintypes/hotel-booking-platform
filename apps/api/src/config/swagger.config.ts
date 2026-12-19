@@ -1,6 +1,5 @@
 import { INestApplication, type Type } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
-import { JwtService } from "@nestjs/jwt";
 import { DocumentBuilder, SwaggerModule, type OpenAPIObject } from "@nestjs/swagger";
 import { cleanupOpenApiDoc } from "nestjs-zod";
 import type { NextFunction, Request, Response } from "express";
@@ -9,10 +8,8 @@ import { AdminRoutesModule } from "../routes/admin.routes.module";
 import { ManageRoutesModule } from "../routes/manage.routes.module";
 import { PartnerRoutesModule } from "../routes/partner.routes.module";
 import { PublicRoutesModule } from "../routes/public.routes.module";
-import { extractToken } from "../common/guards/jwt-auth.guard";
-import { UsersRepository } from "../database/repositories/users.repository";
 import { PROBLEM_CONTENT_TYPE, problemType } from "../common/errors/problem";
-import type { JwtPayload } from "../common/types/jwt-payload.interface";
+import { SessionService } from "../common/session/session.service";
 
 /** Where the combined and per-audience interactive docs and raw documents are served. */
 export const DOCS_PATHS = [
@@ -58,25 +55,16 @@ const deny = (req: Request, res: Response, status: 401 | 403) => {
 
 /** Lets only a signed-in, active administrator through. */
 const adminOnly = (app: INestApplication) => {
-  const jwt = app.get(JwtService);
-  const users = app.get(UsersRepository);
+  const sessions = app.get(SessionService);
 
   return async (req: Request, res: Response, next: NextFunction) => {
-    const token = extractToken(req);
-    if (!token) return deny(req, res, 401);
-
-    let userId: unknown;
     try {
-      userId = jwt.verify<JwtPayload>(token).userId;
-    } catch {
-      return deny(req, res, 401);
-    }
-    if (typeof userId !== "string") return deny(req, res, 401);
+      const token = sessions.extractToken(req);
+      if (!token) return deny(req, res, 401);
 
-    try {
-      const user = await users.findById(userId);
-      if (!user || user.status !== "active") return deny(req, res, 401);
-      if (user.role !== "admin") return deny(req, res, 403);
+      const session = await sessions.resolveActive(token);
+      if (!session) return deny(req, res, 401);
+      if (session.role !== "admin") return deny(req, res, 403);
       next();
     } catch (error) {
       next(error);
@@ -85,13 +73,13 @@ const adminOnly = (app: INestApplication) => {
 };
 
 /** The document metadata shared by the served docs and the committed snapshots. */
-const openApiConfig = () =>
+const openApiConfig = (cookieName: string) =>
   new DocumentBuilder()
     .setTitle("Hotel Booking API")
     .setDescription("A comprehensive API for hotel booking and management system")
     .setVersion("1.0.0")
     .setContact("API Support", "", "support@HolidayHotel.com")
-    .addCookieAuth("session_id", { type: "apiKey", in: "cookie" }, "jwt")
+    .addCookieAuth(cookieName, { type: "apiKey", in: "cookie" }, "jwt")
     .addBearerAuth()
     .build();
 
@@ -105,7 +93,7 @@ export type ApiDocuments = {
  * `scripts/openapi.ts`, so the committed snapshot is the same document the docs UI serves.
  */
 export const buildApiDocuments = (app: INestApplication): ApiDocuments => {
-  const swaggerConfig = openApiConfig();
+  const swaggerConfig = openApiConfig(app.get(SessionService).cookieName);
   const audiences = {} as Record<Audience, OpenAPIObject>;
 
   for (const group of AUDIENCE_GROUPS) {

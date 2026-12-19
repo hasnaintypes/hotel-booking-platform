@@ -2653,6 +2653,20 @@
         ],
         "type": "object"
       },
+      "RevokeSessionsResponseDto_Output": {
+        "additionalProperties": false,
+        "properties": {
+          "revoked": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "revoked"
+        ],
+        "type": "object"
+      },
       "RollupDto_Output": {
         "additionalProperties": false,
         "properties": {
@@ -4456,6 +4470,36 @@
               }
             },
             "description": "The updated account"
+          }
+        },
+        "tags": [
+          "AdminUsers"
+        ]
+      }
+    },
+    "/api/v1/admin/users/{id}/revoke-sessions": {
+      "post": {
+        "operationId": "AdminUsersController_revokeSessions_v1",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RevokeSessionsResponseDto_Output"
+                }
+              }
+            },
+            "description": "Every live session for the account is revoked"
           }
         },
         "tags": [

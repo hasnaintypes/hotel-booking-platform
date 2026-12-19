@@ -1,6 +1,12 @@
 import axiosInstance, { authSession, getApiBaseUrl } from "@hotel-booking/api-client";
 import { queryClient } from "@hotel-booking/api-client";
-import type { PublicUser } from "@hotel-booking/contracts";
+import type {
+  ForgotPasswordResponse,
+  PublicUser,
+  ResetPasswordRequest,
+  ResetPasswordResponse,
+  VerifyEmailResponse,
+} from "@hotel-booking/contracts";
 import { authKeys } from "@/shared/lib/query-keys";
 import type { RegisterFormData, SignInFormData } from "./types";
 
@@ -28,7 +34,7 @@ export const signIn = async (formData: SignInFormData) => {
 
   authSession.set();
 
-  // Store display fields only; the JWT lives in the httpOnly cookie.
+  // Store display fields only; the opaque session token lives in the httpOnly cookie.
   if (response.data?.userId) {
     localStorage.setItem("user_id", response.data.userId);
   }
@@ -63,6 +69,23 @@ export const signOut = async () => {
 
   clearAuthStorage();
 
+  return response.data;
+};
+
+export const requestPasswordReset = async (email: string): Promise<ForgotPasswordResponse> => {
+  const response = await axiosInstance.post("/api/v1/auth/forgot-password", { email });
+  return response.data;
+};
+
+export const resetPassword = async (
+  request: ResetPasswordRequest,
+): Promise<ResetPasswordResponse> => {
+  const response = await axiosInstance.post("/api/v1/auth/reset-password", request);
+  return response.data;
+};
+
+export const verifyEmail = async (token: string): Promise<VerifyEmailResponse> => {
+  const response = await axiosInstance.post("/api/v1/auth/verify-email", { token });
   return response.data;
 };
 

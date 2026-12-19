@@ -2,6 +2,7 @@ import { Injectable, InternalServerErrorException, Logger } from "@nestjs/common
 import { ConfigService } from "@nestjs/config";
 import { JwtService } from "@nestjs/jwt";
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
+import { SessionService, type SessionRequestMeta } from "../../common/session/session.service";
 import { UsersRepository } from "../../database/repositories/users.repository";
 
 /** The audience of the signed state token, so it can never be mistaken for a session token. */
@@ -16,7 +17,7 @@ export type GoogleAuthRequest = {
   stateToken: string;
 };
 
-export type GoogleCallbackParams = {
+export type GoogleCallbackParams = SessionRequestMeta & {
   code?: string;
   error?: string;
   /** The `state` Google sent back in the query string. */
@@ -51,6 +52,7 @@ export class GoogleOAuthService {
     private readonly users: UsersRepository,
     private readonly jwtService: JwtService,
     private readonly config: ConfigService,
+    private readonly sessions: SessionService,
   ) {}
 
   private get redirectUri() {
@@ -160,7 +162,10 @@ export class GoogleOAuthService {
         return fail("email_unverified");
       }
 
-      return await this.signIn(profile as GoogleProfile & { email: string }, frontendUrl);
+      return await this.signIn(profile as GoogleProfile & { email: string }, frontendUrl, {
+        userAgent: params.userAgent,
+        ip: params.ip,
+      });
     } catch (error) {
       this.logger.error(
         "Google OAuth callback failed",
@@ -170,7 +175,11 @@ export class GoogleOAuthService {
     }
   }
 
-  private async signIn(profile: GoogleProfile & { email: string }, frontendUrl?: string) {
+  private async signIn(
+    profile: GoogleProfile & { email: string },
+    frontendUrl: string | undefined,
+    meta: SessionRequestMeta,
+  ) {
     const fail = (reason: string) => ({ url: `${frontendUrl}/sign-in?error=${reason}` });
     const image = typeof profile.picture === "string" ? profile.picture : undefined;
 
@@ -198,8 +207,8 @@ export class GoogleOAuthService {
       if (!user.emailVerifiedAt) return fail("account_exists");
     }
 
-    const token = this.jwtService.sign({ userId: user.id });
+    const session = await this.sessions.issue({ userId: user.id, ...meta });
     // No personal data in the URL: the app signs in from the cookie and reads the profile itself.
-    return { url: `${frontendUrl}/auth/callback?authenticated=1`, token };
+    return { url: `${frontendUrl}/auth/callback?authenticated=1`, token: session.token };
   }
 }

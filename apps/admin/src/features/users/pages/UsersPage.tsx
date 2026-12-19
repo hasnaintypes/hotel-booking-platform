@@ -21,6 +21,7 @@ import { adminKeys } from "@/shared/lib/query-keys";
 import { invalidateAdminCatalogs } from "@/shared/lib/query-invalidation";
 import { flattenPages, mapInfiniteRows, nextCursorPageParam } from "@/shared/lib/infinite-pages";
 import { fetchUsers, updateUserRole, type AdminRole } from "../api";
+import RevokeSessionsButton from "../components/RevokeSessionsButton";
 
 const ROLES: AdminRole[] = ["user", "admin"];
 
@@ -122,6 +123,13 @@ const UsersPage = () => {
         id: "active",
         accessorFn: (user) => (user.isActive === false ? "No" : "Yes"),
         header: "Active",
+      },
+      {
+        id: "sessions",
+        header: "Sessions",
+        cell: ({ row }) => (
+          <RevokeSessionsButton userId={row.original._id} email={row.original.email} />
+        ),
       },
     ],
     [mutation],
