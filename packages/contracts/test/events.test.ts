@@ -91,7 +91,7 @@ describe("job payload contracts", () => {
   });
 
   it("requires the privacy payload's request id and rejects extra keys", () => {
-    for (const topic of ["privacy.export", "privacy.deletion"]) {
+    for (const topic of ["privacy.export", "privacy.deletion"] as const) {
       for (const payload of [
         {},
         { privacyRequestId: "not-a-uuid" },

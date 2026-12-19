@@ -4,7 +4,7 @@ import {
   auditLog,
   authTokens,
   bookings,
-  credentials,
+  credentials as credentialsTable,
   emailSuppressions,
   hotels,
   ledgerEntries,
@@ -186,7 +186,9 @@ describe("privacy export and deletion", () => {
     expect(requested.status).toBe(202);
     const firstId = String(requested.body.id);
 
-    vi.spyOn(repository(), "collectExportData").mockRejectedValueOnce(new Error("export storage down"));
+    vi.spyOn(repository(), "collectExportData").mockRejectedValueOnce(
+      new Error("export storage down"),
+    );
     await expect(privacy().runExport(firstId)).rejects.toThrow("export storage down");
 
     const failed = await repository().findById(firstId);
@@ -243,12 +245,14 @@ describe("privacy export and deletion", () => {
         currencyCode: "GBP",
       });
 
-    await db().insert(oauthAccounts).values({
-      userId: user._id,
-      provider: "google",
-      providerAccountId: `google-${randomUUID()}`,
-      email: credentials.email,
-    });
+    await db()
+      .insert(oauthAccounts)
+      .values({
+        userId: user._id,
+        provider: "google",
+        providerAccountId: `google-${randomUUID()}`,
+        email: credentials.email,
+      });
     await db().insert(reviews).values({
       bookingId: booking.id,
       userId: user._id,
@@ -265,14 +269,16 @@ describe("privacy export and deletion", () => {
       email: credentials.email.toLowerCase(),
       reason: "email.bounced",
     });
-    await db().insert(notificationDeliveries).values({
-      messageKey: `booking:confirmed:${booking.id}`,
-      template: "booking_confirmation",
-      recipient: credentials.email,
-      userId: user._id,
-      bookingId: booking.id,
-      status: "sent",
-    });
+    await db()
+      .insert(notificationDeliveries)
+      .values({
+        messageKey: `booking:confirmed:${booking.id}`,
+        template: "booking_confirmation",
+        recipient: credentials.email,
+        userId: user._id,
+        bookingId: booking.id,
+        status: "sent",
+      });
     await agent.patch(routes.notifications.preferences).send({ marketingOptIn: true }).expect(200);
 
     // Produce a stored export first so deletion has a previous export result to clear.
@@ -362,10 +368,7 @@ describe("privacy export and deletion", () => {
     });
 
     // Financial records remain, but personal fields on them are cleared.
-    const [retainedBooking] = await db()
-      .select()
-      .from(bookings)
-      .where(eq(bookings.id, booking.id));
+    const [retainedBooking] = await db().select().from(bookings).where(eq(bookings.id, booking.id));
     expect(retainedBooking).toMatchObject({
       guestFirstName: null,
       guestLastName: null,
@@ -393,7 +396,7 @@ describe("privacy export and deletion", () => {
       await db().select().from(authTokens).where(eq(authTokens.userId, user._id)),
     ).toHaveLength(0);
     expect(
-      await db().select().from(credentials).where(eq(credentials.userId, user._id)),
+      await db().select().from(credentialsTable).where(eq(credentialsTable.userId, user._id)),
     ).toHaveLength(0);
     expect(
       await db().select().from(oauthAccounts).where(eq(oauthAccounts.userId, user._id)),
