@@ -75,7 +75,7 @@ describe("DestinationTypeahead", () => {
     fireEvent.keyDown(input, { key: "Escape" });
     expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
 
-    fireEvent.change(input, { target: { value: "Bri" } });
+    fireEvent.change(input, { target: { value: "Brig" } });
     fireEvent.mouseDown(screen.getByRole("option", { name: /Brighton Grand/ }));
     expect(input).toHaveValue("Brighton");
     expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
