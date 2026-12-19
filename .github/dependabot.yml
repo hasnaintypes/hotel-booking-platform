@@ -11,15 +11,17 @@ updates:
     commit-message:
       prefix: "chore(deps)"
       prefix-development: "chore(deps-dev)"
-    # NestJS 12 is ESM-only and TypeScript 7 is not yet supported by typescript-eslint.
-    # Majors stay on hold until the toolchain decision (issue M3-10).
+    # ADR-027 (M3-10, #69): stay on NestJS 11 and TypeScript 6 through M3.
+    # NestJS 12 is ESM-only; TypeScript 7 is not supported by typescript-eslint yet.
+    # Revisit by 2027-03-31 (or when typescript-eslint supports TS7 / NestJS 11 security ends).
     ignore:
       - dependency-name: "@nestjs/*"
         update-types: ["version-update:semver-major"]
       - dependency-name: "typescript"
         update-types: ["version-update:semver-major"]
       # @types/node majors track the Node runtime major, which is pinned to 22
-      # (.nvmrc, CI); a newer types major would type APIs the runtime lacks.
+      # (.nvmrc, CI); Node 22 EOL is 2027-04-30 and the Node 24 move is part of
+      # the ADR-027 toolchain migration.
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
     groups:
@@ -38,7 +40,8 @@ updates:
       actions:
         patterns: ["*"]
 
-  # API image; Node is pinned to 22 (.nvmrc, CI), so skip major bumps
+  # API image; Node is pinned to 22 (.nvmrc, CI; EOL 2027-04-30 per ADR-027), so skip major bumps
+  # until the toolchain migration moves the runtime to Node 24.
   - package-ecosystem: docker
     directory: /apps/api
     schedule:
