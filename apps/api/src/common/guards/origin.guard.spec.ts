@@ -11,7 +11,7 @@ const createGuard = () =>
     new ConfigService({
       nodeEnv: "test",
       frontendUrl: "https://frontend.example.test",
-      adminUrl: "https://admin.example.test",
+      adminUrl: TRUSTED,
       backendUrl: "https://api.example.test",
     }),
   );
@@ -41,9 +41,9 @@ describe("OriginGuard", () => {
   });
 
   it("allows an unsafe request from an allowed Origin", () => {
-    expect(
-      guard.canActivate(contextFor({ method: "POST", headers: { origin: TRUSTED } })),
-    ).toBe(true);
+    expect(guard.canActivate(contextFor({ method: "POST", headers: { origin: TRUSTED } }))).toBe(
+      true,
+    );
   });
 
   it("allows an unsafe request from the configured frontend origin", () => {
@@ -73,17 +73,15 @@ describe("OriginGuard", () => {
 
   it("rejects an unsafe request with a malformed/opaque Origin", () => {
     for (const origin of ["null", "not-a-url", "https://evil.example/"]) {
-      expect(() =>
-        guard.canActivate(contextFor({ method: "POST", headers: { origin } })),
-      ).toThrow(ForbiddenException);
+      expect(() => guard.canActivate(contextFor({ method: "POST", headers: { origin } }))).toThrow(
+        ForbiddenException,
+      );
     }
   });
 
   it("rejects an unsafe request from an untrusted Referer", () => {
     expect(() =>
-      guard.canActivate(
-        contextFor({ method: "POST", headers: { referer: `${UNTRUSTED}/page` } }),
-      ),
+      guard.canActivate(contextFor({ method: "POST", headers: { referer: `${UNTRUSTED}/page` } })),
     ).toThrow(new ForbiddenException("Request origin not allowed"));
   });
 
