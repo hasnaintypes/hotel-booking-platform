@@ -191,11 +191,7 @@ export class SessionService {
 
   /** Clears the configured cookie and any legacy names a browser may still hold. */
   clearCookie(res: Response): void {
-    const names = new Set([
-      this.cookieName,
-      DEFAULT_SESSION_COOKIE_NAME,
-      LEGACY_AUTH_COOKIE_NAME,
-    ]);
+    const names = new Set([this.cookieName, DEFAULT_SESSION_COOKIE_NAME, LEGACY_AUTH_COOKIE_NAME]);
     for (const name of names) {
       res.cookie(name, "", this.clearCookieOptions());
     }
