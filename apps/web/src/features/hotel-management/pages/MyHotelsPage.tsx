@@ -198,9 +198,7 @@ const MyHotels = () => {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Total Hotels</p>
-              <p className="text-sm md:text-lg font-medium text-gray-700">
-                {hotels.length}
-              </p>
+              <p className="text-sm md:text-lg font-medium text-gray-700">{hotels.length}</p>
             </div>
             <div className="bg-primary-100 p-3 rounded-xl">
               <Building2 className="w-6 h-6 text-primary-600" />
@@ -228,9 +226,7 @@ const MyHotels = () => {
               <p className="text-sm font-medium text-gray-600">Total Revenue</p>
               <p className="text-sm md:text-lg font-medium text-gray-700">
                 £
-                {hotels
-                  .reduce((sum, hotel) => sum + (hotel.totalRevenue || 0), 0)
-                  .toLocaleString()}
+                {hotels.reduce((sum, hotel) => sum + (hotel.totalRevenue || 0), 0).toLocaleString()}
               </p>
             </div>
             <div className="bg-yellow-100 p-3 rounded-xl">

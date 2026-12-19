@@ -31,11 +31,7 @@ vi.mock("@/features/bookings/components/CancelBookingButton", () => ({
   default: () => null,
 }));
 
-const hotel = (
-  id: string,
-  name: string,
-  city: string,
-): ManageHotelListItem => ({
+const hotel = (id: string, name: string, city: string): ManageHotelListItem => ({
   _id: id,
   name,
   city,
@@ -76,16 +72,8 @@ const hotel = (
   cancelledBookings: 1,
 });
 
-const firstHotel = hotel(
-  "22222222-2222-4222-8222-222222222222",
-  "Brighton Grand",
-  "Brighton",
-);
-const secondHotel = hotel(
-  "33333333-3333-4333-8333-333333333333",
-  "Cornwall Lodge",
-  "Cornwall",
-);
+const firstHotel = hotel("22222222-2222-4222-8222-222222222222", "Brighton Grand", "Brighton");
+const secondHotel = hotel("33333333-3333-4333-8333-333333333333", "Cornwall Lodge", "Cornwall");
 
 const page = (
   data: ManageHotelListItem[],

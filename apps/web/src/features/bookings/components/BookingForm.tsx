@@ -364,10 +364,7 @@ MM/YY: 12/35 CVC: 123`;
               </h3>
 
               <div className="space-y-2">
-                <label
-                  htmlFor="booking-special-requests"
-                  className="sr-only"
-                >
+                <label htmlFor="booking-special-requests" className="sr-only">
                   Special requests
                 </label>
                 <textarea

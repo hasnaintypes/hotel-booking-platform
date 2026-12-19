@@ -116,10 +116,7 @@ const SignIn = () => {
                   </div>
                   {errors.email && (
                     <div className="flex items-center mt-1" role="alert">
-                      <Badge
-                        variant="outline"
-                        className="text-red-700 border-red-300 bg-red-50"
-                      >
+                      <Badge variant="outline" className="text-red-700 border-red-300 bg-red-50">
                         <Sparkles className="w-4 h-4 mr-1" aria-hidden="true" />
                         {errors.email.message}
                       </Badge>
@@ -158,18 +155,21 @@ const SignIn = () => {
                       onClick={() => setShowPassword(!showPassword)}
                     >
                       {showPassword ? (
-                        <EyeOff className="h-4 w-4 text-gray-500 hover:text-gray-700" aria-hidden="true" />
+                        <EyeOff
+                          className="h-4 w-4 text-gray-500 hover:text-gray-700"
+                          aria-hidden="true"
+                        />
                       ) : (
-                        <Eye className="h-4 w-4 text-gray-500 hover:text-gray-700" aria-hidden="true" />
+                        <Eye
+                          className="h-4 w-4 text-gray-500 hover:text-gray-700"
+                          aria-hidden="true"
+                        />
                       )}
                     </Button>
                   </div>
                   {errors.password && (
                     <div className="flex items-center mt-1" role="alert">
-                      <Badge
-                        variant="outline"
-                        className="text-red-700 border-red-300 bg-red-50"
-                      >
+                      <Badge variant="outline" className="text-red-700 border-red-300 bg-red-50">
                         <Sparkles className="w-4 h-4 mr-1" aria-hidden="true" />
                         {errors.password.message}
                       </Badge>

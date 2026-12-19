@@ -8,7 +8,8 @@ export const authKeys = {
 export const hotelKeys = {
   all: ["hotels"] as const,
   search: (params: Record<string, unknown>) => [...hotelKeys.all, "search", params] as const,
-  suggest: (params: { q?: string; limit?: number }) => [...hotelKeys.all, "suggest", params] as const,
+  suggest: (params: { q?: string; limit?: number }) =>
+    [...hotelKeys.all, "suggest", params] as const,
   places: () => [HOTEL_PLACES_QUERY_KEY] as const,
   home: () => [...hotelKeys.all, "home"] as const,
   detail: (hotelId: string) => [...hotelKeys.all, "detail", hotelId] as const,

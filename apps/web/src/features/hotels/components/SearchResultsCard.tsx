@@ -75,13 +75,13 @@ const SearchResultsCard = ({ hotel }: Props) => {
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-2">
-                  <span className="flex" role="img" aria-label={`${hotel.starRating} out of 5 stars`}>
+                  <span
+                    className="flex"
+                    role="img"
+                    aria-label={`${hotel.starRating} out of 5 stars`}
+                  >
                     {Array.from({ length: hotel.starRating }).map((_, i) => (
-                      <AiFillStar
-                        key={i}
-                        className="w-4 h-4 text-yellow-400"
-                        aria-hidden="true"
-                      />
+                      <AiFillStar key={i} className="w-4 h-4 text-yellow-400" aria-hidden="true" />
                     ))}
                   </span>
                   <div className="flex flex-wrap gap-1">

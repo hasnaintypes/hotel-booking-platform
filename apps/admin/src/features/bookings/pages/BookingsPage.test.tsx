@@ -14,11 +14,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock("../api", () => mocks);
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
-const booking = (
-  id: string,
-  firstName: string,
-  lastName: string,
-): Booking => ({
+const booking = (id: string, firstName: string, lastName: string): Booking => ({
   _id: id,
   publicReference: `ref-${id.slice(-4)}`,
   userId: "11111111-1111-4111-8111-111111111111",
@@ -43,7 +39,11 @@ const booking = (
 const firstBooking = booking("aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", "Gus", "Guest");
 const secondBooking = booking("bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", "Mae", "Marina");
 
-const page = (data: Booking[], nextCursor: string | null, hasMore: boolean): CursorPage<Booking> => ({
+const page = (
+  data: Booking[],
+  nextCursor: string | null,
+  hasMore: boolean,
+): CursorPage<Booking> => ({
   data,
   pageInfo: { nextCursor, hasMore },
 });

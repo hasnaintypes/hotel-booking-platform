@@ -89,9 +89,7 @@ const DestinationTypeahead = ({
         aria-autocomplete="list"
         aria-expanded={showList}
         aria-controls={showList ? listboxId : undefined}
-        aria-activedescendant={
-          showList && activeIndex >= 0 ? optionId(activeIndex) : undefined
-        }
+        aria-activedescendant={showList && activeIndex >= 0 ? optionId(activeIndex) : undefined}
         autoComplete="off"
         placeholder={placeholder}
         className={inputClassName}

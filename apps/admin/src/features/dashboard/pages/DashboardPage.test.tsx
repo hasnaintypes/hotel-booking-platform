@@ -66,11 +66,7 @@ const overview: ReportsOverview = {
   lastUpdated: "2026-05-03T09:00:00.000Z",
 };
 
-const rollup = (
-  id: string,
-  totalBookings: number,
-  totalRevenue: number,
-): Rollup => ({
+const rollup = (id: string, totalBookings: number, totalRevenue: number): Rollup => ({
   _id: id,
   date: "2026-05-03T09:00:00.000Z",
   metrics: {

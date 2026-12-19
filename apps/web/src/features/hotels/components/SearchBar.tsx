@@ -117,7 +117,10 @@ const SearchBar = () => {
           </div>
           <div className="flex flex-col sm:flex-row gap-3 sm:col-span-2 lg:col-span-1">
             <div className="flex items-center gap-2">
-              <label htmlFor="search-adults" className="text-sm text-muted-foreground whitespace-nowrap">
+              <label
+                htmlFor="search-adults"
+                className="text-sm text-muted-foreground whitespace-nowrap"
+              >
                 Adults:
               </label>
               <Input

@@ -15,7 +15,7 @@ const POPULAR_DESTINATIONS_LIMIT = 12;
 const TYPEAHEAD_LIMIT = 8;
 const TYPEAHEAD_DEBOUNCE_MS = 250;
 
-const useDebouncedValue = <T,>(value: T, delay: number): T => {
+const useDebouncedValue = <T>(value: T, delay: number): T => {
   const [debounced, setDebounced] = useState(value);
 
   useEffect(() => {

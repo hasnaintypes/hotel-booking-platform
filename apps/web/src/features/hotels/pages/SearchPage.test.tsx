@@ -107,9 +107,7 @@ describe("SearchPage", () => {
 
     fireEvent.click(screen.getByRole("button", { name: /^next$/i }));
 
-    expect(
-      await screen.findByRole("link", { name: "Brighton Marina House" }),
-    ).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: "Brighton Marina House" })).toBeInTheDocument();
     await waitFor(() =>
       expect(mocks.searchHotels).toHaveBeenLastCalledWith(
         expect.objectContaining({ destination: "Brighton", cursor: "cursor-2" }),

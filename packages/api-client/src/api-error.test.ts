@@ -43,7 +43,9 @@ describe("apiErrorMessage", () => {
 
   it("falls back to the problem detail, then the message when no code is known", () => {
     expect(
-      apiErrorMessage(failure(429, { code: "UNLISTED", detail: "Too many failed sign-in attempts." })),
+      apiErrorMessage(
+        failure(429, { code: "UNLISTED", detail: "Too many failed sign-in attempts." }),
+      ),
     ).toBe("Too many failed sign-in attempts.");
     expect(apiErrorMessage(failure(400, { message: "Invalid Credentials" }))).toBe(
       "Invalid Credentials",

@@ -46,11 +46,11 @@ function renderHome() {
 
 describe("HomePage", () => {
   beforeEach(() => {
-    mocks.suggestHotels.mockReset().mockImplementation(
-      async (params: { limit?: number }): Promise<HotelSuggestResponse> => ({
+    mocks.suggestHotels
+      .mockReset()
+      .mockImplementation(async (params: { limit?: number }): Promise<HotelSuggestResponse> => ({
         data: params.limit === 12 ? [placeSuggestion] : [homeSuggestion],
-      }),
-    );
+      }));
   });
 
   it("loads bounded suggestions for home cards and popular destinations", async () => {
@@ -60,9 +60,7 @@ describe("HomePage", () => {
     expect(cardLink).toHaveAttribute("href", `/detail/${homeSuggestion.id}`);
     expect(await screen.findByRole("button", { name: "Cornwall" })).toBeInTheDocument();
 
-    await waitFor(() =>
-      expect(mocks.suggestHotels).toHaveBeenCalledWith({ limit: 6 }),
-    );
+    await waitFor(() => expect(mocks.suggestHotels).toHaveBeenCalledWith({ limit: 6 }));
     expect(mocks.suggestHotels).toHaveBeenCalledWith({ limit: 12 });
   });
 

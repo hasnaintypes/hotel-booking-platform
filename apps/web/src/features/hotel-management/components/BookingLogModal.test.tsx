@@ -19,11 +19,7 @@ vi.mock("@/features/bookings/components/CancelBookingButton", () => ({
   default: () => null,
 }));
 
-const booking = (
-  id: string,
-  firstName: string,
-  lastName: string,
-): Booking => ({
+const booking = (id: string, firstName: string, lastName: string): Booking => ({
   _id: id,
   publicReference: `ref-${id.slice(-4)}`,
   userId: "22222222-2222-4222-8222-222222222222",
@@ -48,7 +44,11 @@ const booking = (
 const firstBooking = booking("aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", "Gus", "Guest");
 const secondBooking = booking("bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", "Mae", "Marina");
 
-const page = (data: Booking[], nextCursor: string | null, hasMore: boolean): CursorPage<Booking> => ({
+const page = (
+  data: Booking[],
+  nextCursor: string | null,
+  hasMore: boolean,
+): CursorPage<Booking> => ({
   data,
   pageInfo: { nextCursor, hasMore },
 });
@@ -59,12 +59,7 @@ function renderModal() {
   });
   return render(
     <QueryClientProvider client={queryClient}>
-      <BookingLogModal
-        isOpen
-        onClose={vi.fn()}
-        hotelId={HOTEL_ID}
-        hotelName="Brighton Grand"
-      />
+      <BookingLogModal isOpen onClose={vi.fn()} hotelId={HOTEL_ID} hotelName="Brighton Grand" />
     </QueryClientProvider>,
   );
 }
@@ -73,11 +68,10 @@ describe("BookingLogModal", () => {
   beforeEach(() => {
     mocks.fetchHotelBookings
       .mockReset()
-      .mockImplementation(
-        async (_hotelId: string, params: { cursor?: string } = {}) =>
-          params.cursor === "next-bookings"
-            ? page([secondBooking], null, false)
-            : page([firstBooking], "next-bookings", true),
+      .mockImplementation(async (_hotelId: string, params: { cursor?: string } = {}) =>
+        params.cursor === "next-bookings"
+          ? page([secondBooking], null, false)
+          : page([firstBooking], "next-bookings", true),
       );
   });
 

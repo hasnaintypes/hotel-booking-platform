@@ -1,13 +1,6 @@
 import { useState } from "react";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import {
-  Badge,
-  Button,
-  EmptyState,
-  ErrorState,
-  LoadMore,
-  LoadingState,
-} from "@hotel-booking/ui";
+import { Badge, Button, EmptyState, ErrorState, LoadMore, LoadingState } from "@hotel-booking/ui";
 import { apiErrorMessage, getErrorStatus } from "@hotel-booking/api-client";
 import { toast } from "sonner";
 import { adminKeys } from "@/shared/lib/query-keys";

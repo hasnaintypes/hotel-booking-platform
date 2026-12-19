@@ -86,11 +86,7 @@ const Detail = () => {
   return (
     <div className="space-y-6">
       <div>
-        <span
-          className="flex"
-          role="img"
-          aria-label={`${hotel.starRating} out of 5 stars`}
-        >
+        <span className="flex" role="img" aria-label={`${hotel.starRating} out of 5 stars`}>
           {Array.from({ length: hotel.starRating }).map((_, i) => (
             <AiFillStar key={i} className="fill-yellow-400" aria-hidden="true" />
           ))}
