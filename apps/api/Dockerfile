@@ -34,7 +34,7 @@ RUN pnpm --filter @hotel-booking/db build
 RUN pnpm --filter @hotel-booking/api build
 
 FROM node:22-alpine AS runner
-RUN corepack enable && apk add --no-cache openssl
+RUN apk upgrade --no-cache && apk add --no-cache openssl && corepack enable
 WORKDIR /app
 
 COPY pnpm-workspace.yaml package.json pnpm-lock.yaml ./
@@ -42,7 +42,11 @@ COPY apps/api/package.json ./apps/api/
 COPY packages/contracts/package.json ./packages/contracts/
 COPY packages/db/package.json ./packages/db/
 COPY packages/pricing/package.json ./packages/pricing/
-RUN pnpm install --frozen-lockfile --prod --filter @hotel-booking/api...
+RUN pnpm install --frozen-lockfile --prod --filter @hotel-booking/api... && \
+  rm -rf /root/.cache/node /root/.local/share/pnpm \
+    /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
+    /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack \
+    /usr/local/bin/pnpm /usr/local/bin/pnpx /usr/local/bin/yarn /usr/local/bin/yarnpkg
 
 COPY --from=builder /app/apps/api/dist ./apps/api/dist
 COPY --from=builder /app/packages/contracts/dist ./packages/contracts/dist
