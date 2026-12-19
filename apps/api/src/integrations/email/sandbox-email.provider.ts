@@ -13,9 +13,7 @@ export class SandboxEmailProvider implements EmailProvider {
 
   async send(message: EmailMessage): Promise<EmailSendResult> {
     this.recorded.push(message);
-    this.logger.log(
-      `Sandbox email recorded (${message.attachments?.length ?? 0} attachment(s))`,
-    );
+    this.logger.log(`Sandbox email recorded (${message.attachments?.length ?? 0} attachment(s))`);
     return { providerMessageId: `sandbox-${this.recorded.length}` };
   }
 

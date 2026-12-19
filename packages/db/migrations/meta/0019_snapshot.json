@@ -367,12 +367,8 @@
           "name": "audit_log_actor_user_id_users_id_fk",
           "tableFrom": "audit_log",
           "tableTo": "users",
-          "columnsFrom": [
-            "actor_user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["actor_user_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         }
@@ -498,12 +494,8 @@
           "name": "auth_tokens_user_id_users_id_fk",
           "tableFrom": "auth_tokens",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -641,12 +633,8 @@
           "name": "booking_events_booking_id_bookings_id_fk",
           "tableFrom": "booking_events",
           "tableTo": "bookings",
-          "columnsFrom": [
-            "booking_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["booking_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -654,12 +642,8 @@
           "name": "booking_events_actor_user_id_users_id_fk",
           "tableFrom": "booking_events",
           "tableTo": "users",
-          "columnsFrom": [
-            "actor_user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["actor_user_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         }
@@ -1140,12 +1124,8 @@
           "name": "bookings_owner_user_id_users_id_fk",
           "tableFrom": "bookings",
           "tableTo": "users",
-          "columnsFrom": [
-            "owner_user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["owner_user_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -1153,12 +1133,8 @@
           "name": "bookings_organisation_id_organisations_id_fk",
           "tableFrom": "bookings",
           "tableTo": "organisations",
-          "columnsFrom": [
-            "organisation_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["organisation_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -1166,12 +1142,8 @@
           "name": "bookings_created_by_user_id_users_id_fk",
           "tableFrom": "bookings",
           "tableTo": "users",
-          "columnsFrom": [
-            "created_by_user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["created_by_user_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -1179,12 +1151,8 @@
           "name": "bookings_hotel_id_hotels_id_fk",
           "tableFrom": "bookings",
           "tableTo": "hotels",
-          "columnsFrom": [
-            "hotel_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["hotel_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -1192,12 +1160,8 @@
           "name": "bookings_offer_id_offers_id_fk",
           "tableFrom": "bookings",
           "tableTo": "offers",
-          "columnsFrom": [
-            "offer_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["offer_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -1205,12 +1169,8 @@
           "name": "bookings_currency_code_currencies_code_fk",
           "tableFrom": "bookings",
           "tableTo": "currencies",
-          "columnsFrom": [
-            "currency_code"
-          ],
-          "columnsTo": [
-            "code"
-          ],
+          "columnsFrom": ["currency_code"],
+          "columnsTo": ["code"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         }
@@ -1309,12 +1269,8 @@
           "name": "credentials_user_id_users_id_fk",
           "tableFrom": "credentials",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1553,12 +1509,8 @@
           "name": "exchange_rates_base_code_currencies_code_fk",
           "tableFrom": "exchange_rates",
           "tableTo": "currencies",
-          "columnsFrom": [
-            "base_code"
-          ],
-          "columnsTo": [
-            "code"
-          ],
+          "columnsFrom": ["base_code"],
+          "columnsTo": ["code"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -1566,12 +1518,8 @@
           "name": "exchange_rates_quote_code_currencies_code_fk",
           "tableFrom": "exchange_rates",
           "tableTo": "currencies",
-          "columnsFrom": [
-            "quote_code"
-          ],
-          "columnsTo": [
-            "code"
-          ],
+          "columnsFrom": ["quote_code"],
+          "columnsTo": ["code"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         }
@@ -1777,12 +1725,8 @@
           "name": "fx_rate_snapshots_exchange_rate_id_exchange_rates_id_fk",
           "tableFrom": "fx_rate_snapshots",
           "tableTo": "exchange_rates",
-          "columnsFrom": [
-            "exchange_rate_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["exchange_rate_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -1790,12 +1734,8 @@
           "name": "fx_rate_snapshots_base_code_currencies_code_fk",
           "tableFrom": "fx_rate_snapshots",
           "tableTo": "currencies",
-          "columnsFrom": [
-            "base_code"
-          ],
-          "columnsTo": [
-            "code"
-          ],
+          "columnsFrom": ["base_code"],
+          "columnsTo": ["code"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -1803,12 +1743,8 @@
           "name": "fx_rate_snapshots_quote_code_currencies_code_fk",
           "tableFrom": "fx_rate_snapshots",
           "tableTo": "currencies",
-          "columnsFrom": [
-            "quote_code"
-          ],
-          "columnsTo": [
-            "code"
-          ],
+          "columnsFrom": ["quote_code"],
+          "columnsTo": ["code"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         }
@@ -1875,12 +1811,8 @@
           "name": "hotel_facilities_hotel_id_hotels_id_fk",
           "tableFrom": "hotel_facilities",
           "tableTo": "hotels",
-          "columnsFrom": [
-            "hotel_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["hotel_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1888,12 +1820,8 @@
           "name": "hotel_facilities_facility_id_facilities_id_fk",
           "tableFrom": "hotel_facilities",
           "tableTo": "facilities",
-          "columnsFrom": [
-            "facility_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["facility_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1901,10 +1829,7 @@
       "compositePrimaryKeys": {
         "hotel_facilities_hotel_id_facility_id_pk": {
           "name": "hotel_facilities_hotel_id_facility_id_pk",
-          "columns": [
-            "hotel_id",
-            "facility_id"
-          ]
+          "columns": ["hotel_id", "facility_id"]
         }
       },
       "uniqueConstraints": {},
@@ -1951,12 +1876,8 @@
           "name": "hotel_hotel_types_hotel_id_hotels_id_fk",
           "tableFrom": "hotel_hotel_types",
           "tableTo": "hotels",
-          "columnsFrom": [
-            "hotel_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["hotel_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1964,12 +1885,8 @@
           "name": "hotel_hotel_types_hotel_type_id_hotel_types_id_fk",
           "tableFrom": "hotel_hotel_types",
           "tableTo": "hotel_types",
-          "columnsFrom": [
-            "hotel_type_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["hotel_type_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1977,10 +1894,7 @@
       "compositePrimaryKeys": {
         "hotel_hotel_types_hotel_id_hotel_type_id_pk": {
           "name": "hotel_hotel_types_hotel_id_hotel_type_id_pk",
-          "columns": [
-            "hotel_id",
-            "hotel_type_id"
-          ]
+          "columns": ["hotel_id", "hotel_type_id"]
         }
       },
       "uniqueConstraints": {},
@@ -2096,12 +2010,8 @@
           "name": "hotel_images_hotel_id_hotels_id_fk",
           "tableFrom": "hotel_images",
           "tableTo": "hotels",
-          "columnsFrom": [
-            "hotel_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["hotel_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -2613,12 +2523,8 @@
           "name": "hotels_owner_user_id_users_id_fk",
           "tableFrom": "hotels",
           "tableTo": "users",
-          "columnsFrom": [
-            "owner_user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["owner_user_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -2626,12 +2532,8 @@
           "name": "hotels_organisation_id_organisations_id_fk",
           "tableFrom": "hotels",
           "tableTo": "organisations",
-          "columnsFrom": [
-            "organisation_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["organisation_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -2639,12 +2541,8 @@
           "name": "hotels_created_by_user_id_users_id_fk",
           "tableFrom": "hotels",
           "tableTo": "users",
-          "columnsFrom": [
-            "created_by_user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["created_by_user_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -2652,12 +2550,8 @@
           "name": "hotels_currency_code_currencies_code_fk",
           "tableFrom": "hotels",
           "tableTo": "currencies",
-          "columnsFrom": [
-            "currency_code"
-          ],
-          "columnsTo": [
-            "code"
-          ],
+          "columnsFrom": ["currency_code"],
+          "columnsTo": ["code"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         }
@@ -3131,12 +3025,8 @@
           "name": "ledger_entries_booking_id_bookings_id_fk",
           "tableFrom": "ledger_entries",
           "tableTo": "bookings",
-          "columnsFrom": [
-            "booking_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["booking_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -3144,12 +3034,8 @@
           "name": "ledger_entries_payment_id_payments_id_fk",
           "tableFrom": "ledger_entries",
           "tableTo": "payments",
-          "columnsFrom": [
-            "payment_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["payment_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -3157,12 +3043,8 @@
           "name": "ledger_entries_currency_code_currencies_code_fk",
           "tableFrom": "ledger_entries",
           "tableTo": "currencies",
-          "columnsFrom": [
-            "currency_code"
-          ],
-          "columnsTo": [
-            "code"
-          ],
+          "columnsFrom": ["currency_code"],
+          "columnsTo": ["code"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -3170,12 +3052,8 @@
           "name": "ledger_entries_fx_rate_snapshot_id_fx_rate_snapshots_id_fk",
           "tableFrom": "ledger_entries",
           "tableTo": "fx_rate_snapshots",
-          "columnsFrom": [
-            "fx_rate_snapshot_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["fx_rate_snapshot_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         }
@@ -3269,12 +3147,8 @@
           "name": "memberships_user_id_users_id_fk",
           "tableFrom": "memberships",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -3282,12 +3156,8 @@
           "name": "memberships_organisation_id_organisations_id_fk",
           "tableFrom": "memberships",
           "tableTo": "organisations",
-          "columnsFrom": [
-            "organisation_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["organisation_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -3295,12 +3165,8 @@
           "name": "memberships_role_key_organisation_roles_role_key_fk",
           "tableFrom": "memberships",
           "tableTo": "organisation_roles",
-          "columnsFrom": [
-            "role_key"
-          ],
-          "columnsTo": [
-            "role_key"
-          ],
+          "columnsFrom": ["role_key"],
+          "columnsTo": ["role_key"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         }
@@ -3308,10 +3174,7 @@
       "compositePrimaryKeys": {
         "memberships_user_id_organisation_id_pk": {
           "name": "memberships_user_id_organisation_id_pk",
-          "columns": [
-            "user_id",
-            "organisation_id"
-          ]
+          "columns": ["user_id", "organisation_id"]
         }
       },
       "uniqueConstraints": {},
@@ -3500,12 +3363,8 @@
           "name": "notification_deliveries_booking_id_bookings_id_fk",
           "tableFrom": "notification_deliveries",
           "tableTo": "bookings",
-          "columnsFrom": [
-            "booking_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["booking_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -3513,12 +3372,8 @@
           "name": "notification_deliveries_user_id_users_id_fk",
           "tableFrom": "notification_deliveries",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -3587,12 +3442,8 @@
           "name": "notification_preferences_user_id_users_id_fk",
           "tableFrom": "notification_preferences",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -3696,12 +3547,8 @@
           "name": "oauth_accounts_user_id_users_id_fk",
           "tableFrom": "oauth_accounts",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -3919,12 +3766,8 @@
           "name": "offers_hotel_id_hotels_id_fk",
           "tableFrom": "offers",
           "tableTo": "hotels",
-          "columnsFrom": [
-            "hotel_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["hotel_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -3932,12 +3775,8 @@
           "name": "offers_created_by_user_id_users_id_fk",
           "tableFrom": "offers",
           "tableTo": "users",
-          "columnsFrom": [
-            "created_by_user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["created_by_user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -3945,12 +3784,8 @@
           "name": "offers_currency_code_currencies_code_fk",
           "tableFrom": "offers",
           "tableTo": "currencies",
-          "columnsFrom": [
-            "currency_code"
-          ],
-          "columnsTo": [
-            "code"
-          ],
+          "columnsFrom": ["currency_code"],
+          "columnsTo": ["code"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         }
@@ -4536,12 +4371,8 @@
           "name": "payments_booking_id_bookings_id_fk",
           "tableFrom": "payments",
           "tableTo": "bookings",
-          "columnsFrom": [
-            "booking_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["booking_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -4549,12 +4380,8 @@
           "name": "payments_currency_code_currencies_code_fk",
           "tableFrom": "payments",
           "tableTo": "currencies",
-          "columnsFrom": [
-            "currency_code"
-          ],
-          "columnsTo": [
-            "code"
-          ],
+          "columnsFrom": ["currency_code"],
+          "columnsTo": ["code"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -4562,12 +4389,8 @@
           "name": "payments_original_payment_id_payments_id_fk",
           "tableFrom": "payments",
           "tableTo": "payments",
-          "columnsFrom": [
-            "original_payment_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["original_payment_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         }
@@ -4730,12 +4553,8 @@
           "name": "privacy_requests_user_id_users_id_fk",
           "tableFrom": "privacy_requests",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -5082,12 +4901,8 @@
           "name": "reconciliation_discrepancies_booking_id_bookings_id_fk",
           "tableFrom": "reconciliation_discrepancies",
           "tableTo": "bookings",
-          "columnsFrom": [
-            "booking_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["booking_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -5095,12 +4910,8 @@
           "name": "reconciliation_discrepancies_payment_id_payments_id_fk",
           "tableFrom": "reconciliation_discrepancies",
           "tableTo": "payments",
-          "columnsFrom": [
-            "payment_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["payment_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -5108,12 +4919,8 @@
           "name": "reconciliation_discrepancies_assigned_to_user_id_users_id_fk",
           "tableFrom": "reconciliation_discrepancies",
           "tableTo": "users",
-          "columnsFrom": [
-            "assigned_to_user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["assigned_to_user_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -5121,12 +4928,8 @@
           "name": "reconciliation_discrepancies_assigned_by_user_id_users_id_fk",
           "tableFrom": "reconciliation_discrepancies",
           "tableTo": "users",
-          "columnsFrom": [
-            "assigned_by_user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["assigned_by_user_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -5134,12 +4937,8 @@
           "name": "reconciliation_discrepancies_resolved_by_user_id_users_id_fk",
           "tableFrom": "reconciliation_discrepancies",
           "tableTo": "users",
-          "columnsFrom": [
-            "resolved_by_user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["resolved_by_user_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -5393,12 +5192,8 @@
           "name": "reviews_booking_id_bookings_id_fk",
           "tableFrom": "reviews",
           "tableTo": "bookings",
-          "columnsFrom": [
-            "booking_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["booking_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -5406,12 +5201,8 @@
           "name": "reviews_user_id_users_id_fk",
           "tableFrom": "reviews",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -5419,12 +5210,8 @@
           "name": "reviews_hotel_id_hotels_id_fk",
           "tableFrom": "reviews",
           "tableTo": "hotels",
-          "columnsFrom": [
-            "hotel_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["hotel_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -5507,12 +5294,8 @@
           "name": "role_permissions_role_key_organisation_roles_role_key_fk",
           "tableFrom": "role_permissions",
           "tableTo": "organisation_roles",
-          "columnsFrom": [
-            "role_key"
-          ],
-          "columnsTo": [
-            "role_key"
-          ],
+          "columnsFrom": ["role_key"],
+          "columnsTo": ["role_key"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -5520,10 +5303,7 @@
       "compositePrimaryKeys": {
         "role_permissions_role_key_permission_pk": {
           "name": "role_permissions_role_key_permission_pk",
-          "columns": [
-            "role_key",
-            "permission"
-          ]
+          "columns": ["role_key", "permission"]
         }
       },
       "uniqueConstraints": {},
@@ -5653,12 +5433,8 @@
           "name": "sessions_user_id_users_id_fk",
           "tableFrom": "sessions",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -5827,75 +5603,42 @@
     "public.hotel_source": {
       "name": "hotel_source",
       "schema": "public",
-      "values": [
-        "managed",
-        "supplier"
-      ]
+      "values": ["managed", "supplier"]
     },
     "public.hotel_status": {
       "name": "hotel_status",
       "schema": "public",
-      "values": [
-        "draft",
-        "active",
-        "inactive",
-        "archived"
-      ]
+      "values": ["draft", "active", "inactive", "archived"]
     },
     "public.inventory_source": {
       "name": "inventory_source",
       "schema": "public",
-      "values": [
-        "managed",
-        "supplier"
-      ]
+      "values": ["managed", "supplier"]
     },
     "public.ledger_entry_type": {
       "name": "ledger_entry_type",
       "schema": "public",
-      "values": [
-        "charge",
-        "refund",
-        "fee",
-        "adjustment",
-        "payable",
-        "settlement"
-      ]
+      "values": ["charge", "refund", "fee", "adjustment", "payable", "settlement"]
     },
     "public.organisation_status": {
       "name": "organisation_status",
       "schema": "public",
-      "values": [
-        "active",
-        "suspended"
-      ]
+      "values": ["active", "suspended"]
     },
     "public.payment_status": {
       "name": "payment_status",
       "schema": "public",
-      "values": [
-        "pending",
-        "authorized",
-        "paid",
-        "failed",
-        "refunded"
-      ]
+      "values": ["pending", "authorized", "paid", "failed", "refunded"]
     },
     "public.user_role": {
       "name": "user_role",
       "schema": "public",
-      "values": [
-        "user",
-        "admin"
-      ]
+      "values": ["user", "admin"]
     },
     "public.user_status": {
       "name": "user_status",
       "schema": "public",
-      "values": [
-        "active",
-        "suspended"
-      ]
+      "values": ["active", "suspended"]
     }
   },
   "schemas": {},
