@@ -1,5 +1,14 @@
 import { sql } from "drizzle-orm";
-import { check, index, jsonb, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import {
+  check,
+  index,
+  jsonb,
+  pgTable,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+} from "drizzle-orm/pg-core";
 import { users } from "./users.js";
 
 /**
@@ -29,7 +38,10 @@ export const privacyRequests = pgTable(
   },
   (table) => [
     check("privacy_requests_kind_check", sql`${table.kind} in ('export', 'deletion')`),
-    check("privacy_requests_status_check", sql`${table.status} in ('pending', 'completed', 'failed')`),
+    check(
+      "privacy_requests_status_check",
+      sql`${table.status} in ('pending', 'completed', 'failed')`,
+    ),
     check(
       "privacy_requests_result_check",
       sql`${table.result} is null or jsonb_typeof(${table.result}) = 'object'`,

@@ -80,7 +80,10 @@ export class PrivacyRepository {
     return row;
   }
 
-  async findById(id: string, executor: DatabaseExecutor = this.db): Promise<PrivacyRequest | undefined> {
+  async findById(
+    id: string,
+    executor: DatabaseExecutor = this.db,
+  ): Promise<PrivacyRequest | undefined> {
     if (!isUuid(id)) return undefined;
     const [row] = await executor
       .select()
@@ -104,10 +107,7 @@ export class PrivacyRepository {
     return row;
   }
 
-  async lockById(
-    tx: Transaction,
-    id: string,
-  ): Promise<PrivacyRequest | undefined> {
+  async lockById(tx: Transaction, id: string): Promise<PrivacyRequest | undefined> {
     if (!isUuid(id)) return undefined;
     const [row] = await tx
       .select()
@@ -167,7 +167,9 @@ export class PrivacyRepository {
         error: null,
         updatedAt: now,
       })
-      .where(and(eq(privacyRequests.id, id), inArray(privacyRequests.status, ["pending", "failed"])))
+      .where(
+        and(eq(privacyRequests.id, id), inArray(privacyRequests.status, ["pending", "failed"])),
+      )
       .returning();
     return row;
   }
@@ -180,7 +182,9 @@ export class PrivacyRepository {
         error: error.slice(0, 2_000),
         updatedAt: new Date(),
       })
-      .where(and(eq(privacyRequests.id, id), inArray(privacyRequests.status, ["pending", "failed"])));
+      .where(
+        and(eq(privacyRequests.id, id), inArray(privacyRequests.status, ["pending", "failed"])),
+      );
   }
 
   /** Reads the signed-in account's data without credential or token hashes. */
@@ -350,12 +354,7 @@ export class PrivacyRepository {
 
   async lockUserForUpdate(tx: Transaction, userId: string): Promise<User | undefined> {
     if (!isUuid(userId)) return undefined;
-    const [user] = await tx
-      .select()
-      .from(users)
-      .where(eq(users.id, userId))
-      .for("update")
-      .limit(1);
+    const [user] = await tx.select().from(users).where(eq(users.id, userId)).for("update").limit(1);
     return user;
   }
 

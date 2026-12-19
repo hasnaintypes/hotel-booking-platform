@@ -78,10 +78,7 @@ export class SessionsRepository {
    * Read-only session lookup used by rate limiting: returns the user id for a live session
    * without touching `last_seen_at`, so throttling never slides the idle timeout.
    */
-  async findActiveUserIdByTokenHash(
-    tokenHash: string,
-    now: Date,
-  ): Promise<string | undefined> {
+  async findActiveUserIdByTokenHash(tokenHash: string, now: Date): Promise<string | undefined> {
     const [row] = await this.db
       .select({ userId: sessions.userId })
       .from(sessions)
