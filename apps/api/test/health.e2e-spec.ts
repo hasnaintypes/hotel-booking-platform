@@ -1,7 +1,17 @@
+import { sql } from "drizzle-orm";
+import type { Database } from "@hotel-booking/db";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { DATABASE } from "../src/database/postgres.database";
 import { createTestApp, type TestApp } from "./support/create-app";
 import { anonymous, registerAdmin, registerUser } from "./support/helpers";
 import { routes } from "./support/routes";
+
+const throttleRows = async (t: TestApp): Promise<number> => {
+  const result = await t.app
+    .get<Database>(DATABASE)
+    .execute(sql`select count(*)::int as count from "rate_limit_hits"`);
+  return Number((result.rows[0] as { count: number }).count);
+};
 
 describe("health", () => {
   let t: TestApp;
@@ -13,12 +23,15 @@ describe("health", () => {
   });
 
   it("reports liveness without touching the database", async () => {
+    const before = await throttleRows(t);
     const res = await anonymous(t).get(routes.health);
     expect(res.status).toBe(200);
     expect(res.body.status).toBe("ok");
+    expect(await throttleRows(t)).toBe(before);
   });
 
   it("reports readiness from PostgreSQL and applied migrations", async () => {
+    const before = await throttleRows(t);
     const res = await anonymous(t).get(routes.healthReady);
     expect(res.status).toBe(200);
     expect(res.body).toMatchObject({
@@ -26,6 +39,7 @@ describe("health", () => {
       postgres: "connected",
       migrations: "ready",
     });
+    expect(await throttleRows(t)).toBe(before);
   });
 
   it("keeps detailed diagnostics out of the public and customer surface", async () => {
