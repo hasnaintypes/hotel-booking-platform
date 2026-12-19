@@ -1,5 +1,5 @@
 import { QueryClient } from "@tanstack/react-query";
-import { HOTEL_PLACES_QUERY_KEY, clearHotelPlacesCache } from "@/shared/lib/hotel-places";
+import { clearHotelPlacesCache } from "@/shared/lib/hotel-places";
 import { bookingKeys, hotelKeys } from "@/shared/lib/query-keys";
 
 /**
@@ -12,7 +12,7 @@ export const invalidateHotelQueries = async (queryClient: QueryClient) => {
   clearHotelPlacesCache();
   await Promise.all([
     queryClient.invalidateQueries({ queryKey: hotelKeys.all }),
-    queryClient.invalidateQueries({ queryKey: [HOTEL_PLACES_QUERY_KEY] }),
+    queryClient.invalidateQueries({ queryKey: hotelKeys.places() }),
   ]);
 };
 

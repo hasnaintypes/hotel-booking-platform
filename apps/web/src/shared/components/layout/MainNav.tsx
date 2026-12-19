@@ -4,9 +4,8 @@ import { Link } from "react-router-dom";
 import useAuth from "@/features/auth/hooks/useAuth";
 import { getHotelsSearchUrl } from "@/shared/lib/nav-utils";
 import { queryClient } from "@hotel-booking/api-client";
-import * as hotelManagementApi from "@/features/hotel-management/api";
 import { myBookingsQueryOptions } from "@/features/bookings/hooks/useMyBookings";
-import { hotelKeys } from "@/shared/lib/query-keys";
+import { myHotelsQueryOptions } from "@/features/hotel-management/hooks/useMyHotels";
 import {
   prefetchMyBookingsRoute,
   prefetchMyHotelsRoute,
@@ -31,10 +30,7 @@ const MainNav = () => {
   const prefetchMyHotels = () => {
     prefetchMyHotelsRoute();
     if (!isLoggedIn) return;
-    void queryClient.prefetchQuery({
-      queryKey: hotelKeys.mine(),
-      queryFn: () => hotelManagementApi.fetchMyHotels({ limit: 100 }),
-    });
+    void queryClient.prefetchInfiniteQuery(myHotelsQueryOptions);
   };
 
   return (

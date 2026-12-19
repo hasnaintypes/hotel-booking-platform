@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { hotelKeys } from "@/shared/lib/query-keys";
+import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { myHotelsQueryOptions } from "@/features/hotel-management/hooks/useMyHotels";
 import * as hotelManagementApi from "@/features/hotel-management/api";
 import { BsBuilding, BsMap } from "react-icons/bs";
 import { BiHotel, BiMoney } from "react-icons/bi";
@@ -18,13 +18,14 @@ import {
 } from "lucide-react";
 import { Badge } from "@hotel-booking/ui";
 import { Button } from "@hotel-booking/ui";
-import { SafeImage } from "@hotel-booking/ui";
+import { EmptyState, ErrorState, LoadMore, SafeImage } from "@hotel-booking/ui";
 import { Card, CardContent, CardHeader, CardTitle } from "@hotel-booking/ui";
 import BookingLogModal from "@/features/hotel-management/components/BookingLogModal";
 import { useState } from "react";
 import { useToast } from "@/shared/context/ToastContext";
 import useAuth from "@/features/auth/hooks/useAuth";
 import { invalidateHotelQueries } from "@/shared/lib/query-invalidation";
+import { apiErrorMessage } from "@hotel-booking/api-client";
 
 const MyHotels = () => {
   const { showToast } = useToast();
@@ -37,14 +38,20 @@ const MyHotels = () => {
   const [isBookingLogOpen, setIsBookingLogOpen] = useState(false);
 
   const {
-    data: hotelData,
+    data: hotelPages,
     isLoading: isHotelsLoading,
     isFetching,
-  } = useQuery({
-    queryKey: hotelKeys.mine(),
-    queryFn: () => hotelManagementApi.fetchMyHotels({ limit: 100 }),
+    isError,
+    error,
+    refetch,
+    hasNextPage,
+    fetchNextPage,
+    isFetchingNextPage,
+  } = useInfiniteQuery({
+    ...myHotelsQueryOptions,
     enabled: isLoggedIn,
   });
+  const hotels = hotelPages?.pages.flatMap((page) => page.data) ?? [];
 
   // Owner isActive toggle — invalidates My Hotels + search/home/admin hotel lists
   const activeMutation = useMutation({
@@ -114,7 +121,7 @@ const MyHotels = () => {
   };
 
   // Skeleton while query settles — avoids "No Hotels Found" flash on nav
-  if (isHotelsLoading || (isFetching && hotelData === undefined)) {
+  if (isHotelsLoading || (isFetching && hotelPages === undefined)) {
     return (
       <div className="space-y-8">
         <div className="h-10 w-48 bg-gray-200 rounded-xl animate-pulse" />
@@ -138,22 +145,31 @@ const MyHotels = () => {
     );
   }
 
-  if (!hotelData || hotelData.data.length === 0) {
+  if (isError) {
     return (
-      <div className="text-center py-12">
-        <div className="bg-gray-50 rounded-2xl p-8 max-w-md mx-auto">
-          <BsBuilding className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-          <h3 className="text-xl font-medium text-gray-600 mb-2">No Hotels Found</h3>
-          <p className="text-gray-500 mb-6">You haven't added any hotels yet.</p>
+      <ErrorState
+        message={apiErrorMessage(error, "Could not load your hotels. Please try again.")}
+        onRetry={() => void refetch()}
+      />
+    );
+  }
+
+  if (hotels.length === 0) {
+    return (
+      <EmptyState
+        title="No Hotels Found"
+        description="You haven't added any hotels yet."
+        icon={<BsBuilding className="h-16 w-16" />}
+        action={
           <Link
             to="/add-hotel"
             className="inline-flex items-center bg-primary-600 text-white px-6 py-3 rounded-xl font-medium hover:bg-primary-700 transition-colors"
           >
-            <Plus className="w-5 h-5 " />
+            <Plus className="w-5 h-5 mr-2" />
             Add Your First Hotel
           </Link>
-        </div>
-      </div>
+        }
+      />
     );
   }
 
@@ -183,7 +199,7 @@ const MyHotels = () => {
             <div>
               <p className="text-sm font-medium text-gray-600">Total Hotels</p>
               <p className="text-sm md:text-lg font-medium text-gray-700">
-                {hotelData.data.length}
+                {hotels.length}
               </p>
             </div>
             <div className="bg-primary-100 p-3 rounded-xl">
@@ -197,7 +213,7 @@ const MyHotels = () => {
             <div>
               <p className="text-sm font-medium text-gray-600">Total Bookings</p>
               <p className="text-sm md:text-lg font-medium text-gray-700">
-                {hotelData.data.reduce((sum, hotel) => sum + (hotel.totalBookings || 0), 0)}
+                {hotels.reduce((sum, hotel) => sum + (hotel.totalBookings || 0), 0)}
               </p>
             </div>
             <div className="bg-green-100 p-3 rounded-xl">
@@ -212,7 +228,7 @@ const MyHotels = () => {
               <p className="text-sm font-medium text-gray-600">Total Revenue</p>
               <p className="text-sm md:text-lg font-medium text-gray-700">
                 £
-                {hotelData.data
+                {hotels
                   .reduce((sum, hotel) => sum + (hotel.totalRevenue || 0), 0)
                   .toLocaleString()}
               </p>
@@ -228,10 +244,10 @@ const MyHotels = () => {
             <div>
               <p className="text-sm font-medium text-gray-600">Avg Rating</p>
               <p className="text-sm md:text-lg font-medium text-gray-700">
-                {hotelData.data.length > 0
+                {hotels.length > 0
                   ? (
-                      hotelData.data.reduce((sum, hotel) => sum + (hotel.averageRating || 0), 0) /
-                      hotelData.data.length
+                      hotels.reduce((sum, hotel) => sum + (hotel.averageRating || 0), 0) /
+                      hotels.length
                     ).toFixed(1)
                   : "0.0"}
               </p>
@@ -245,7 +261,7 @@ const MyHotels = () => {
 
       {/* Hotels Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        {hotelData.data.map((hotel) => (
+        {hotels.map((hotel) => (
           <div
             key={hotel._id}
             data-testid="hotel-card"
@@ -412,6 +428,13 @@ const MyHotels = () => {
           </div>
         ))}
       </div>
+
+      <LoadMore
+        hasMore={Boolean(hasNextPage)}
+        isFetching={isFetchingNextPage}
+        onClick={() => void fetchNextPage()}
+        label="Load more hotels"
+      />
 
       {/* Booking Log Modal */}
       {selectedHotel && (
