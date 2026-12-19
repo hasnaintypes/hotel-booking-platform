@@ -2,6 +2,8 @@ import { Injectable, type OnApplicationShutdown } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { createDb, type Database, type DatabaseHandle } from "@hotel-booking/db";
 
+export type { Database };
+
 export const DATABASE = Symbol("DATABASE");
 
 @Injectable()

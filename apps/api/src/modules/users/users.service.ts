@@ -7,7 +7,6 @@ import {
 } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import type { CursorPage } from "@hotel-booking/contracts";
-import type { Database } from "@hotel-booking/db";
 import { UniqueViolationError } from "../../common/errors/postgres-errors";
 import { currentRequestId } from "../../common/logging/request-context";
 import { anchorOf, pageOf, pageSize } from "../../common/pagination/cursor-page";
@@ -22,7 +21,7 @@ import {
   UsersRepository,
   type PublicUser,
 } from "../../database/repositories/users.repository";
-import { DATABASE } from "../../database/postgres.database";
+import { DATABASE, type Database } from "../../database/postgres.database";
 import { withRequestTransaction } from "../../database/request-transaction";
 import { NotificationsService } from "../notifications/notifications.service";
 import type { AdminUserListQueryDto } from "./dto/list-users-query.dto";

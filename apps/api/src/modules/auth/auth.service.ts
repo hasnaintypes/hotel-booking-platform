@@ -17,8 +17,7 @@ import {
   type ResetPasswordRequest,
   type VerifyEmailRequest,
 } from "@hotel-booking/contracts";
-import type { Database } from "@hotel-booking/db";
-import { DATABASE } from "../../database/postgres.database";
+import { DATABASE, type Database } from "../../database/postgres.database";
 import { withRequestTransaction } from "../../database/request-transaction";
 import { ValidationFailedException } from "../../common/errors/validation-failed.exception";
 import { currentRequestId } from "../../common/logging/request-context";
