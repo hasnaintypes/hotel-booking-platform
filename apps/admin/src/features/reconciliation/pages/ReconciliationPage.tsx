@@ -10,7 +10,10 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
+  EmptyState,
+  ErrorState,
   LoadMore,
+  LoadingState,
 } from "@hotel-booking/ui";
 import { toast } from "sonner";
 import useAuth from "@/features/auth/hooks/useAuth";
@@ -207,7 +210,7 @@ const ReconciliationPage = () => {
   );
 
   const discrepanciesQuery = useInfiniteQuery({
-    queryKey: [...adminKeys.reconciliation, filters, "infinite"],
+    queryKey: adminKeys.reconciliationList(filters),
     initialPageParam: undefined as string | undefined,
     queryFn: ({ pageParam }) => fetchDiscrepancies({ ...filters, cursor: pageParam }),
     getNextPageParam: nextCursorPageParam,
@@ -269,11 +272,17 @@ const ReconciliationPage = () => {
         </CardHeader>
         <CardContent>
           {discrepanciesQuery.isLoading ? (
-            <div className="h-24 animate-pulse rounded-xl bg-slate-200" />
+            <LoadingState compact message="Loading findings…" />
           ) : discrepanciesQuery.isError ? (
-            <p className="text-sm text-red-600">Could not load findings.</p>
+            <ErrorState
+              message={apiErrorMessage(discrepanciesQuery.error, "Could not load findings.")}
+              onRetry={() => void discrepanciesQuery.refetch()}
+            />
           ) : discrepancies.length === 0 ? (
-            <p className="text-sm text-slate-500">No findings match these filters.</p>
+            <EmptyState
+              title="No matching findings"
+              description="No findings match these filters."
+            />
           ) : (
             <ul className="space-y-3">
               {discrepancies.map((discrepancy) => (

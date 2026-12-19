@@ -47,6 +47,7 @@ export const routes = {
   },
   hotels: {
     list: "/api/v1/hotels",
+    suggest: "/api/v1/hotels/suggest",
     search: "/api/v1/hotels/search",
     byId: (id: string) => `/api/v1/hotels/${id}`,
     adminList: "/api/v1/admin/hotels",

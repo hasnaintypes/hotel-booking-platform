@@ -33,6 +33,8 @@ type DataTableProps<TData extends RowData> = {
   columns: LegacyColumnDef<TData, unknown>[];
   data: TData[];
   searchPlaceholder?: string;
+  /** Accessible name for the search input — placeholders are not labels. */
+  searchLabel?: string;
   /** Optional slot to the right of the search input (e.g. filter Select) */
   filterSlot?: React.ReactNode;
   pageSize?: number;
@@ -46,6 +48,7 @@ export function DataTable<TData extends RowData>({
   columns,
   data,
   searchPlaceholder = "Search…",
+  searchLabel = "Search table",
   filterSlot,
   pageSize = 10,
 }: DataTableProps<TData>) {
@@ -71,6 +74,7 @@ export function DataTable<TData extends RowData>({
     <div className="space-y-4">
       <div className="flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between">
         <Input
+          aria-label={searchLabel}
           value={globalFilter}
           onChange={(e) => setGlobalFilter(e.target.value)}
           placeholder={searchPlaceholder}

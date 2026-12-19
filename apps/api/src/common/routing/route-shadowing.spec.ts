@@ -11,6 +11,7 @@ import { ROUTE_TABLE } from "./route-table";
  * moves to `/offers`.
  */
 const KNOWN_ORDER_DEPENDENT: Array<[string, string]> = [
+  ["GET /api/v1/hotels/suggest", "GET /api/v1/hotels/:id"],
   ["GET /api/v1/hotels/search", "GET /api/v1/hotels/:id"],
 ];
 

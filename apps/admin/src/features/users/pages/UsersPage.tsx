@@ -5,7 +5,9 @@ import type { LegacyColumnDef } from "@tanstack/react-table/legacy";
 import type { AdminUserListItem, CursorPage } from "@hotel-booking/contracts";
 import {
   DataTable,
+  ErrorState,
   LoadMore,
+  LoadingState,
   Select,
   SelectContent,
   SelectItem,
@@ -24,6 +26,8 @@ import { fetchUsers, updateUserRole, type AdminRole } from "../api";
 import RevokeSessionsButton from "../components/RevokeSessionsButton";
 
 const ROLES: AdminRole[] = ["user", "admin"];
+/** Rows per cursor page — large enough to scan, small enough to stay fast. */
+const USERS_PAGE_SIZE = 25;
 
 const ROLE_ICONS: Record<AdminRole, LucideIcon> = {
   user: User,
@@ -37,7 +41,7 @@ const UsersPage = () => {
   const usersQuery = useInfiniteQuery({
     queryKey: adminKeys.users,
     initialPageParam: undefined as string | undefined,
-    queryFn: ({ pageParam }) => fetchUsers({ limit: 100, cursor: pageParam }),
+    queryFn: ({ pageParam }) => fetchUsers({ limit: USERS_PAGE_SIZE, cursor: pageParam }),
     getNextPageParam: nextCursorPageParam,
   });
   const users = flattenPages(usersQuery.data);
@@ -143,13 +147,12 @@ const UsersPage = () => {
       </div>
 
       {usersQuery.isLoading ? (
-        <div className="space-y-2">
-          {[1, 2, 3].map((item) => (
-            <div key={item} className="h-14 animate-pulse rounded-xl bg-slate-200" />
-          ))}
-        </div>
+        <LoadingState message="Loading users…" />
       ) : usersQuery.isError ? (
-        <p className="text-sm text-red-600">Could not load users.</p>
+        <ErrorState
+          message={apiErrorMessage(usersQuery.error, "Could not load users.")}
+          onRetry={() => void usersQuery.refetch()}
+        />
       ) : (
         <>
           <DataTable columns={columns} data={users} searchPlaceholder="Search users…" />

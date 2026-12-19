@@ -186,7 +186,7 @@ const PaymentStep = ({ booking, hotelId, onPaymentSubmitted }: PaymentStepProps)
             </div>
           ) : (
             <div className="flex items-center gap-2">
-              <CreditCard className="h-4 w-4" />
+              <CreditCard className="h-4 w-4" aria-hidden="true" />
               Pay & confirm booking
             </div>
           )}
@@ -279,7 +279,7 @@ MM/YY: 12/35 CVC: 123`;
     <div className="p-6">
       <CardHeader className="pb-6">
         <CardTitle className="flex items-center gap-2 text-lg md:text-2xl font-medium text-gray-700">
-          <User className="h-6 w-6 text-blue-600" />
+          <User className="h-6 w-6 text-blue-600" aria-hidden="true" />
           Confirm Your Details
         </CardTitle>
         <p className="text-gray-600 mt-2">Please review and complete your booking information</p>
@@ -290,14 +290,17 @@ MM/YY: 12/35 CVC: 123`;
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
             <div className="space-y-4">
               <h3 className="text-lg font-medium text-gray-700 flex items-center gap-2">
-                <User className="h-5 w-5 text-blue-600" />
+                <User className="h-5 w-5 text-blue-600" aria-hidden="true" />
                 Personal Information
               </h3>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label className="text-sm font-medium text-gray-700">First Name</Label>
+                  <Label htmlFor="booking-first-name" className="text-sm font-medium text-gray-700">
+                    First Name
+                  </Label>
                   <Input
+                    id="booking-first-name"
                     type="text"
                     readOnly
                     disabled
@@ -307,8 +310,11 @@ MM/YY: 12/35 CVC: 123`;
                 </div>
 
                 <div className="space-y-2">
-                  <Label className="text-sm font-medium text-gray-700">Last Name</Label>
+                  <Label htmlFor="booking-last-name" className="text-sm font-medium text-gray-700">
+                    Last Name
+                  </Label>
                   <Input
+                    id="booking-last-name"
                     type="text"
                     readOnly
                     disabled
@@ -318,8 +324,11 @@ MM/YY: 12/35 CVC: 123`;
                 </div>
 
                 <div className="space-y-2">
-                  <Label className="text-sm font-medium text-gray-700">Email</Label>
+                  <Label htmlFor="booking-email" className="text-sm font-medium text-gray-700">
+                    Email
+                  </Label>
                   <Input
+                    id="booking-email"
                     type="email"
                     readOnly
                     disabled
@@ -329,11 +338,15 @@ MM/YY: 12/35 CVC: 123`;
                 </div>
 
                 <div className="space-y-2">
-                  <Label className="text-sm font-medium text-gray-700 flex items-center gap-2">
-                    <Phone className="h-4 w-4" />
+                  <Label
+                    htmlFor="booking-phone"
+                    className="text-sm font-medium text-gray-700 flex items-center gap-2"
+                  >
+                    <Phone className="h-4 w-4" aria-hidden="true" />
                     Phone (Optional)
                   </Label>
                   <Input
+                    id="booking-phone"
                     type="tel"
                     placeholder="Enter your phone number"
                     className="focus:ring-2 focus:ring-blue-500"
@@ -346,12 +359,16 @@ MM/YY: 12/35 CVC: 123`;
 
             <div className="space-y-4">
               <h3 className="text-lg font-medium text-gray-700 flex items-center gap-2">
-                <MessageSquare className="h-5 w-5 text-blue-600" />
+                <MessageSquare className="h-5 w-5 text-blue-600" aria-hidden="true" />
                 Special Requests (Optional)
               </h3>
 
               <div className="space-y-2">
+                <label htmlFor="booking-special-requests" className="sr-only">
+                  Special requests
+                </label>
                 <textarea
+                  id="booking-special-requests"
                   rows={4}
                   placeholder="Any special requests, preferences, or additional information..."
                   className="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"

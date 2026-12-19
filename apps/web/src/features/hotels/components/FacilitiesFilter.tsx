@@ -19,6 +19,7 @@ const FacilitiesFilter = ({ selectedFacilities, onChange }: Props) => {
             className="flex items-center space-x-2 cursor-pointer text-gray-700"
           >
             <Checkbox
+              aria-label={facility}
               checked={selectedFacilities.includes(facility)}
               onCheckedChange={(checked) => {
                 // Bridge to existing ChangeEvent handler in Search.tsx

@@ -5,7 +5,8 @@ import { hotelKeys } from "@/shared/lib/query-keys";
 import * as hotelsApi from "@/features/hotels/api";
 import { useEffect, useState } from "react";
 import SearchResultsCard from "@/features/hotels/components/SearchResultsCard";
-import { Button } from "@hotel-booking/ui";
+import { Button, ErrorState } from "@hotel-booking/ui";
+import { apiErrorMessage } from "@hotel-booking/api-client";
 import { emptyCursorStack, popCursor, pushCursor } from "@/features/hotels/lib/cursor-stack";
 import StarRatingFilter from "@/features/hotels/components/StarRatingFilter";
 import HotelTypesFilter from "@/features/hotels/components/HotelTypesFilter";
@@ -81,6 +82,9 @@ const Search = () => {
     data: hotelData,
     isLoading: isSearchLoading,
     isFetching: isSearchFetching,
+    isError: isSearchError,
+    error: searchError,
+    refetch: refetchSearch,
   } = useQuery({
     queryKey: hotelKeys.search(searchParams),
     queryFn: () => hotelsApi.searchHotels(searchParams),
@@ -167,7 +171,7 @@ const Search = () => {
               value={sortOption || "default"}
               onValueChange={(v) => setSortOption(v === "default" ? "" : v)}
             >
-              <SelectTrigger className="w-[220px]">
+              <SelectTrigger className="w-[220px]" aria-label="Sort hotels by">
                 <SelectValue placeholder="Sort By" />
               </SelectTrigger>
               <SelectContent>
@@ -179,7 +183,12 @@ const Search = () => {
               </SelectContent>
             </Select>
           </div>
-          {isSearchLoading || hotelData === undefined ? (
+          {isSearchError ? (
+            <ErrorState
+              message={apiErrorMessage(searchError, "Could not load hotels. Please try again.")}
+              onRetry={() => void refetchSearch()}
+            />
+          ) : isSearchLoading || hotelData === undefined ? (
             <div className="flex flex-col gap-5">
               {[1, 2, 3].map((i) => (
                 <div
@@ -197,6 +206,7 @@ const Search = () => {
                   stroke="currentColor"
                   viewBox="0 0 24 24"
                   xmlns="http://www.w3.org/2000/svg"
+                  aria-hidden="true"
                 >
                   <path
                     strokeLinecap="round"

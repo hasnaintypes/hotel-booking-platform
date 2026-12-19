@@ -19,6 +19,7 @@ const HotelTypesFilter = ({ selectedHotelTypes, onChange }: Props) => {
             className="flex items-center space-x-2 cursor-pointer text-gray-700"
           >
             <Checkbox
+              aria-label={hotelType}
               checked={selectedHotelTypes.includes(hotelType)}
               onCheckedChange={(checked) => {
                 const synthetic = {

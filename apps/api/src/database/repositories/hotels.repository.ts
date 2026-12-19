@@ -237,6 +237,49 @@ export class HotelsRepository {
     return this.db.select().from(hotels).orderBy(asc(hotels.id)).limit(HOTEL_LIST_LIMIT);
   }
 
+  /** Lightweight, bounded search for the destination typeahead. */
+  async suggest(
+    query: string | undefined,
+    limit: number,
+  ): Promise<
+    Array<{
+      id: string;
+      name: string;
+      city: string;
+      country: string;
+      thumbnail: string | null;
+    }>
+  > {
+    const conditions: SQL[] = [eq(hotels.status, "active")];
+    const term = query?.trim().toLowerCase();
+    if (term) {
+      const pattern = `%${escapeLike(term)}%`;
+      conditions.push(
+        sql`(lower(${hotels.name}) like ${pattern} escape '\\' or lower(${hotels.city}) like ${pattern} escape '\\' or lower(${hotels.country}) like ${pattern} escape '\\')`,
+      );
+    }
+    // Build the correlated subquery through Drizzle so its outer `hotels.id` reference stays
+    // table-qualified; a raw template would render `"hotel_id" = "id"` against hotel_images.
+    const thumbnail = this.db
+      .select({ url: hotelImages.url })
+      .from(hotelImages)
+      .where(eq(hotelImages.hotelId, hotels.id))
+      .orderBy(asc(hotelImages.position))
+      .limit(1);
+    return this.db
+      .select({
+        id: hotels.id,
+        name: hotels.name,
+        city: hotels.city,
+        country: hotels.country,
+        thumbnail: sql<string | null>`(${thumbnail})`,
+      })
+      .from(hotels)
+      .where(and(...conditions))
+      .orderBy(desc(hotels.updatedAt), desc(hotels.id))
+      .limit(Math.max(1, Math.min(limit, 20)));
+  }
+
   async findByIds(ids: string[]): Promise<HotelRecord[]> {
     const unique = [...new Set(ids.filter(isUuid))];
     if (unique.length === 0) return [];

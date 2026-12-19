@@ -2,7 +2,8 @@ import { useMemo } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import type { LegacyColumnDef } from "@tanstack/react-table/legacy";
 import type { Review } from "@hotel-booking/contracts";
-import { Badge, DataTable, LoadMore } from "@hotel-booking/ui";
+import { Badge, DataTable, ErrorState, LoadMore, LoadingState } from "@hotel-booking/ui";
+import { apiErrorMessage } from "@hotel-booking/api-client";
 import { getHotelUrl } from "@/shared/lib/app-urls";
 import { adminKeys } from "@/shared/lib/query-keys";
 import { flattenPages, nextCursorPageParam } from "@/shared/lib/infinite-pages";
@@ -10,7 +11,7 @@ import { fetchReviews } from "../api";
 
 const ReviewsPage = () => {
   const reviewsQuery = useInfiniteQuery({
-    queryKey: [...adminKeys.reviews, "infinite"],
+    queryKey: adminKeys.reviewsList(),
     initialPageParam: undefined as string | undefined,
     queryFn: ({ pageParam }) => fetchReviews({ cursor: pageParam }),
     getNextPageParam: nextCursorPageParam,
@@ -75,13 +76,12 @@ const ReviewsPage = () => {
       </div>
 
       {reviewsQuery.isLoading ? (
-        <div className="space-y-2">
-          {[1, 2, 3].map((item) => (
-            <div key={item} className="h-16 animate-pulse rounded-xl bg-slate-200" />
-          ))}
-        </div>
+        <LoadingState message="Loading reviews…" />
       ) : reviewsQuery.isError ? (
-        <p className="text-sm text-red-600">Could not load reviews.</p>
+        <ErrorState
+          message={apiErrorMessage(reviewsQuery.error, "Could not load reviews.")}
+          onRetry={() => void reviewsQuery.refetch()}
+        />
       ) : (
         <>
           <DataTable columns={columns} data={reviews} searchPlaceholder="Search loaded reviews…" />

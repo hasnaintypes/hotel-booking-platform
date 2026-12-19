@@ -16,7 +16,7 @@ const PriceFilter = ({ selectedPrice, onChange }: Props) => {
         value={selectedPrice != null ? String(selectedPrice) : "any"}
         onValueChange={(v) => onChange(v === "any" ? undefined : parseInt(v, 10))}
       >
-        <SelectTrigger>
+        <SelectTrigger aria-label="Maximum price">
           <SelectValue placeholder="Select max price" />
         </SelectTrigger>
         <SelectContent>

@@ -3,6 +3,8 @@ import type {
   CursorPage,
   CursorPageQuery,
   HotelSearchResponse,
+  HotelSuggestQuery,
+  HotelSuggestResponse,
   PublicHotel,
 } from "@hotel-booking/contracts";
 
@@ -53,6 +55,14 @@ export const fetchHotels = async (
   params: CursorPageQuery = {},
 ): Promise<CursorPage<PublicHotel>> => {
   const response = await axiosInstance.get("/api/v1/hotels", { params });
+  return response.data;
+};
+
+/** Lightweight, bounded destination/hotel suggestions for typeahead and home cards. */
+export const suggestHotels = async (
+  params: HotelSuggestQuery = {},
+): Promise<HotelSuggestResponse> => {
+  const response = await axiosInstance.get("/api/v1/hotels/suggest", { params });
   return response.data;
 };
 

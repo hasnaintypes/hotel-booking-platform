@@ -2997,6 +2997,49 @@
         ],
         "type": "object"
       },
+      "HotelSuggestResponseDto_Output": {
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "city": {
+                  "type": "string"
+                },
+                "country": {
+                  "type": "string"
+                },
+                "id": {
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "thumbnail": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "city",
+                "country",
+                "thumbnail"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
       "JobQueueMetricsDto_Output": {
         "additionalProperties": false,
         "properties": {
@@ -7933,6 +7976,47 @@
               }
             },
             "description": "Active hotels matching the filters"
+          }
+        },
+        "tags": [
+          "Hotels"
+        ]
+      }
+    },
+    "/api/v1/hotels/suggest": {
+      "get": {
+        "operationId": "HotelsController_suggest_v1",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "maximum": 20,
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HotelSuggestResponseDto_Output"
+                }
+              }
+            },
+            "description": "Bounded hotel suggestions matching the query"
           }
         },
         "tags": [

@@ -10,6 +10,7 @@ import { UsersRepository } from "../../database/repositories/users.repository";
 import {
   AdminHotelListQueryDto,
   HotelSearchQueryDto,
+  HotelSuggestQueryDto,
   PublicHotelListQueryDto,
 } from "./dto/hotel.dto";
 import { ToggleActiveDto } from "./dto/toggle-active.dto";
@@ -89,6 +90,13 @@ export class HotelsService {
 
     const page = pageOf(rows, limit, scope, anchorOf);
     return { data: await this.enrich(page.data), pageInfo: page.pageInfo };
+  }
+
+  /** Bounded typeahead rows: never more than the contract's maximum of 20. */
+  async suggest(query: HotelSuggestQueryDto) {
+    const limit = Math.min(query.limit ?? 10, 20);
+    const rows = await this.hotels.suggest(query.q, limit);
+    return { data: rows };
   }
 
   /** Guests and owners see active hotels; administrators use the admin list. */

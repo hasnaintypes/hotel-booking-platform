@@ -1,10 +1,17 @@
 import React, { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery } from "@tanstack/react-query";
 import { hotelKeys } from "@/shared/lib/query-keys";
 import * as hotelManagementApi from "@/features/hotel-management/api";
 import type { Booking } from "@hotel-booking/contracts";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@hotel-booking/ui";
-import { Badge } from "@hotel-booking/ui";
+import { apiErrorMessage } from "@hotel-booking/api-client";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@hotel-booking/ui";
+import { Badge, EmptyState, ErrorState, LoadMore, LoadingState } from "@hotel-booking/ui";
 import { Card, CardContent, CardHeader } from "@hotel-booking/ui";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@hotel-booking/ui";
 import { SelectOptionLabel } from "@hotel-booking/ui";
@@ -37,6 +44,9 @@ interface BookingLogModalProps {
   hotelName: string;
 }
 
+/** Bookings fetched per page inside the log; older stays stream in with "Load more". */
+const BOOKING_LOG_PAGE_SIZE = 25;
+
 const BookingLogModal: React.FC<BookingLogModalProps> = ({
   isOpen,
   onClose,
@@ -46,12 +56,27 @@ const BookingLogModal: React.FC<BookingLogModalProps> = ({
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [dateFilter, setDateFilter] = useState<string>("all");
 
-  const { data: bookingsPage, isLoading } = useQuery({
+  const {
+    data: bookingPages,
+    isLoading,
+    isError,
+    error,
+    refetch,
+    hasNextPage,
+    fetchNextPage,
+    isFetchingNextPage,
+  } = useInfiniteQuery({
     queryKey: hotelKeys.bookings(hotelId),
-    queryFn: () => hotelManagementApi.fetchHotelBookings(hotelId, { limit: 100 }),
+    initialPageParam: undefined as string | undefined,
+    queryFn: ({ pageParam }) =>
+      hotelManagementApi.fetchHotelBookings(hotelId, {
+        limit: BOOKING_LOG_PAGE_SIZE,
+        cursor: pageParam,
+      }),
+    getNextPageParam: (lastPage) => lastPage.pageInfo.nextCursor ?? undefined,
     enabled: isOpen && !!hotelId,
   });
-  const bookings = bookingsPage?.data;
+  const bookings = bookingPages?.pages.flatMap((page) => page.data);
 
   const getStatusColor = (status: string | undefined) => {
     switch (status) {
@@ -149,27 +174,13 @@ const BookingLogModal: React.FC<BookingLogModalProps> = ({
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-6xl max-h-[90vh] min-h-[600px] overflow-y-auto bg-white">
         <DialogHeader>
-          <DialogTitle className="flex items-center justify-between">
-            <div className="flex items-center space-x-3">
-              <Building2 className="w-6 h-6 text-primary-600" />
-              <div>
-                <h2 className="text-lg md:text-2xl font-medium text-gray-700">
-                  Booking Log - {hotelName}
-                </h2>
-                <p className="text-sm text-gray-600 mt-1">
-                  Manage and track all bookings for this hotel
-                </p>
-              </div>
-            </div>
-            {/* <Button
-              variant="ghost"
-              size="sm"
-              onClick={onClose}
-              className="h-8 w-8 p-0"
-            >
-              <X className="h-4 w-4" />
-            </Button> */}
+          <DialogTitle className="flex items-center gap-3 pr-8 text-lg font-medium text-gray-700 md:text-2xl">
+            <Building2 className="h-6 w-6 text-primary-600" aria-hidden="true" />
+            Booking Log - {hotelName}
           </DialogTitle>
+          <DialogDescription className="text-sm text-gray-600">
+            Manage and track all bookings for this hotel
+          </DialogDescription>
         </DialogHeader>
 
         {/* Filters */}
@@ -180,7 +191,7 @@ const BookingLogModal: React.FC<BookingLogModalProps> = ({
           </div>
 
           <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="h-9 w-[160px]">
+            <SelectTrigger className="h-9 w-[160px]" aria-label="Filter by booking status">
               <SelectValue placeholder="All Status" />
             </SelectTrigger>
             <SelectContent>
@@ -218,7 +229,7 @@ const BookingLogModal: React.FC<BookingLogModalProps> = ({
           </Select>
 
           <Select value={dateFilter} onValueChange={setDateFilter}>
-            <SelectTrigger className="h-9 w-[200px]">
+            <SelectTrigger className="h-9 w-[200px]" aria-label="Filter by stay date">
               <SelectValue placeholder="All Dates" />
             </SelectTrigger>
             <SelectContent>
@@ -353,22 +364,18 @@ const BookingLogModal: React.FC<BookingLogModalProps> = ({
           {/* Bookings List */}
           <div className="space-y-6 flex-1 min-h-[400px]">
             {isLoading ? (
-              <div className="text-center py-8">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary-600 mx-auto"></div>
-                <p className="text-gray-600 mt-2">Loading bookings...</p>
-              </div>
+              <LoadingState message="Loading bookings…" />
+            ) : isError ? (
+              <ErrorState
+                message={apiErrorMessage(error, "Could not load bookings for this hotel.")}
+                onRetry={() => void refetch()}
+              />
             ) : !bookings || bookings.length === 0 ? (
-              <div className="text-center py-12 flex flex-col items-center justify-center h-full">
-                <Building2 className="w-16 h-16 text-gray-400 mb-4" />
-                <h3 className="text-xl font-medium text-gray-600 mb-2">No Bookings Found</h3>
-                <p className="text-gray-500 mb-4">This hotel doesn't have any bookings yet.</p>
-                <div className="bg-blue-50 rounded-xl p-4 max-w-md">
-                  <p className="text-sm text-blue-700">
-                    When guests make bookings for this hotel, they will appear here with all their
-                    details, special requests, and payment information.
-                  </p>
-                </div>
-              </div>
+              <EmptyState
+                title="No Bookings Found"
+                description="This hotel doesn't have any bookings yet. When guests book a stay, their details and payment information will appear here."
+                icon={<Building2 className="h-16 w-16" />}
+              />
             ) : !filteredBookings || filteredBookings.length === 0 ? (
               <div className="text-center py-12 flex flex-col items-center justify-center h-full">
                 <Filter className="w-16 h-16 text-gray-400 mb-4" />
@@ -536,6 +543,13 @@ const BookingLogModal: React.FC<BookingLogModalProps> = ({
               )
             )}
           </div>
+
+          <LoadMore
+            hasMore={Boolean(hasNextPage)}
+            isFetching={isFetchingNextPage}
+            onClick={() => void fetchNextPage()}
+            label="Load more bookings"
+          />
         </div>
       </DialogContent>
     </Dialog>

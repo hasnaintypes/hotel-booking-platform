@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { AuditLogEntry } from "@hotel-booking/contracts";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { expectNoSeriousViolations } from "@/test/axe";
 import AuditLogPage from "./AuditLogPage";
 
 const auditApi = vi.hoisted(() => ({
@@ -88,5 +89,12 @@ describe("AuditLogPage", () => {
     await waitFor(() =>
       expect(auditApi.fetchAuditLog).toHaveBeenLastCalledWith({ cursor: undefined }),
     );
+  });
+
+  it("has no serious accessibility violations", async () => {
+    const { container } = renderPage();
+    await screen.findByText("booking.status_changed");
+
+    await expectNoSeriousViolations(container);
   });
 });

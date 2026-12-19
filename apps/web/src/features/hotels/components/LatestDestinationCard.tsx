@@ -1,23 +1,22 @@
 import { Link } from "react-router-dom";
-import type { PublicHotel } from "@hotel-booking/contracts";
-import { MapPin, Star, Users } from "lucide-react";
-import { Badge } from "@hotel-booking/ui";
+import type { HotelSuggestion } from "@hotel-booking/contracts";
+import { MapPin } from "lucide-react";
 import { SafeImage } from "@hotel-booking/ui";
 
 type Props = {
-  hotel: PublicHotel;
+  hotel: HotelSuggestion;
 };
 
 const LatestDestinationCard = ({ hotel }: Props) => {
   return (
     <Link
-      to={`/detail/${hotel._id}`}
+      to={`/detail/${hotel.id}`}
       className="group relative cursor-pointer overflow-hidden rounded-2xl shadow-soft transition-all duration-300 hover:shadow-large bg-white flex flex-col w-full h-[350px] border border-gray-10"
       style={{ minWidth: 320, maxWidth: 500 }}
     >
       <div className="w-full h-full relative">
         <SafeImage
-          src={hotel.imageUrls[0]}
+          src={hotel.thumbnail}
           alt={hotel.name}
           fill
           className="object-cover object-center transition-transform duration-500 group-hover:scale-105"
@@ -25,21 +24,6 @@ const LatestDestinationCard = ({ hotel }: Props) => {
 
         {/* Overlay Gradient */}
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
-
-        {/* Hotel Stats Badge */}
-        <div className="absolute top-4 right-4">
-          <div className="bg-white/90 backdrop-blur-sm rounded-full px-3 py-1 flex items-center space-x-1">
-            <Star className="w-4 h-4 text-yellow-500 fill-current" />
-            <span className="text-sm font-medium text-gray-700">{hotel.starRating}</span>
-          </div>
-        </div>
-
-        {/* Price Badge */}
-        <div className="absolute top-4 left-4">
-          <div className="bg-primary-600 text-white rounded-full px-3 py-1">
-            <span className="text-sm font-medium">£{hotel.pricePerNight}</span>
-          </div>
-        </div>
       </div>
 
       <div className="absolute bottom-0 p-6 w-full">
@@ -48,54 +32,16 @@ const LatestDestinationCard = ({ hotel }: Props) => {
             {hotel.name}
           </h3>
 
-          <div className="flex items-center space-x-4 text-white/90">
+          <div className="flex items-center space-x-4 text-white">
             <div className="flex items-center space-x-1">
-              <MapPin className="w-4 h-4" />
+              <MapPin className="w-4 h-4" aria-hidden="true" />
               <span className="text-sm font-medium">
                 {hotel.city}, {hotel.country}
               </span>
             </div>
           </div>
 
-          <div className="flex items-center justify-between pt-2">
-            <div className="flex flex-col space-y-2">
-              {/* Hotel Types */}
-              <div className="flex flex-wrap gap-1">
-                {Array.isArray(hotel.type) ? (
-                  hotel.type.slice(0, 3).map((type) => (
-                    <Badge
-                      key={type}
-                      variant="outline"
-                      className="text-xs px-2 py-1 bg-white/20 backdrop-blur-sm border-white/30 text-white"
-                    >
-                      {type}
-                    </Badge>
-                  ))
-                ) : (
-                  <Badge
-                    variant="outline"
-                    className="text-xs px-2 py-1 bg-white/20 backdrop-blur-sm border-white/30 text-white"
-                  >
-                    {hotel.type}
-                  </Badge>
-                )}
-              </div>
-
-              {/* Guest Capacity */}
-              <div className="flex items-center space-x-3 text-white/80">
-                <div className="flex items-center space-x-1">
-                  <Users className="w-3 h-3" />
-                  <span className="text-xs">{hotel.adultCount} adults</span>
-                </div>
-                {hotel.childCount > 0 && (
-                  <div className="flex items-center space-x-1">
-                    <Users className="w-3 h-3" />
-                    <span className="text-xs">{hotel.childCount} children</span>
-                  </div>
-                )}
-              </div>
-            </div>
-
+          <div className="flex items-center justify-end pt-2">
             <div className="bg-white/20 backdrop-blur-sm rounded-xl px-3 py-1 hover:bg-white/30 transition-colors">
               <span className="text-sm font-medium text-white">View Details</span>
             </div>

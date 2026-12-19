@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { DeadLetterList, JobQueueMetrics, SystemHealth } from "@hotel-booking/contracts";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { expectNoSeriousViolations } from "@/test/axe";
 import SystemPage from "./SystemPage";
 
 const systemApi = vi.hoisted(() => ({
@@ -115,5 +116,14 @@ describe("SystemPage", () => {
         "Duplicate of payment-2",
       ),
     );
+  });
+
+  it("has no serious accessibility violations", async () => {
+    const { container } = renderPage();
+    await screen.findByText("healthy");
+    await screen.findByText("payments");
+    await screen.findByText(/job-1/);
+
+    await expectNoSeriousViolations(container);
   });
 });

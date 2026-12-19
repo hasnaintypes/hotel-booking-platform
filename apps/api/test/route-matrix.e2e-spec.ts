@@ -99,6 +99,7 @@ const MATRIX: Case[] = [
     path: routes.hotels.adminById(hotelId),
     status: 401,
   },
+  { name: "suggest hotels", method: "get", path: routes.hotels.suggest, status: 200 },
   { name: "search hotels", method: "get", path: routes.hotels.search, status: 200 },
   { name: "hotel detail", method: "get", path: routes.hotels.byId(hotelId), status: 404 },
   {

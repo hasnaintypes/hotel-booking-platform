@@ -104,6 +104,14 @@ describe("OpenAPI snapshot", () => {
       ]),
     );
     expect(parameters).not.toContain("page");
+
+    const suggest = combined.paths?.["/api/v1/hotels/suggest"]?.get;
+    expect(suggest).toBeDefined();
+    expect(JSON.stringify(suggest)).toContain("HotelSuggestResponseDto_Output");
+    const suggestParameters = (suggest?.parameters ?? []).map((parameter) =>
+      "name" in parameter ? parameter.name : undefined,
+    );
+    expect(suggestParameters).toEqual(expect.arrayContaining(["q", "limit"]));
   });
 
   it("documents the booking, review and user routes with response schemas", () => {

@@ -1,6 +1,6 @@
 import { AxiosError } from "axios";
 import { describe, expect, it } from "vitest";
-import { apiErrorMessage } from "./api-error";
+import { apiErrorMessage, getErrorCode } from "./api-error";
 
 const failure = (status: number, data: unknown) =>
   new AxiosError("Request failed with status code " + status, "ERR_BAD_REQUEST", undefined, null, {
@@ -25,10 +25,28 @@ describe("apiErrorMessage", () => {
     );
   });
 
-  it("falls back to the problem detail, then the message", () => {
-    expect(apiErrorMessage(failure(429, { detail: "Too many failed sign-in attempts." }))).toBe(
-      "Too many failed sign-in attempts.",
+  it("maps stable API error codes to consistent messages", () => {
+    const error = failure(429, {
+      code: "TOO_MANY_REQUESTS",
+      detail: "ThrottlerException: Too Many Requests",
+    });
+    expect(apiErrorMessage(error)).toBe("Too many requests. Wait a moment and try again.");
+    expect(getErrorCode(error)).toBe("TOO_MANY_REQUESTS");
+    expect(
+      apiErrorMessage(failure(402, { code: "PAYMENT_DECLINED", detail: "card_declined" })),
+    ).toBe("Your payment was declined. Try another payment method.");
+    expect(apiErrorMessage(failure(404, { code: "NOT_FOUND" }))).toBe(
+      "We couldn't find what you were looking for.",
     );
+    expect(getErrorCode(new Error("not an axios error"))).toBeUndefined();
+  });
+
+  it("falls back to the problem detail, then the message when no code is known", () => {
+    expect(
+      apiErrorMessage(
+        failure(429, { code: "UNLISTED", detail: "Too many failed sign-in attempts." }),
+      ),
+    ).toBe("Too many failed sign-in attempts.");
     expect(apiErrorMessage(failure(400, { message: "Invalid Credentials" }))).toBe(
       "Invalid Credentials",
     );

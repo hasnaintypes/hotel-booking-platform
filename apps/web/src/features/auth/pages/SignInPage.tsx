@@ -104,7 +104,7 @@ const SignIn = () => {
                   </Label>
                   <div className="relative">
                     <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none z-10">
-                      <Mail className="h-4 w-4 text-gray-600" />
+                      <Mail className="h-4 w-4 text-gray-600" aria-hidden="true" />
                     </div>
                     <Input
                       id="email"
@@ -115,9 +115,9 @@ const SignIn = () => {
                     />
                   </div>
                   {errors.email && (
-                    <div className="flex items-center mt-1">
-                      <Badge variant="outline" className="text-red-500 border-red-200 bg-red-50">
-                        <Sparkles className="w-4 h-4 mr-1" />
+                    <div className="flex items-center mt-1" role="alert">
+                      <Badge variant="outline" className="text-red-700 border-red-300 bg-red-50">
+                        <Sparkles className="w-4 h-4 mr-1" aria-hidden="true" />
                         {errors.email.message}
                       </Badge>
                     </div>
@@ -130,7 +130,7 @@ const SignIn = () => {
                   </Label>
                   <div className="relative">
                     <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none z-10">
-                      <Lock className="h-4 w-4 text-gray-600" />
+                      <Lock className="h-4 w-4 text-gray-600" aria-hidden="true" />
                     </div>
                     <Input
                       id="password"
@@ -149,20 +149,28 @@ const SignIn = () => {
                       type="button"
                       variant="ghost"
                       size="icon"
+                      aria-label={showPassword ? "Hide password" : "Show password"}
+                      aria-pressed={showPassword}
                       className="absolute inset-y-0 right-0 pr-3 h-full"
                       onClick={() => setShowPassword(!showPassword)}
                     >
                       {showPassword ? (
-                        <EyeOff className="h-4 w-4 text-gray-400 hover:text-gray-600" />
+                        <EyeOff
+                          className="h-4 w-4 text-gray-500 hover:text-gray-700"
+                          aria-hidden="true"
+                        />
                       ) : (
-                        <Eye className="h-4 w-4 text-gray-400 hover:text-gray-600" />
+                        <Eye
+                          className="h-4 w-4 text-gray-500 hover:text-gray-700"
+                          aria-hidden="true"
+                        />
                       )}
                     </Button>
                   </div>
                   {errors.password && (
-                    <div className="flex items-center mt-1">
-                      <Badge variant="outline" className="text-red-500 border-red-200 bg-red-50">
-                        <Sparkles className="w-4 h-4 mr-1" />
+                    <div className="flex items-center mt-1" role="alert">
+                      <Badge variant="outline" className="text-red-700 border-red-300 bg-red-50">
+                        <Sparkles className="w-4 h-4 mr-1" aria-hidden="true" />
                         {errors.password.message}
                       </Badge>
                     </div>
@@ -215,7 +223,12 @@ const SignIn = () => {
                       window.location.href = `${baseUrl}/api/v1/auth/oauth/google/authorize`;
                     }}
                   >
-                    <svg className="w-5 h-5" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <svg
+                      className="w-5 h-5"
+                      viewBox="0 0 24 24"
+                      xmlns="http://www.w3.org/2000/svg"
+                      aria-hidden="true"
+                    >
                       <path
                         d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
                         fill="#4285F4"

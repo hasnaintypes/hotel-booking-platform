@@ -2,6 +2,8 @@ import { createZodDto } from "nestjs-zod";
 import {
   adminHotelListQuerySchema,
   hotelSearchQuerySchema,
+  hotelSuggestQuerySchema,
+  hotelSuggestResponseSchema,
   myHotelListQuerySchema,
   publicHotelListQuerySchema,
   publicHotelPageSchema,
@@ -10,6 +12,12 @@ import {
 
 /** `GET /api/v1/hotels/search` query parameters, validated by the shared contract. */
 export class HotelSearchQueryDto extends createZodDto(hotelSearchQuerySchema) {}
+
+/** `GET /api/v1/hotels/suggest` query parameters. */
+export class HotelSuggestQueryDto extends createZodDto(hotelSuggestQuerySchema) {}
+
+/** `GET /api/v1/hotels/suggest` response. */
+export class HotelSuggestResponseDto extends createZodDto(hotelSuggestResponseSchema) {}
 
 /** `GET /api/v1/hotels/search` and `GET /api/v1/hotels` responses. */
 export class PublicHotelPageDto extends createZodDto(publicHotelPageSchema) {}

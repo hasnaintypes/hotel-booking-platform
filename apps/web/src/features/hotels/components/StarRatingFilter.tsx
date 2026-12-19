@@ -15,6 +15,7 @@ const StarRatingFilter = ({ selectedStars, onChange }: Props) => {
         {["5", "4", "3", "2", "1"].map((star) => (
           <label key={star} className="flex items-center space-x-2 cursor-pointer text-gray-700">
             <Checkbox
+              aria-label={`${star} stars`}
               checked={selectedStars.includes(star)}
               onCheckedChange={(checked) => {
                 const synthetic = {
