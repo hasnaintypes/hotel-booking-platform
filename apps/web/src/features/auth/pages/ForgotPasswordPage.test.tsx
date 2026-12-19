@@ -60,7 +60,10 @@ describe("ForgotPasswordPage", () => {
     fireEvent.click(screen.getByRole("button", { name: /send reset link/i }));
 
     await waitFor(() =>
-      expect(mocks.requestPasswordReset).toHaveBeenCalledWith("grace@example.test"),
+      expect(mocks.requestPasswordReset).toHaveBeenCalledWith(
+        "grace@example.test",
+        expect.anything(),
+      ),
     );
     expect(
       await screen.findByText("If that email is registered, a password reset link has been sent."),

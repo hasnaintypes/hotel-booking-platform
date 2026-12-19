@@ -101,10 +101,13 @@ describe("ResetPasswordPage", () => {
     fireEvent.click(screen.getByRole("button", { name: /reset password/i }));
 
     await waitFor(() =>
-      expect(mocks.resetPassword).toHaveBeenCalledWith({
-        token: TOKEN,
-        password: "tulip-Harbour-92",
-      }),
+      expect(mocks.resetPassword).toHaveBeenCalledWith(
+        {
+          token: TOKEN,
+          password: "tulip-Harbour-92",
+        },
+        expect.anything(),
+      ),
     );
     expect(await screen.findByText("sign in page")).toBeInTheDocument();
     expect(mocks.showToast).toHaveBeenCalledWith(
