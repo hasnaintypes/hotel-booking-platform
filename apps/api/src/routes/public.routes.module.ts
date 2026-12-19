@@ -12,6 +12,8 @@ import {
   UnsubscribeController,
 } from "../modules/notifications/notifications.controller";
 import { VoucherController } from "../modules/notifications/voucher.controller";
+import { PrivacyController } from "../modules/privacy/privacy.controller";
+import { PrivacyModule } from "../modules/privacy/privacy.module";
 import { ReviewsModule } from "../modules/reviews/reviews.module";
 import { BookingReviewsController } from "../modules/reviews/booking-reviews.controller";
 import { HotelReviewsController } from "../modules/reviews/hotel-reviews.controller";
@@ -30,11 +32,13 @@ import { RegistrationController } from "../modules/users/registration.controller
     InventoryModule,
     ReviewsModule,
     NotificationsModule,
+    PrivacyModule,
   ],
   controllers: [
     AuthController,
     RegistrationController,
     MeController,
+    PrivacyController,
     HotelsController,
     HotelReviewsController,
     BookingReviewsController,

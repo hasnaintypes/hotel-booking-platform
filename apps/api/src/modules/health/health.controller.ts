@@ -1,5 +1,6 @@
 import { Controller, Get, Res, VERSION_NEUTRAL } from "@nestjs/common";
 import { ApiResponse } from "@nestjs/swagger";
+import { SkipThrottle } from "@nestjs/throttler";
 import type { HealthStatus, Readiness } from "@hotel-booking/contracts";
 import type { Response } from "express";
 import { ZodResponse } from "nestjs-zod";
@@ -7,6 +8,9 @@ import { HealthStatusDto, ReadinessDto } from "./dto/health-response.dto";
 import { HealthService } from "./health.service";
 
 @Controller({ path: "health", version: VERSION_NEUTRAL })
+// Probes run outside the database-backed throttler so liveness never touches PostgreSQL and
+// readiness can report 503 with its body instead of a throttling error when the stack is down.
+@SkipThrottle({ default: true, account: true })
 export class HealthController {
   constructor(private readonly healthService: HealthService) {}
 

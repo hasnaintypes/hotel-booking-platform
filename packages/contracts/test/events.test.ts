@@ -22,17 +22,22 @@ const event = (type: string, object: Record<string, unknown>) => ({
   data: { object },
 });
 
-/** A valid payload for every topic, including the strict notification payload. */
-const validPayload = (topic: string): Record<string, unknown> =>
-  topic === "notifications.email"
-    ? {
-        messageKey: "booking:confirmed:0f8fad5b-d9cb-469f-a165-70867728950e",
-        template: "booking_confirmation",
-        recipient: "grace@example.test",
-        locale: "en",
-        category: "transactional",
-      }
-    : {};
+/** A valid payload for every topic, including the strict notification and privacy payloads. */
+const validPayload = (topic: string): Record<string, unknown> => {
+  if (topic === "notifications.email") {
+    return {
+      messageKey: "booking:confirmed:0f8fad5b-d9cb-469f-a165-70867728950e",
+      template: "booking_confirmation",
+      recipient: "grace@example.test",
+      locale: "en",
+      category: "transactional",
+    };
+  }
+  if (topic === "privacy.export" || topic === "privacy.deletion") {
+    return { privacyRequestId: UUID };
+  }
+  return {};
+};
 
 describe("job payload contracts", () => {
   it("accepts a valid payload for every topic", () => {
@@ -82,6 +87,19 @@ describe("job payload contracts", () => {
       { messageKey: "k", template: "booking_confirmation", recipient: "not-an-email" },
     ]) {
       expect(jobPayloadSchemas["notifications.email"].safeParse(payload).success).toBe(false);
+    }
+  });
+
+  it("requires the privacy payload's request id and rejects extra keys", () => {
+    for (const topic of ["privacy.export", "privacy.deletion"] as const) {
+      for (const payload of [
+        {},
+        { privacyRequestId: "not-a-uuid" },
+        { privacyRequestId: UUID, extra: true },
+      ]) {
+        expect(jobPayloadSchemas[topic].safeParse(payload).success).toBe(false);
+        expect(() => parseJobPayload(topic, payload)).toThrow(topic);
+      }
     }
   });
 

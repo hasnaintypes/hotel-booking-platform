@@ -1,9 +1,11 @@
 import { Controller, Get, Param, Query, UseGuards } from "@nestjs/common";
 import { ApiParam } from "@nestjs/swagger";
+import { Throttle } from "@nestjs/throttler";
 import { ZodResponse } from "nestjs-zod";
 import { CurrentUser } from "../../common/decorators/current-user.decorator";
 import { OptionalJwtAuthGuard } from "../../common/guards/optional-jwt-auth.guard";
 import { UuidPipe } from "../../common/pipes/uuid.pipe";
+import { SEARCH_RATE_LIMIT } from "../../common/security/auth-rate-limit";
 import { AuthenticatedUser } from "../../common/types/jwt-payload.interface";
 import {
   HotelSearchQueryDto,
@@ -18,6 +20,7 @@ export class HotelsController {
   constructor(private readonly hotelsService: HotelsService) {}
 
   @Get("search")
+  @Throttle(SEARCH_RATE_LIMIT)
   @ZodResponse({
     type: PublicHotelPageDto,
     status: 200,
@@ -28,6 +31,7 @@ export class HotelsController {
   }
 
   @Get()
+  @Throttle(SEARCH_RATE_LIMIT)
   @ZodResponse({
     type: PublicHotelPageDto,
     status: 200,

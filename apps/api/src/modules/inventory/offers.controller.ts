@@ -3,6 +3,7 @@ import { Throttle } from "@nestjs/throttler";
 import { ZodResponse } from "nestjs-zod";
 import { CurrentUser } from "../../common/decorators/current-user.decorator";
 import { JwtAuthGuard } from "../../common/guards/jwt-auth.guard";
+import { OFFER_RATE_LIMIT } from "../../common/security/auth-rate-limit";
 import { AuthenticatedUser } from "../../common/types/jwt-payload.interface";
 import { CreateOfferDto } from "./dto/create-offer.dto";
 import { OfferDto } from "./dto/offer-response.dto";
@@ -20,7 +21,7 @@ export class OffersController {
    */
   @Post()
   @HttpCode(HttpStatus.CREATED)
-  @Throttle({ default: { limit: 60, ttl: 900000 } })
+  @Throttle(OFFER_RATE_LIMIT)
   @ZodResponse({
     type: OfferDto,
     status: 201,
