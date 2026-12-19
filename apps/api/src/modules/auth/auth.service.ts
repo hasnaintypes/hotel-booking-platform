@@ -14,8 +14,11 @@ import {
   VERIFY_EMAIL_MESSAGE,
   isCommonPassword,
   type ForgotPasswordRequest,
+  type ForgotPasswordResponse,
   type ResetPasswordRequest,
+  type ResetPasswordResponse,
   type VerifyEmailRequest,
+  type VerifyEmailResponse,
 } from "@hotel-booking/contracts";
 import { DATABASE, type Database } from "../../database/postgres.database";
 import { withRequestTransaction } from "../../database/request-transaction";
@@ -108,7 +111,7 @@ export class AuthService {
    * Starts a password reset when the address belongs to an active password account. The response
    * is always the same so it never reveals whether an account exists or its state.
    */
-  async forgotPassword(dto: ForgotPasswordRequest) {
+  async forgotPassword(dto: ForgotPasswordRequest): Promise<ForgotPasswordResponse> {
     const account = await this.users.findByEmail(dto.email);
     const credential =
       account && account.status === "active"
@@ -144,7 +147,7 @@ export class AuthService {
    * consumption and password update share a transaction, so a rejected password leaves the token
    * unconsumed.
    */
-  async resetPassword(dto: ResetPasswordRequest) {
+  async resetPassword(dto: ResetPasswordRequest): Promise<ResetPasswordResponse> {
     const passwordHash = await hashPassword(dto.password);
 
     await withRequestTransaction(this.db, async (tx) => {
@@ -172,7 +175,7 @@ export class AuthService {
   }
 
   /** Marks the email verified once, consuming the single-use token atomically. */
-  async verifyEmail(dto: VerifyEmailRequest) {
+  async verifyEmail(dto: VerifyEmailRequest): Promise<VerifyEmailResponse> {
     await withRequestTransaction(this.db, async (tx) => {
       const consumed = await this.authTokens.consume(tx, dto.token, "email_verification");
       if (!consumed) {
