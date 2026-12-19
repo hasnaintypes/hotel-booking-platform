@@ -3,6 +3,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import type { BookingCreation, PublicUser } from "@hotel-booking/contracts";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { expectNoSeriousViolations } from "@/test/axe";
 import BookingForm from "./BookingForm";
 
 const mocks = vi.hoisted(() => ({
@@ -197,5 +198,11 @@ describe("BookingForm checkout (#55)", () => {
 
     settle(booking);
     await waitFor(() => expect(screen.getByTestId("payment-element")).toBeInTheDocument());
+  });
+
+  it("has no serious accessibility violations on the details step", async () => {
+    const { container } = renderForm();
+
+    await expectNoSeriousViolations(container);
   });
 });

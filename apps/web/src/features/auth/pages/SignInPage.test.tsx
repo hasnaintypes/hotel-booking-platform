@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, useLocation } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { expectNoSeriousViolations } from "@/test/axe";
 import SignIn from "./SignInPage";
 
 const mocks = vi.hoisted(() => ({ showToast: vi.fn() }));
@@ -67,5 +68,12 @@ describe("SignInPage after Google sign-in", () => {
       "href",
       "/forgot-password",
     );
+  });
+
+  it("has no serious accessibility violations", async () => {
+    const { container } = renderAt("/sign-in");
+    await screen.findByRole("button", { name: /sign in/i });
+
+    await expectNoSeriousViolations(container);
   });
 });
