@@ -6,7 +6,8 @@ import * as reviewsApi from "@/features/reviews/api";
 import { AiFillStar } from "react-icons/ai";
 import GuestInfoForm from "@/features/bookings/components/GuestInfoForm";
 import { Badge } from "@hotel-booking/ui";
-import { SafeImage } from "@hotel-booking/ui";
+import { EmptyState, ErrorState, SafeImage } from "@hotel-booking/ui";
+import { apiErrorMessage } from "@hotel-booking/api-client";
 import type { Review } from "@hotel-booking/contracts";
 import {
   MapPin,
@@ -25,13 +26,25 @@ import {
 const Detail = () => {
   const { hotelId } = useParams();
 
-  const { data: hotel, isLoading: isHotelLoading } = useQuery({
+  const {
+    data: hotel,
+    isLoading: isHotelLoading,
+    isError: isHotelError,
+    error: hotelError,
+    refetch: refetchHotel,
+  } = useQuery({
     queryKey: hotelKeys.detail(hotelId || ""),
     queryFn: () => hotelsApi.fetchHotelById(hotelId || ""),
     enabled: !!hotelId,
   });
 
-  const { data: reviews, isLoading: isReviewsLoading } = useQuery<Review[]>({
+  const {
+    data: reviews,
+    isLoading: isReviewsLoading,
+    isError: isReviewsError,
+    error: reviewsError,
+    refetch: refetchReviews,
+  } = useQuery<Review[]>({
     queryKey: hotelKeys.reviews(hotelId || ""),
     // The detail page shows the latest first page of reviews; there is no "load more" here yet.
     queryFn: async () => (await reviewsApi.fetchHotelReviews(hotelId || "", { limit: 20 })).data,
@@ -52,16 +65,34 @@ const Detail = () => {
     );
   }
 
+  if (isHotelError) {
+    return (
+      <ErrorState
+        message={apiErrorMessage(hotelError, "Could not load this hotel. Please try again.")}
+        onRetry={() => void refetchHotel()}
+      />
+    );
+  }
+
   if (!hotel) {
-    return <div className="text-center text-lg text-gray-500 py-8">No hotel found.</div>;
+    return (
+      <EmptyState
+        title="No hotel found"
+        description="This hotel may no longer be available or the link may be incorrect."
+      />
+    );
   }
 
   return (
     <div className="space-y-6">
       <div>
-        <span className="flex">
+        <span
+          className="flex"
+          role="img"
+          aria-label={`${hotel.starRating} out of 5 stars`}
+        >
           {Array.from({ length: hotel.starRating }).map((_, i) => (
-            <AiFillStar key={i} className="fill-yellow-400" />
+            <AiFillStar key={i} className="fill-yellow-400" aria-hidden="true" />
           ))}
         </span>
         <h1 className="text-sm md:text-lg font-medium">{hotel.name}</h1>
@@ -161,7 +192,7 @@ const Detail = () => {
         {/* Hotel Description */}
         {hotel.description && (
           <div className="mt-6">
-            <h3 className="text-xl font-medium mb-3">About This Hotel</h3>
+            <h2 className="text-xl font-medium mb-3">About This Hotel</h2>
             <p className="text-gray-700 leading-relaxed whitespace-pre-line">{hotel.description}</p>
           </div>
         )}
@@ -170,7 +201,7 @@ const Detail = () => {
       {/* Contact Information */}
       {hotel.contact && (
         <div className="border border-slate-300 rounded-xl p-4">
-          <h3 className="text-xl font-medium mb-3">Contact Information</h3>
+          <h2 className="text-xl font-medium mb-3">Contact Information</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {hotel.contact.phone && (
               <div className="flex items-center gap-2">
@@ -211,7 +242,7 @@ const Detail = () => {
       {/* Hotel Policies */}
       {hotel.policies && (
         <div className="border border-slate-300 rounded-xl p-4">
-          <h3 className="text-xl font-medium mb-3">Hotel Policies</h3>
+          <h2 className="text-xl font-medium mb-3">Hotel Policies</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {hotel.policies.checkInTime && (
               <div className="flex items-center gap-2">
@@ -255,7 +286,7 @@ const Detail = () => {
 
       {/* Facilities */}
       <div className="border border-slate-300 rounded-xl p-4">
-        <h3 className="text-xl font-medium mb-3">Facilities</h3>
+        <h2 className="text-xl font-medium mb-3">Facilities</h2>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           {hotel.facilities.map((facility) => (
             <div key={facility} className="flex items-center gap-2">
@@ -287,13 +318,18 @@ const Detail = () => {
 
       {/* Guest Reviews */}
       <div className="border border-slate-300 rounded-xl p-4">
-        <h3 className="text-xl font-medium mb-3">Guest Reviews</h3>
+        <h2 className="text-xl font-medium mb-3">Guest Reviews</h2>
         {isReviewsLoading ? (
           <div className="space-y-3">
             {[1, 2].map((i) => (
               <div key={i} className="h-16 bg-gray-100 rounded-xl animate-pulse" />
             ))}
           </div>
+        ) : isReviewsError ? (
+          <ErrorState
+            message={apiErrorMessage(reviewsError, "Could not load guest reviews.")}
+            onRetry={() => void refetchReviews()}
+          />
         ) : !reviews || reviews.length === 0 ? (
           <p className="text-gray-500 text-sm">
             No reviews yet. Guests can leave a review from My Bookings after their stay.

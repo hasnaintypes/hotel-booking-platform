@@ -59,8 +59,11 @@ const SearchResultsCard = ({ hotel }: Props) => {
           {/* Star Rating Badge */}
           <div className="absolute top-4 right-4">
             <div className="bg-white/90 backdrop-blur-sm rounded-full px-3 py-1 flex items-center space-x-1">
-              <AiFillStar className="w-4 h-4 text-yellow-500" />
-              <span className="text-sm font-medium text-gray-700">{hotel.starRating}</span>
+              <AiFillStar className="w-4 h-4 text-yellow-500" aria-hidden="true" />
+              <span className="text-sm font-medium text-gray-700">
+                <span className="sr-only">Star rating: </span>
+                {hotel.starRating}
+              </span>
             </div>
           </div>
         </div>
@@ -72,9 +75,13 @@ const SearchResultsCard = ({ hotel }: Props) => {
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-2">
-                  <span className="flex">
+                  <span className="flex" role="img" aria-label={`${hotel.starRating} out of 5 stars`}>
                     {Array.from({ length: hotel.starRating }).map((_, i) => (
-                      <AiFillStar key={i} className="w-4 h-4 text-yellow-400" />
+                      <AiFillStar
+                        key={i}
+                        className="w-4 h-4 text-yellow-400"
+                        aria-hidden="true"
+                      />
                     ))}
                   </span>
                   <div className="flex flex-wrap gap-1">
@@ -101,7 +108,7 @@ const SearchResultsCard = ({ hotel }: Props) => {
               </Link>
 
               <div className="flex items-center text-gray-600">
-                <MapPin className="w-4 h-4 mr-1" />
+                <MapPin className="w-4 h-4 mr-1" aria-hidden="true" />
                 <span className="text-sm">
                   {hotel.city}, {hotel.country}
                 </span>
@@ -114,7 +121,7 @@ const SearchResultsCard = ({ hotel }: Props) => {
             {/* Hotel Stats */}
             <div className="flex items-center space-x-6 text-sm text-gray-600">
               <div className="flex items-center space-x-1">
-                <AiFillStar className="w-4 h-4 text-yellow-400" />
+                <AiFillStar className="w-4 h-4 text-yellow-400" aria-hidden="true" />
                 <span>
                   {hotel.averageRating && hotel.averageRating > 0
                     ? `${hotel.averageRating.toFixed(1)} avg rating`
@@ -126,7 +133,7 @@ const SearchResultsCard = ({ hotel }: Props) => {
 
           {/* Facilities */}
           <div className="mt-6">
-            <h4 className="text-sm font-medium text-gray-700 mb-3">Key Amenities</h4>
+            <h3 className="text-sm font-medium text-gray-700 mb-3">Key Amenities</h3>
             <div className="flex flex-wrap gap-2">
               {hotel.facilities.slice(0, 6).map((facility) => {
                 const IconComponent = getFacilityIcon(facility);
@@ -136,7 +143,7 @@ const SearchResultsCard = ({ hotel }: Props) => {
                     variant="outline"
                     className="flex items-center space-x-1.5 px-3 py-1.5 text-xs"
                   >
-                    <IconComponent className="w-3 h-3 text-primary-600" />
+                    <IconComponent className="w-3 h-3 text-primary-600" aria-hidden="true" />
                     <span>{facility}</span>
                   </Badge>
                 );

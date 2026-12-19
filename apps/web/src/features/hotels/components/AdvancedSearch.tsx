@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import type { LucideIcon } from "lucide-react";
 import {
@@ -42,6 +42,7 @@ import { Checkbox } from "@hotel-booking/ui";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@hotel-booking/ui";
 import { SelectOptionLabel } from "@hotel-booking/ui";
 import FilterSectionLabel from "@/features/hotels/components/FilterSectionLabel";
+import DestinationTypeahead from "@/features/hotels/components/DestinationTypeahead";
 
 interface AdvancedSearchProps {
   onSearch: (searchData: unknown) => void;
@@ -159,27 +160,6 @@ const AdvancedSearch: React.FC<AdvancedSearchProps> = ({ onSearch, isExpanded = 
     spa: false,
   });
 
-  const [showDropdown, setShowDropdown] = useState(false);
-  const [filteredPlaces, setFilteredPlaces] = useState<string[]>([]);
-
-  useEffect(() => {
-    setShowDropdown(false);
-    setFilteredPlaces([]);
-  }, []);
-
-  useEffect(() => {
-    if (searchData.destination.length > 0) {
-      const filtered = places.filter((place) =>
-        place.toLowerCase().includes(searchData.destination.toLowerCase()),
-      );
-      setFilteredPlaces(filtered);
-      setShowDropdown(true);
-    } else {
-      setFilteredPlaces([]);
-      setShowDropdown(false);
-    }
-  }, [searchData.destination, places]);
-
   const facilityOptions = [
     { id: "wifi", label: "Free WiFi", icon: "📶" },
     { id: "parking", label: "Free Parking", icon: "🚗" },
@@ -240,8 +220,6 @@ const AdvancedSearch: React.FC<AdvancedSearchProps> = ({ onSearch, isExpanded = 
       gym: false,
       spa: false,
     });
-    setShowDropdown(false);
-    setFilteredPlaces([]);
   };
 
   // Show Clear Search when any field differs from empty defaults
@@ -278,8 +256,6 @@ const AdvancedSearch: React.FC<AdvancedSearchProps> = ({ onSearch, isExpanded = 
     const childCount = searchData.childCount ?? 0;
 
     search.saveSearchValues(destination, checkIn, resolvedCheckOut, adultCount, childCount);
-    setShowDropdown(false);
-    setFilteredPlaces([]);
 
     const searchParams = new URLSearchParams();
     searchParams.append("destination", destination);
@@ -324,40 +300,17 @@ const AdvancedSearch: React.FC<AdvancedSearchProps> = ({ onSearch, isExpanded = 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 pb-6">
         <div className="space-y-2">
           <FilterSectionLabel icon={MapPin} title="Destination" className="mb-0" />
-          <div className="relative">
-            <Input
-              type="text"
-              placeholder="Where are you going?"
-              className={inputFocusClass}
-              value={searchData.destination}
-              onChange={(e) => handleInputChange("destination", e.target.value)}
-              onFocus={() => setShowDropdown(searchData.destination.length > 0)}
-              onBlur={() => setShowDropdown(false)}
-            />
-            <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
-            {showDropdown && (
-              <ul className="absolute top-full left-0 w-full bg-white border border-gray-200 rounded-xl shadow-xl z-10 max-h-40 overflow-y-auto mt-1">
-                {filteredPlaces.length === 0 ? (
-                  <li className="px-4 py-2 text-sm text-gray-500">
-                    No destination found in our hotel locations
-                  </li>
-                ) : (
-                  filteredPlaces.map((place) => (
-                    <li
-                      key={place}
-                      className="px-4 py-2 cursor-pointer hover:bg-gray-100 text-sm text-gray-700 border-b border-gray-100 last:border-b-0"
-                      onMouseDown={() => {
-                        handleInputChange("destination", place);
-                        setShowDropdown(false);
-                      }}
-                    >
-                      {place}
-                    </li>
-                  ))
-                )}
-              </ul>
-            )}
-          </div>
+          <DestinationTypeahead
+            value={searchData.destination}
+            onChange={(value) => handleInputChange("destination", value)}
+            onSelect={(suggestion) => {
+              handleInputChange("destination", suggestion.city.trim() || suggestion.name);
+            }}
+            label="Destination"
+            placeholder="Where are you going?"
+            inputClassName={inputFocusClass}
+            icon={<MapPin className="h-4 w-4" aria-hidden="true" />}
+          />
         </div>
 
         <div className="space-y-2">
@@ -365,6 +318,7 @@ const AdvancedSearch: React.FC<AdvancedSearchProps> = ({ onSearch, isExpanded = 
           <div className="relative">
             <Input
               type="date"
+              aria-label="Check-in date"
               className={dateInputFocusClass}
               value={formatDateInputValue(searchData.checkIn)}
               onChange={(e) => handleInputChange("checkIn", parseDateInputValue(e.target.value))}
@@ -378,6 +332,7 @@ const AdvancedSearch: React.FC<AdvancedSearchProps> = ({ onSearch, isExpanded = 
           <div className="relative">
             <Input
               type="date"
+              aria-label="Check-out date"
               className={dateInputFocusClass}
               value={formatDateInputValue(searchData.checkOut)}
               onChange={(e) => handleInputChange("checkOut", parseDateInputValue(e.target.value))}
@@ -402,7 +357,7 @@ const AdvancedSearch: React.FC<AdvancedSearchProps> = ({ onSearch, isExpanded = 
               }));
             }}
           >
-            <SelectTrigger className="h-11">
+            <SelectTrigger className="h-11" aria-label="Guests">
               <SelectValue placeholder="Select number of guests" />
             </SelectTrigger>
             <SelectContent>
@@ -420,6 +375,7 @@ const AdvancedSearch: React.FC<AdvancedSearchProps> = ({ onSearch, isExpanded = 
         <button
           type="button"
           onClick={() => setShowAdvanced(!showAdvanced)}
+          aria-expanded={showAdvanced}
           className="flex items-center gap-2 text-primary-600 hover:text-primary-700 font-medium transition-colors"
         >
           <Filter className="w-4 h-4" />
@@ -457,6 +413,7 @@ const AdvancedSearch: React.FC<AdvancedSearchProps> = ({ onSearch, isExpanded = 
                 <Input
                   type="number"
                   placeholder="Min"
+                  aria-label="Minimum price"
                   className="text-gray-700"
                   value={searchData.minPrice}
                   onChange={(e) => handleInputChange("minPrice", e.target.value)}
@@ -465,6 +422,7 @@ const AdvancedSearch: React.FC<AdvancedSearchProps> = ({ onSearch, isExpanded = 
                 <Input
                   type="number"
                   placeholder="Max"
+                  aria-label="Maximum price"
                   className="text-gray-700"
                   value={searchData.maxPrice}
                   onChange={(e) => handleInputChange("maxPrice", e.target.value)}
@@ -478,7 +436,7 @@ const AdvancedSearch: React.FC<AdvancedSearchProps> = ({ onSearch, isExpanded = 
                 value={searchData.starRating || "any"}
                 onValueChange={(v) => handleInputChange("starRating", v === "any" ? "" : v)}
               >
-                <SelectTrigger>
+                <SelectTrigger aria-label="Star rating">
                   <SelectValue placeholder="Any Rating" />
                 </SelectTrigger>
                 <SelectContent>
@@ -499,7 +457,7 @@ const AdvancedSearch: React.FC<AdvancedSearchProps> = ({ onSearch, isExpanded = 
                 value={searchData.hotelType || "any"}
                 onValueChange={(v) => handleInputChange("hotelType", v === "any" ? "" : v)}
               >
-                <SelectTrigger>
+                <SelectTrigger aria-label="Hotel type">
                   <SelectValue placeholder="Any Type" />
                 </SelectTrigger>
                 <SelectContent>
@@ -524,6 +482,7 @@ const AdvancedSearch: React.FC<AdvancedSearchProps> = ({ onSearch, isExpanded = 
                   <Checkbox
                     checked={searchData.facilities.includes(facility.id)}
                     onCheckedChange={() => handleFacilityToggle(facility.id)}
+                    aria-label={facility.label}
                   />
                   <span className="text-sm">
                     {facility.icon} {facility.label}
@@ -541,7 +500,7 @@ const AdvancedSearch: React.FC<AdvancedSearchProps> = ({ onSearch, isExpanded = 
                 value={searchData.sortBy}
                 onValueChange={(v) => handleInputChange("sortBy", v)}
               >
-                <SelectTrigger>
+                <SelectTrigger aria-label="Sort by">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -560,7 +519,7 @@ const AdvancedSearch: React.FC<AdvancedSearchProps> = ({ onSearch, isExpanded = 
                 value={searchData.radius}
                 onValueChange={(v) => handleInputChange("radius", v)}
               >
-                <SelectTrigger>
+                <SelectTrigger aria-label="Search radius">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
