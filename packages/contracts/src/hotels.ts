@@ -88,6 +88,25 @@ export const hotelSearchQuerySchema = cursorPageQuerySchema.extend({
   sortOption: optionalQueryEnum(HOTEL_SEARCH_SORT_OPTIONS),
 });
 
+/** `GET /api/v1/hotels/suggest` query parameters for the bounded destination typeahead. */
+export const hotelSuggestQuerySchema = z.object({
+  q: optionalQueryString(100),
+  limit: optionalQueryInt(1, 20),
+});
+
+/** One lightweight suggestion row: enough to render a typeahead, never the full hotel. */
+export const hotelSuggestionSchema = z.object({
+  id: uuidSchema,
+  name: z.string(),
+  city: z.string(),
+  country: z.string(),
+  thumbnail: z.string().nullable(),
+});
+
+export const hotelSuggestResponseSchema = z.object({
+  data: z.array(hotelSuggestionSchema),
+});
+
 /** A cursor page of public hotels, shared by the catalogue and search responses. */
 export const publicHotelPageSchema = cursorPageSchema(publicHotelSchema);
 
@@ -142,6 +161,9 @@ export type HotelPolicies = z.infer<typeof hotelPoliciesSchema>;
 export type PublicHotel = z.infer<typeof publicHotelSchema>;
 export type HotelSearchQuery = z.infer<typeof hotelSearchQuerySchema>;
 export type HotelSearchResponse = z.infer<typeof hotelSearchResponseSchema>;
+export type HotelSuggestQuery = z.infer<typeof hotelSuggestQuerySchema>;
+export type HotelSuggestion = z.infer<typeof hotelSuggestionSchema>;
+export type HotelSuggestResponse = z.infer<typeof hotelSuggestResponseSchema>;
 export type HotelSearchSortOption = (typeof HOTEL_SEARCH_SORT_OPTIONS)[number];
 export type ManageHotel = z.infer<typeof manageHotelSchema>;
 export type ManageHotelListItem = z.infer<typeof manageHotelListItemSchema>;

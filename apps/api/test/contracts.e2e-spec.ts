@@ -1,5 +1,6 @@
 import {
   hotelSearchResponseSchema,
+  hotelSuggestResponseSchema,
   problemDetailsSchema,
   publicHotelPageSchema,
   publicHotelSchema,
@@ -43,6 +44,14 @@ describe("hotel contracts", () => {
     const page = hotelSearchResponseSchema.parse(res.body);
     expect(page.pageInfo.hasMore).toBe(false);
     expect(page.data.length).toBeGreaterThan(0);
+  });
+
+  it("returns suggestions that satisfy the published schema", async () => {
+    const res = await anonymous(t).get(routes.hotels.suggest).query({ q: "Contract" });
+
+    expect(res.status).toBe(200);
+    const parsed = hotelSuggestResponseSchema.parse(res.body);
+    expect(parsed.data.map((item) => item.id)).toContain(hotel.id);
   });
 
   it("returns one hotel that satisfies the published schema", async () => {

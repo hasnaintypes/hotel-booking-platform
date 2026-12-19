@@ -9,6 +9,8 @@ import { SEARCH_RATE_LIMIT } from "../../common/security/auth-rate-limit";
 import { AuthenticatedUser } from "../../common/types/jwt-payload.interface";
 import {
   HotelSearchQueryDto,
+  HotelSuggestQueryDto,
+  HotelSuggestResponseDto,
   PublicHotelDto,
   PublicHotelListQueryDto,
   PublicHotelPageDto,
@@ -18,6 +20,17 @@ import { HotelsService } from "./hotels.service";
 @Controller("hotels")
 export class HotelsController {
   constructor(private readonly hotelsService: HotelsService) {}
+
+  @Get("suggest")
+  @Throttle(SEARCH_RATE_LIMIT)
+  @ZodResponse({
+    type: HotelSuggestResponseDto,
+    status: 200,
+    description: "Bounded hotel suggestions matching the query",
+  })
+  suggest(@Query() query: HotelSuggestQueryDto) {
+    return this.hotelsService.suggest(query);
+  }
 
   @Get("search")
   @Throttle(SEARCH_RATE_LIMIT)
