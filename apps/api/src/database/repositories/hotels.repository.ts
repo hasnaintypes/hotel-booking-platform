@@ -258,13 +258,21 @@ export class HotelsRepository {
         sql`(lower(${hotels.name}) like ${pattern} escape '\\' or lower(${hotels.city}) like ${pattern} escape '\\' or lower(${hotels.country}) like ${pattern} escape '\\')`,
       );
     }
+    // Build the correlated subquery through Drizzle so its outer `hotels.id` reference stays
+    // table-qualified; a raw template would render `"hotel_id" = "id"` against hotel_images.
+    const thumbnail = this.db
+      .select({ url: hotelImages.url })
+      .from(hotelImages)
+      .where(eq(hotelImages.hotelId, hotels.id))
+      .orderBy(asc(hotelImages.position))
+      .limit(1);
     return this.db
       .select({
         id: hotels.id,
         name: hotels.name,
         city: hotels.city,
         country: hotels.country,
-        thumbnail: sql<string | null>`(select ${hotelImages.url} from ${hotelImages} where ${hotelImages.hotelId} = ${hotels.id} order by ${hotelImages.position} asc limit 1)`,
+        thumbnail: sql<string | null>`(${thumbnail})`,
       })
       .from(hotels)
       .where(and(...conditions))
