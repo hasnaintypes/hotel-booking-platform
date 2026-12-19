@@ -49,10 +49,13 @@ describe("Admin SignInPage", () => {
     fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Please sign in again to continue.");
-    expect(mocks.signIn).toHaveBeenCalledWith({
-      email: "ops@example.com",
-      password: "secret123",
-    });
+    expect(mocks.signIn).toHaveBeenCalledWith(
+      {
+        email: "ops@example.com",
+        password: "secret123",
+      },
+      expect.anything(),
+    );
   });
 
   it("has no serious accessibility violations", async () => {
