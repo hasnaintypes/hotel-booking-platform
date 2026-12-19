@@ -1,3 +1,4 @@
+import { apiErrorMessage } from "@hotel-booking/api-client";
 import { useQuery } from "@tanstack/react-query";
 import * as hotelsApi from "@/features/hotels/api";
 import LatestDestinationCard from "@/features/hotels/components/LatestDestinationCard";
@@ -44,7 +45,7 @@ const Home = () => {
 
           {isError ? (
             <ErrorState
-              message="Could not load destinations right now."
+              message={apiErrorMessage(error, "Could not load destinations right now.")}
               onRetry={() => void refetch()}
             />
           ) : !isLoading && destinations.length === 0 ? (
