@@ -1,11 +1,22 @@
 import { useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Badge, Button } from "@hotel-booking/ui";
-import { getErrorStatus } from "@hotel-booking/api-client";
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  Badge,
+  Button,
+  EmptyState,
+  ErrorState,
+  LoadMore,
+  LoadingState,
+} from "@hotel-booking/ui";
+import { apiErrorMessage, getErrorStatus } from "@hotel-booking/api-client";
 import { toast } from "sonner";
 import { adminKeys } from "@/shared/lib/query-keys";
+import { flattenPages, nextCursorPageParam } from "@/shared/lib/infinite-pages";
 import { invalidateAdminInsights } from "@/shared/lib/query-invalidation";
 import { createRollup, fetchInsightsDashboard, fetchRollups, suggestInsightsCopy } from "../api";
+
+/** Rollups requested per page; "Load more" streams older captures. */
+const ROLLUPS_PAGE_SIZE = 10;
 
 const DashboardPage = () => {
   const queryClient = useQueryClient();
@@ -19,9 +30,11 @@ const DashboardPage = () => {
     queryFn: fetchInsightsDashboard,
   });
 
-  const rollupsQuery = useQuery({
+  const rollupsQuery = useInfiniteQuery({
     queryKey: adminKeys.rollups,
-    queryFn: () => fetchRollups({ limit: 100 }),
+    initialPageParam: undefined as string | undefined,
+    queryFn: ({ pageParam }) => fetchRollups({ limit: ROLLUPS_PAGE_SIZE, cursor: pageParam }),
+    getNextPageParam: nextCursorPageParam,
   });
 
   const captureMutation = useMutation({
@@ -61,7 +74,7 @@ const DashboardPage = () => {
   });
 
   const overview = insightsQuery.data?.overview;
-  const rollups = rollupsQuery.data?.data;
+  const rollups = flattenPages(rollupsQuery.data);
 
   return (
     <div className="space-y-6">
@@ -116,6 +129,7 @@ const DashboardPage = () => {
 
       <textarea
         rows={3}
+        aria-label="Insights notepad"
         value={notepad}
         onChange={(event) => setNotepad(event.target.value)}
         placeholder="Local notepad for AI insights copy (not persisted)"
@@ -123,24 +137,12 @@ const DashboardPage = () => {
       />
 
       {insightsQuery.isLoading ? (
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-          {[1, 2, 3, 4].map((item) => (
-            <div key={item} className="h-24 animate-pulse rounded-xl bg-slate-200" />
-          ))}
-        </div>
+        <LoadingState compact message="Loading dashboard figures…" />
       ) : insightsQuery.isError ? (
-        <div className="rounded-xl border border-red-200 bg-white p-4">
-          <p className="text-sm text-red-700">Could not load dashboard figures.</p>
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            className="mt-2"
-            onClick={() => insightsQuery.refetch()}
-          >
-            Retry
-          </Button>
-        </div>
+        <ErrorState
+          message={apiErrorMessage(insightsQuery.error, "Could not load dashboard figures.")}
+          onRetry={() => void insightsQuery.refetch()}
+        />
       ) : (
         <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
           {[
@@ -165,45 +167,41 @@ const DashboardPage = () => {
       <div className="rounded-xl border border-slate-200 bg-white p-4">
         <h2 className="mb-3 font-medium text-slate-900">Recent rollups</h2>
         {rollupsQuery.isLoading ? (
-          <div className="space-y-2">
-            {[1, 2].map((item) => (
-              <div key={item} className="h-12 animate-pulse rounded bg-slate-100" />
-            ))}
-          </div>
+          <LoadingState compact message="Loading rollups…" />
         ) : rollupsQuery.isError ? (
-          <div className="space-y-2">
-            <p className="text-sm text-red-600">
-              Failed to load rollups. Retry or check network / extensions.
-            </p>
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              onClick={() => rollupsQuery.refetch()}
-            >
-              Retry
-            </Button>
-          </div>
-        ) : !rollups?.length ? (
-          <p className="text-sm text-slate-500">
-            No rollups yet. Capture one to persist live business figures.
-          </p>
+          <ErrorState
+            message={apiErrorMessage(rollupsQuery.error, "Failed to load rollups.")}
+            onRetry={() => void rollupsQuery.refetch()}
+          />
+        ) : rollups.length === 0 ? (
+          <EmptyState
+            title="No rollups yet"
+            description="Capture one to persist live business figures."
+          />
         ) : (
-          <ul className="divide-y divide-slate-100">
-            {rollups.slice(0, 10).map((rollup) => (
-              <li key={rollup._id} className="flex flex-wrap items-center gap-3 py-3 text-sm">
-                <span className="font-medium text-slate-800">
-                  {new Date(rollup.date).toLocaleString()}
-                </span>
-                <Badge variant="outline">{rollup.metrics.totalBookings} bookings</Badge>
-                <Badge variant="outline">
-                  £{Number(rollup.metrics.totalRevenue).toLocaleString()}
-                </Badge>
-                <Badge variant="outline">cancel {rollup.metrics.cancellationRate}%</Badge>
-                <Badge variant="outline">rating {rollup.metrics.averageRating}</Badge>
-              </li>
-            ))}
-          </ul>
+          <>
+            <ul className="divide-y divide-slate-100">
+              {rollups.map((rollup) => (
+                <li key={rollup._id} className="flex flex-wrap items-center gap-3 py-3 text-sm">
+                  <span className="font-medium text-slate-800">
+                    {new Date(rollup.date).toLocaleString()}
+                  </span>
+                  <Badge variant="outline">{rollup.metrics.totalBookings} bookings</Badge>
+                  <Badge variant="outline">
+                    £{Number(rollup.metrics.totalRevenue).toLocaleString()}
+                  </Badge>
+                  <Badge variant="outline">cancel {rollup.metrics.cancellationRate}%</Badge>
+                  <Badge variant="outline">rating {rollup.metrics.averageRating}</Badge>
+                </li>
+              ))}
+            </ul>
+            <LoadMore
+              hasMore={Boolean(rollupsQuery.hasNextPage)}
+              isFetching={rollupsQuery.isFetchingNextPage}
+              onClick={() => void rollupsQuery.fetchNextPage()}
+              label="Load more rollups"
+            />
+          </>
         )}
       </div>
     </div>

@@ -2,7 +2,17 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiErrorMessage } from "@hotel-booking/api-client";
 import type { DeadLetterJob } from "@hotel-booking/contracts";
-import { Badge, Button, Card, CardContent, CardHeader, CardTitle } from "@hotel-booking/ui";
+import {
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  EmptyState,
+  ErrorState,
+  LoadingState,
+} from "@hotel-booking/ui";
 import { toast } from "sonner";
 import { adminKeys } from "@/shared/lib/query-keys";
 import { invalidateAdminSystem } from "@/shared/lib/query-invalidation";
@@ -129,12 +139,12 @@ const DeadLetterRow = ({ job }: { job: DeadLetterJob }) => {
 
 const SystemPage = () => {
   const healthQuery = useQuery({
-    queryKey: [...adminKeys.system, "health"],
+    queryKey: adminKeys.systemHealth(),
     queryFn: fetchSystemHealth,
   });
-  const jobsQuery = useQuery({ queryKey: [...adminKeys.system, "jobs"], queryFn: fetchJobMetrics });
+  const jobsQuery = useQuery({ queryKey: adminKeys.systemJobs(), queryFn: fetchJobMetrics });
   const deadLettersQuery = useQuery({
-    queryKey: [...adminKeys.system, "dead-letter"],
+    queryKey: adminKeys.systemDeadLetters(),
     queryFn: fetchDeadLetters,
   });
 
@@ -157,9 +167,12 @@ const SystemPage = () => {
         </CardHeader>
         <CardContent>
           {healthQuery.isLoading ? (
-            <div className="h-16 animate-pulse rounded-xl bg-slate-200" />
+            <LoadingState compact message="Loading system health…" />
           ) : healthQuery.isError || !health ? (
-            <p className="text-sm text-red-600">Could not load system health.</p>
+            <ErrorState
+              message={apiErrorMessage(healthQuery.error, "Could not load system health.")}
+              onRetry={() => void healthQuery.refetch()}
+            />
           ) : (
             <div className="grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-4">
               <div>
@@ -199,9 +212,12 @@ const SystemPage = () => {
         </CardHeader>
         <CardContent>
           {jobsQuery.isLoading ? (
-            <div className="h-24 animate-pulse rounded-xl bg-slate-200" />
+            <LoadingState compact message="Loading queue metrics…" />
           ) : jobsQuery.isError || !metrics ? (
-            <p className="text-sm text-red-600">Could not load queue metrics.</p>
+            <ErrorState
+              message={apiErrorMessage(jobsQuery.error, "Could not load queue metrics.")}
+              onRetry={() => void jobsQuery.refetch()}
+            />
           ) : (
             <div className="space-y-3">
               <p className="text-sm text-slate-600">
@@ -252,11 +268,17 @@ const SystemPage = () => {
         </CardHeader>
         <CardContent>
           {deadLettersQuery.isLoading ? (
-            <div className="h-24 animate-pulse rounded-xl bg-slate-200" />
+            <LoadingState compact message="Loading dead-letter jobs…" />
           ) : deadLettersQuery.isError || !deadLetters ? (
-            <p className="text-sm text-red-600">Could not load dead-letter jobs.</p>
+            <ErrorState
+              message={apiErrorMessage(deadLettersQuery.error, "Could not load dead-letter jobs.")}
+              onRetry={() => void deadLettersQuery.refetch()}
+            />
           ) : deadLetters.jobs.length === 0 ? (
-            <p className="text-sm text-slate-500">No jobs have exhausted their retries.</p>
+            <EmptyState
+              title="No dead-letter jobs"
+              description="No jobs have exhausted their retries."
+            />
           ) : (
             <ul className="space-y-3">
               {deadLetters.jobs.map((job) => (

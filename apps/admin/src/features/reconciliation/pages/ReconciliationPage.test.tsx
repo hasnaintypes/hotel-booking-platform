@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
 import type { Discrepancy } from "@hotel-booking/contracts";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { expectNoSeriousViolations } from "@/test/axe";
 import ReconciliationPage from "./ReconciliationPage";
 
 const reconciliationApi = vi.hoisted(() => ({
@@ -97,5 +98,12 @@ describe("ReconciliationPage", () => {
         resolution: "Refund issued in Stripe",
       }),
     );
+  });
+
+  it("has no serious accessibility violations", async () => {
+    const { container } = renderPage();
+    await screen.findByText(/local: paid/);
+
+    await expectNoSeriousViolations(container);
   });
 });

@@ -3,7 +3,7 @@ import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-q
 import type { InfiniteData } from "@tanstack/react-query";
 import type { LegacyColumnDef } from "@tanstack/react-table/legacy";
 import type { AdminHotel, CursorPage } from "@hotel-booking/contracts";
-import { Badge, Button, DataTable, LoadMore } from "@hotel-booking/ui";
+import { Badge, Button, DataTable, ErrorState, LoadMore, LoadingState } from "@hotel-booking/ui";
 import { apiErrorMessage } from "@hotel-booking/api-client";
 import { toast } from "sonner";
 import { getHotelUrl } from "@/shared/lib/app-urls";
@@ -14,12 +14,15 @@ import { fetchHotels, updateHotelActive } from "../api";
 
 type HotelsCache = InfiniteData<CursorPage<AdminHotel>>;
 
+/** Rows per cursor page — large enough to scan, small enough to stay fast. */
+const HOTELS_PAGE_SIZE = 25;
+
 const HotelsPage = () => {
   const queryClient = useQueryClient();
   const hotelsQuery = useInfiniteQuery({
     queryKey: adminKeys.hotels,
     initialPageParam: undefined as string | undefined,
-    queryFn: ({ pageParam }) => fetchHotels({ limit: 100, cursor: pageParam }),
+    queryFn: ({ pageParam }) => fetchHotels({ limit: HOTELS_PAGE_SIZE, cursor: pageParam }),
     getNextPageParam: nextCursorPageParam,
   });
   const hotels = flattenPages(hotelsQuery.data);
@@ -123,13 +126,12 @@ const HotelsPage = () => {
       </div>
 
       {hotelsQuery.isLoading ? (
-        <div className="space-y-2">
-          {[1, 2, 3].map((item) => (
-            <div key={item} className="h-14 animate-pulse rounded-xl bg-slate-200" />
-          ))}
-        </div>
+        <LoadingState message="Loading hotels…" />
       ) : hotelsQuery.isError ? (
-        <p className="text-sm text-red-600">Could not load hotels.</p>
+        <ErrorState
+          message={apiErrorMessage(hotelsQuery.error, "Could not load hotels.")}
+          onRetry={() => void hotelsQuery.refetch()}
+        />
       ) : (
         <>
           <DataTable columns={columns} data={hotels} searchPlaceholder="Search hotels…" />

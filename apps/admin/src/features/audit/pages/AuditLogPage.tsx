@@ -8,8 +8,12 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
+  EmptyState,
+  ErrorState,
   LoadMore,
+  LoadingState,
 } from "@hotel-booking/ui";
+import { apiErrorMessage } from "@hotel-booking/api-client";
 import { adminKeys } from "@/shared/lib/query-keys";
 import { flattenPages, nextCursorPageParam } from "@/shared/lib/infinite-pages";
 import { fetchAuditLog } from "../api";
@@ -99,7 +103,7 @@ const AuditLogPage = () => {
 
   const filters = toQueryFilters(applied);
   const auditQuery = useInfiniteQuery({
-    queryKey: [...adminKeys.auditLog, filters, "infinite"],
+    queryKey: adminKeys.auditLogList(filters),
     initialPageParam: undefined as string | undefined,
     queryFn: ({ pageParam }) => fetchAuditLog({ ...filters, cursor: pageParam }),
     getNextPageParam: nextCursorPageParam,
@@ -202,11 +206,17 @@ const AuditLogPage = () => {
         </CardHeader>
         <CardContent>
           {auditQuery.isLoading ? (
-            <div className="h-24 animate-pulse rounded-xl bg-slate-200" />
+            <LoadingState compact message="Loading audit rows…" />
           ) : auditQuery.isError ? (
-            <p className="text-sm text-red-600">Could not load the audit log.</p>
+            <ErrorState
+              message={apiErrorMessage(auditQuery.error, "Could not load the audit log.")}
+              onRetry={() => void auditQuery.refetch()}
+            />
           ) : entries.length === 0 ? (
-            <p className="text-sm text-slate-500">No audit rows match these filters.</p>
+            <EmptyState
+              title="No matching audit rows"
+              description="No audit rows match these filters."
+            />
           ) : (
             <ul className="space-y-3">
               {entries.map((entry) => (

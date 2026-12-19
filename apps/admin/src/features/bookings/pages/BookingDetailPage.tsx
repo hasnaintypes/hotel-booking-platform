@@ -2,7 +2,16 @@ import { Link, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import type { BookingEvent, BookingPayment } from "@hotel-booking/contracts";
 import { bookingStatusLabel } from "@/features/bookings/lib/booking-utils";
-import { Badge, Card, CardContent, CardHeader, CardTitle } from "@hotel-booking/ui";
+import {
+  Badge,
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  ErrorState,
+  LoadingState,
+} from "@hotel-booking/ui";
+import { apiErrorMessage } from "@hotel-booking/api-client";
 import { adminKeys } from "@/shared/lib/query-keys";
 import { fetchBookingDetail } from "../api";
 import BookingActions from "../components/BookingActions";
@@ -61,19 +70,22 @@ const EventRow = ({ event }: { event: BookingEvent }) => {
 const BookingDetailPage = () => {
   const { id } = useParams<{ id: string }>();
   const detailQuery = useQuery({
-    queryKey: [...adminKeys.bookings, id],
+    queryKey: adminKeys.bookingDetail(id ?? ""),
     queryFn: () => fetchBookingDetail(id!),
     enabled: Boolean(id),
   });
 
   if (detailQuery.isLoading) {
-    return <div className="h-40 animate-pulse rounded-xl bg-slate-200" />;
+    return <LoadingState message="Loading booking…" />;
   }
 
   if (detailQuery.isError || !detailQuery.data) {
     return (
       <div className="space-y-3">
-        <p className="text-sm text-red-600">Could not load this booking.</p>
+        <ErrorState
+          message={apiErrorMessage(detailQuery.error, "Could not load this booking.")}
+          onRetry={() => void detailQuery.refetch()}
+        />
         <Link to="/bookings" className="text-sm text-primary-700 hover:underline">
           Back to bookings
         </Link>

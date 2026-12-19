@@ -4,7 +4,8 @@ import type { LegacyColumnDef } from "@tanstack/react-table/legacy";
 import { Link } from "react-router-dom";
 import type { AdminBookingListQuery, Booking, BookingStatus } from "@hotel-booking/contracts";
 import { bookingStatusLabel } from "@/features/bookings/lib/booking-utils";
-import { Badge, DataTable, LoadMore } from "@hotel-booking/ui";
+import { Badge, DataTable, ErrorState, LoadMore, LoadingState } from "@hotel-booking/ui";
+import { apiErrorMessage } from "@hotel-booking/api-client";
 import { adminKeys } from "@/shared/lib/query-keys";
 import { flattenPages, nextCursorPageParam } from "@/shared/lib/infinite-pages";
 import { fetchBookings } from "../api";
@@ -42,7 +43,7 @@ const BookingsPage = () => {
   );
 
   const bookingsQuery = useInfiniteQuery({
-    queryKey: [...adminKeys.bookings, filters, "infinite"],
+    queryKey: adminKeys.bookingsList(filters),
     initialPageParam: undefined as string | undefined,
     queryFn: ({ pageParam }) => fetchBookings({ ...filters, cursor: pageParam }),
     getNextPageParam: nextCursorPageParam,
@@ -165,13 +166,12 @@ const BookingsPage = () => {
       </div>
 
       {bookingsQuery.isLoading ? (
-        <div className="space-y-2">
-          {[1, 2, 3].map((item) => (
-            <div key={item} className="h-20 animate-pulse rounded-xl bg-slate-200" />
-          ))}
-        </div>
+        <LoadingState message="Loading bookings…" />
       ) : bookingsQuery.isError ? (
-        <p className="text-sm text-red-600">Could not load bookings.</p>
+        <ErrorState
+          message={apiErrorMessage(bookingsQuery.error, "Could not load bookings.")}
+          onRetry={() => void bookingsQuery.refetch()}
+        />
       ) : (
         <>
           <DataTable

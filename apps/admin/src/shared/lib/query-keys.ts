@@ -9,4 +9,15 @@ export const adminKeys = {
   rollups: ["admin", "rollups"] as const,
   auditLog: ["admin", "audit-log"] as const,
   system: ["admin", "system"] as const,
+  systemHealth: () => [...adminKeys.system, "health"] as const,
+  systemJobs: () => [...adminKeys.system, "jobs"] as const,
+  systemDeadLetters: () => [...adminKeys.system, "dead-letter"] as const,
+  bookingDetail: (id: string) => [...adminKeys.bookings, "detail", id] as const,
+  bookingsList: (filters: Record<string, unknown>) =>
+    [...adminKeys.bookings, "list", filters] as const,
+  reviewsList: () => [...adminKeys.reviews, "list"] as const,
+  auditLogList: (filters: Record<string, unknown>) =>
+    [...adminKeys.auditLog, "list", filters] as const,
+  reconciliationList: (filters: Record<string, unknown>) =>
+    [...adminKeys.reconciliation, "list", filters] as const,
 };
