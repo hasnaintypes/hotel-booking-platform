@@ -28,10 +28,28 @@ COPY apps/api ./apps/api
 COPY packages/contracts ./packages/contracts
 COPY packages/db ./packages/db
 COPY packages/pricing ./packages/pricing
+
+# Source-map upload settings are build-time inputs only. The auth token is an optional BuildKit
+# secret (never an ARG/ENV, so it is not persisted in the image); without it the build skips upload.
+ARG APP_RELEASE
+ARG SENTRY_ORG
+ARG SENTRY_PROJECT
+ARG SENTRY_PROJECT_API
+ARG SENTRY_URL
+ENV APP_RELEASE=$APP_RELEASE \
+    SENTRY_ORG=$SENTRY_ORG \
+    SENTRY_PROJECT=$SENTRY_PROJECT \
+    SENTRY_PROJECT_API=$SENTRY_PROJECT_API \
+    SENTRY_URL=$SENTRY_URL
+
 RUN pnpm --filter @hotel-booking/contracts build
 RUN pnpm --filter @hotel-booking/pricing build
 RUN pnpm --filter @hotel-booking/db build
-RUN pnpm --filter @hotel-booking/api build
+RUN --mount=type=secret,id=sentry_auth_token,required=false \
+    if [ -s /run/secrets/sentry_auth_token ]; then \
+      export SENTRY_AUTH_TOKEN="$(cat /run/secrets/sentry_auth_token)"; \
+    fi && \
+    pnpm --filter @hotel-booking/api build
 
 FROM node:22-alpine AS runner
 RUN apk upgrade --no-cache && apk add --no-cache openssl && corepack enable
@@ -52,6 +70,10 @@ COPY --from=builder /app/apps/api/dist ./apps/api/dist
 COPY --from=builder /app/packages/contracts/dist ./packages/contracts/dist
 COPY --from=builder /app/packages/db/dist ./packages/db/dist
 COPY --from=builder /app/packages/pricing/dist ./packages/pricing/dist
+
+# Source maps are uploaded during the build (when configured) and must never ship in the runtime
+# image. The JS keeps its debug IDs so uploaded maps can resolve stack traces.
+RUN find /app/apps/api/dist -name '*.map' -delete
 
 WORKDIR /app/apps/api
 ENV NODE_ENV=production

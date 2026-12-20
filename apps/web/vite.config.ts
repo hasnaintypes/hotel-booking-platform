@@ -1,10 +1,34 @@
+import { sentryVitePlugin } from "@sentry/bundler-plugins/vite";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import { fileURLToPath, URL } from "node:url";
+import { resolveSentryBuildConfig } from "./src/shared/lib/sentry-sourcemaps";
+
+const sentry = resolveSentryBuildConfig(process.env, "web");
 
 // https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [react()],
+  plugins: [
+    react(),
+    ...(sentry
+      ? sentryVitePlugin({
+          org: sentry.org,
+          project: sentry.project,
+          authToken: sentry.authToken,
+          url: sentry.url,
+          release: {
+            name: sentry.release,
+            inject: false,
+            setCommits: false,
+          },
+          sourcemaps: {
+            delete: true,
+          },
+          telemetry: false,
+        })
+      : []),
+  ],
+  ...(sentry ? { build: { sourcemap: "hidden" as const } } : {}),
   resolve: {
     alias: [
       {

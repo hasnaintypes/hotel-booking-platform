@@ -61,6 +61,9 @@ importers:
       '@eslint/js':
         specifier: ^10.0.1
         version: 10.0.1(eslint@10.14.0(jiti@2.7.0))
+      '@sentry/bundler-plugins':
+        specifier: 11.17.0
+        version: 11.17.0(webpack@5.106.2(esbuild@0.28.2)(postcss@8.5.32))
       '@tailwindcss/postcss':
         specifier: ^4.3.3
         version: 4.3.3
@@ -302,6 +305,9 @@ importers:
       pino-pretty:
         specifier: ^13.2.0
         version: 13.2.0
+      sentry:
+        specifier: 0.50.0
+        version: 0.50.0
       supertest:
         specifier: ^7.3.1
         version: 7.3.1
@@ -372,6 +378,9 @@ importers:
       '@playwright/test':
         specifier: 1.65.0
         version: 1.65.0
+      '@sentry/bundler-plugins':
+        specifier: 11.17.0
+        version: 11.17.0(webpack@5.106.2(esbuild@0.28.2)(postcss@8.5.32))
       '@tailwindcss/postcss':
         specifier: ^4.3.3
         version: 4.3.3
@@ -7828,6 +7837,17 @@ snapshots:
     optionalDependencies:
       webpack: 5.106.2(@swc/core@1.16.21)(esbuild@0.28.2)
 
+  '@sentry/bundler-plugins@11.17.0(webpack@5.106.2(esbuild@0.28.2)(postcss@8.5.32))':
+    dependencies:
+      '@sentry/core': 11.17.0
+      dotenv: 17.4.2
+      glob: 14.0.6
+      magic-string: 1.4.5
+      oxc-parser: 0.152.0
+      sentry: 0.50.0
+    optionalDependencies:
+      webpack: 5.106.2(esbuild@0.28.2)(postcss@8.5.32)
+
   '@sentry/conventions@0.32.0': {}
 
   '@sentry/conventions@0.35.0': {}
@@ -10502,6 +10522,16 @@ snapshots:
     optionalDependencies:
       webpack: 5.106.2(@swc/core@1.16.21)(esbuild@0.28.2)
 
+  schema-utils@4.8.1(webpack@5.106.2(esbuild@0.28.2)(postcss@8.5.32)):
+    dependencies:
+      '@types/json-schema': 7.0.15
+      ajv: 8.20.0
+      ajv-formats: 3.0.1(ajv@8.20.0)
+      ajv-keywords: 5.1.0(ajv@8.20.0)
+    optionalDependencies:
+      webpack: 5.106.2(esbuild@0.28.2)(postcss@8.5.32)
+    optional: true
+
   secure-json-parse@4.1.1: {}
 
   semver@6.3.1: {}
@@ -10710,6 +10740,18 @@ snapshots:
     optionalDependencies:
       '@swc/core': 1.16.21
       esbuild: 0.28.2
+
+  terser-webpack-plugin@5.6.1(esbuild@0.28.2)(postcss@8.5.32)(webpack@5.106.2(esbuild@0.28.2)(postcss@8.5.32)):
+    dependencies:
+      '@jridgewell/trace-mapping': 0.3.31
+      jest-worker: 27.5.1
+      schema-utils: 4.8.1(webpack@5.106.2(esbuild@0.28.2)(postcss@8.5.32))
+      terser: 5.51.2
+      webpack: 5.106.2(esbuild@0.28.2)(postcss@8.5.32)
+    optionalDependencies:
+      esbuild: 0.28.2
+      postcss: 8.5.32
+    optional: true
 
   terser@5.51.2:
     dependencies:
@@ -11037,6 +11079,47 @@ snapshots:
       - lightningcss
       - postcss
       - uglify-js
+
+  webpack@5.106.2(esbuild@0.28.2)(postcss@8.5.32):
+    dependencies:
+      '@types/eslint-scope': 3.7.7
+      '@types/estree': 1.0.10
+      '@types/json-schema': 7.0.15
+      '@webassemblyjs/ast': 1.14.1
+      '@webassemblyjs/wasm-edit': 1.14.1
+      '@webassemblyjs/wasm-parser': 1.14.1
+      acorn: 8.19.0
+      acorn-import-phases: 1.0.4(acorn@8.19.0)
+      browserslist: 4.29.5
+      chrome-trace-event: 1.0.4
+      enhanced-resolve: 5.26.0
+      es-module-lexer: 2.3.2
+      eslint-scope: 5.1.1
+      events: 3.3.0
+      glob-to-regexp: 0.4.1
+      graceful-fs: 4.2.11
+      loader-runner: 4.3.2
+      mime-db: 1.54.0
+      neo-async: 2.6.2
+      schema-utils: 4.8.1(webpack@5.106.2(esbuild@0.28.2)(postcss@8.5.32))
+      tapable: 2.3.3
+      terser-webpack-plugin: 5.6.1(esbuild@0.28.2)(postcss@8.5.32)(webpack@5.106.2(esbuild@0.28.2)(postcss@8.5.32))
+      watchpack: 2.6.3
+      webpack-sources: 3.7.0
+    transitivePeerDependencies:
+      - '@minify-html/node'
+      - '@swc/core'
+      - '@swc/css'
+      - '@swc/html'
+      - clean-css
+      - cssnano
+      - csso
+      - esbuild
+      - html-minifier-terser
+      - lightningcss
+      - postcss
+      - uglify-js
+    optional: true
 
   whatwg-mimetype@5.0.0: {}
 
