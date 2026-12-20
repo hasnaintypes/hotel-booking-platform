@@ -6,7 +6,7 @@
   "description": "Hotel booking platform API",
   "main": "./dist/apps/api/src/main.js",
   "scripts": {
-    "build": "nest build",
+    "build": "nest build && tsx scripts/sourcemap-upload.ts",
     "clean": "rm -rf dist",
     "dev": "pnpm --filter @hotel-booking/db build && nest start --watch --entryFile ../apps/api/src/main",
     "gen:controller": "node scripts/new-controller.mjs",
@@ -84,6 +84,7 @@
     "eslint": "^10.14.0",
     "globals": "^17.13.0",
     "pino-pretty": "^13.2.0",
+    "sentry": "0.50.0",
     "supertest": "^7.3.1",
     "tsx": "^4.23.15",
     "typescript": "^6.0.3",
