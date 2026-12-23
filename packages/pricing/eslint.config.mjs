@@ -31,4 +31,26 @@ export default [
       ],
     },
   },
+  {
+    files: ["src/**/*.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              regex: "^@hotel-booking/(?!pricing(?:/|$))",
+              message:
+                "Pricing code is pure and must not import apps, supplier-kit or supplier adapters (ADR-016).",
+            },
+            {
+              regex: "^(?:\\.\\./)+",
+              message:
+                "Pricing source must stay inside the package and never import app core code.",
+            },
+          ],
+        },
+      ],
+    },
+  },
 ];
