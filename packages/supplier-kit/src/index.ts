@@ -64,3 +64,24 @@ export type {
   SupplierSearchRequest,
   SupplierSettings,
 } from "./types.js";
+
+export {
+  InMemorySupplierCircuitBreakerStore,
+  SupplierCircuitBreaker,
+} from "./http/circuit-breaker.js";
+export type {
+  SupplierCircuitAcquireResult,
+  SupplierCircuitBreakerConfig,
+  SupplierCircuitBreakerSnapshot,
+  SupplierCircuitBreakerStore,
+  SupplierCircuitState,
+  SupplierCircuitTransition,
+} from "./http/circuit-breaker.js";
+
+export { InMemorySupplierRateLimiterStore, SupplierTokenBucket } from "./http/rate-limiter.js";
+export type {
+  SupplierRateLimitDecision,
+  SupplierRateLimiterConfig,
+  SupplierRateLimiterSnapshot,
+  SupplierRateLimiterStore,
+} from "./http/rate-limiter.js";
