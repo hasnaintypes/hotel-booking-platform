@@ -94,7 +94,15 @@ export type SupplierBookRequest = {
 
 export type SupplierConfirmationMode = "instant" | "on_request";
 
-export type SupplierBookingStatus = "pending" | "confirmed" | "cancelled";
+/**
+ * Normalised booking status.
+ * - `pending`: accepted/on request, confirmation is not final.
+ * - `confirmed`: supplier confirmed the booking.
+ * - `cancelled`: booking was cancelled or auto-cancelled.
+ * - `unknown`: supplier outcome is unknown and must be reconciled via `getBooking`; never treat
+ *   it as a confirmed booking or a definitive failure.
+ */
+export type SupplierBookingStatus = "pending" | "confirmed" | "cancelled" | "unknown";
 
 export type SupplierBooking = {
   readonly supplierReference: string;
@@ -113,7 +121,12 @@ export type SupplierCancelRequest = {
 
 export type SupplierCancelResult = {
   readonly supplierReference: string;
-  readonly status: "cancelled" | "pending";
+  /**
+   * `cancelled` means cancellation was confirmed; `pending` means the request was received or
+   * waitlisted but the booking is not confirmed cancelled; `unknown` means the outcome could not
+   * be determined and must be reconciled via `getBooking`.
+   */
+  readonly status: "cancelled" | "pending" | "unknown";
   readonly cancellationChargeMinor?: number;
   readonly currency?: CurrencyCode;
   readonly metadata?: Readonly<Record<string, unknown>>;
