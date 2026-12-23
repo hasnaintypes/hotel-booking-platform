@@ -13,8 +13,24 @@ Adapters implement a HotelX-style workflow order:
 4. `cancel` cancels a booking; `getBooking` reads by client or supplier reference.
 5. `fetchContent` supplies hotel content and `healthCheck` reports adapter health.
 
-This shape is not yet verified against Travelgate HotelX; M4-14 maps the real documentation and
-flags gaps before any compatibility or live-integration claim.
+This shape was mapped against public Travelgate HotelX documentation in M4-14 (#104); that
+review remains documentation-only and did not verify live behaviour. HotelX can return
+`UNKNOWN` booking/cancel outcomes and HTTP 200 responses containing GraphQL errors/warnings; the
+adapter must map these explicitly and reconcile ambiguous mutations through `getBooking`. The
+detailed mapping and unverified assumptions are recorded in the local, gitignored
+`docs/architecture-research/m4-14-hotelx-mapping.md`. Larger gaps still open before a real
+HotelX adapter (#80) include token expiry derivation, quote/price/surcharge decomposition,
+cancellation-policy tiers, room/pax/payment fields, content and health checks.
+
+## Status semantics
+
+- `SupplierBookingStatus`: `confirmed` (for example HotelX Book `OK`), `pending` (for example
+  `ON_REQUEST`; the status may change later), `cancelled` (`CANCELLED`) or `unknown` (`UNKNOWN`,
+  reconcile; never assume confirmed or failed).
+- `SupplierCancelResult.status`: `cancelled` (cancellation confirmed), `pending` (request accepted
+  or waitlisted but the booking is not confirmed cancelled) or `unknown` (reconcile).
+- `confirmationMode` (`instant` or `on_request`) is a capability/booking attribute, not a
+  substitute for the current status.
 
 ## Safety rules
 
