@@ -64,3 +64,50 @@ export type {
   SupplierSearchRequest,
   SupplierSettings,
 } from "./types.js";
+
+export {
+  InMemorySupplierCircuitBreakerStore,
+  SupplierCircuitBreaker,
+} from "./http/circuit-breaker.js";
+export type {
+  SupplierCircuitAcquireResult,
+  SupplierCircuitBreakerConfig,
+  SupplierCircuitBreakerSnapshot,
+  SupplierCircuitBreakerStore,
+  SupplierCircuitState,
+  SupplierCircuitTransition,
+} from "./http/circuit-breaker.js";
+
+export { InMemorySupplierRateLimiterStore, SupplierTokenBucket } from "./http/rate-limiter.js";
+export type {
+  SupplierRateLimitDecision,
+  SupplierRateLimiterConfig,
+  SupplierRateLimiterSnapshot,
+  SupplierRateLimiterStore,
+} from "./http/rate-limiter.js";
+
+export { redactSupplierUrl } from "./http/redaction.js";
+
+export {
+  DEFAULT_SUPPLIER_HTTP_OPERATION_TIMEOUTS,
+  DEFAULT_SUPPLIER_HTTP_TIMEOUT_MS,
+  parseRetryAfter,
+  SupplierHttpClient,
+  SupplierHttpClientConfigError,
+} from "./http/http-client.js";
+export type {
+  SupplierFetch,
+  SupplierHttpCircuitBreakerConfig,
+  SupplierHttpClientConfig,
+  SupplierHttpClientDependencies,
+  SupplierHttpEvent,
+  SupplierHttpHooks,
+  SupplierHttpLimits,
+  SupplierHttpMethod,
+  SupplierHttpMetric,
+  SupplierHttpRateLimitConfig,
+  SupplierHttpRequest,
+  SupplierHttpResponse,
+  SupplierHttpRetryConfig,
+  SupplierHttpTimeouts,
+} from "./http/http-client.js";

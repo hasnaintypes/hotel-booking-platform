@@ -44,8 +44,8 @@ export default [
                 "Supplier-kit source may depend only on @hotel-booking/pricing types and Node built-ins; adapters and app code live outside the contract package.",
             },
             {
-              regex: "^(?:\\.\\./)+",
-              message: "Supplier-kit source may only import within the package.",
+              regex: "^(?:\\.\\./){2,}",
+              message: "Supplier-kit source may import within the package, not escape it.",
             },
           ],
         },
