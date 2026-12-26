@@ -28,6 +28,7 @@ import { rateLimitHits } from "./rate-limit-hits.js";
 import { reconciliationDiscrepancies } from "./reconciliation-discrepancies.js";
 import { reviews } from "./reviews.js";
 import { sessions } from "./sessions.js";
+import { supplierConfigs, supplierCredentials, suppliers } from "./suppliers.js";
 import { users } from "./users.js";
 
 export { users };
@@ -150,6 +151,16 @@ export type {
   ReconciliationDiscrepancy,
 } from "./reconciliation-discrepancies.js";
 
+export { supplierConfigs, supplierCredentials, suppliers };
+export type {
+  NewSupplier,
+  NewSupplierConfig,
+  NewSupplierCredential,
+  Supplier,
+  SupplierConfig,
+  SupplierCredential,
+} from "./suppliers.js";
+
 export {
   bookingStatus,
   hotelSource,
@@ -207,4 +218,7 @@ export const schema = {
   reconciliationDiscrepancies,
   rateLimitHits,
   privacyRequests,
+  supplierConfigs,
+  supplierCredentials,
+  suppliers,
 };

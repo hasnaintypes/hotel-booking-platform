@@ -44,6 +44,9 @@ export {
   rolePermissions,
   schema,
   sessions,
+  supplierConfigs,
+  supplierCredentials,
+  suppliers,
   users,
   userRole,
   userStatus,
@@ -126,6 +129,9 @@ export type {
   Review,
   RolePermission,
   Session,
+  Supplier,
+  SupplierConfig,
+  SupplierCredential,
   User,
 } from "./schema/index.js";
 export { findPostgresError, isRetryableTransactionError, POSTGRES_ERROR_CODES } from "./errors.js";
