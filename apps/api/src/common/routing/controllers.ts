@@ -23,6 +23,7 @@ import { AdminReconciliationController } from "../../modules/reconciliation/admi
 import { AdminReviewsController } from "../../modules/reviews/admin-reviews.controller";
 import { BookingReviewsController } from "../../modules/reviews/booking-reviews.controller";
 import { HotelReviewsController } from "../../modules/reviews/hotel-reviews.controller";
+import { AdminSuppliersController } from "../../modules/suppliers/admin-suppliers.controller";
 import { AdminUsersController } from "../../modules/users/admin-users.controller";
 import { MeController } from "../../modules/users/me.controller";
 import { RegistrationController } from "../../modules/users/registration.controller";
@@ -73,6 +74,7 @@ export const AUDIENCE_GROUPS: readonly AudienceGroup[] = [
       AdminRollupsController,
       AdminSystemController,
       AdminAuditController,
+      AdminSuppliersController,
     ],
   },
   {

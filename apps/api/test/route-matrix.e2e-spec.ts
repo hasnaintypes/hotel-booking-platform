@@ -187,6 +187,34 @@ const MATRIX: Case[] = [
   { name: "create rollup", method: "post", path: routes.insights.rollups, status: 401 },
 
   { name: "ai suggestions", method: "post", path: routes.ai.suggest, status: 401 },
+  { name: "list suppliers", method: "get", path: routes.suppliers.list, status: 401 },
+  { name: "create supplier", method: "post", path: routes.suppliers.list, status: 401 },
+  { name: "supplier detail", method: "get", path: routes.suppliers.byId(id), status: 401 },
+  { name: "update supplier", method: "patch", path: routes.suppliers.byId(id), status: 401 },
+  {
+    name: "update supplier config",
+    method: "patch",
+    path: routes.suppliers.config(id, "production"),
+    status: 401,
+  },
+  {
+    name: "supplier health check",
+    method: "post",
+    path: routes.suppliers.healthCheck(id, "production"),
+    status: 401,
+  },
+  {
+    name: "rotate supplier credential",
+    method: "post",
+    path: routes.suppliers.rotateCredential(id),
+    status: 401,
+  },
+  {
+    name: "retire supplier credential",
+    method: "post",
+    path: routes.suppliers.retireCredential(id, hotelId),
+    status: 401,
+  },
   { name: "partner capabilities", method: "get", path: routes.partner.capabilities, status: 200 },
 
   { name: "list my hotels", method: "get", path: routes.myHotels.list, status: 401 },

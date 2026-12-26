@@ -173,4 +173,40 @@ describe("redaction config", () => {
     }
     expect(output).toContain(REDACT_CENSOR);
   });
+
+  it("redacts supplier credential fields and keyring env values", () => {
+    let output = "";
+    const stream = { write: (chunk: string) => void (output += chunk) };
+    const logger = pino({ redact: { paths: REDACT_PATHS, censor: REDACT_CENSOR } }, stream);
+
+    logger.info(
+      {
+        supplier: {
+          credential: "credential-secret",
+          credentials: { apiKey: "map-secret" },
+          secretKey: "secret-key-secret",
+          encryptionKey: "encryption-key-secret",
+          ciphertext: "ciphertext-secret",
+          authTag: "auth-tag-secret",
+        },
+        SUPPLIER_CREDENTIAL_KEYS: "json-keyring-secret",
+        SUPPLIER_CREDENTIAL_ACTIVE_KEY_ID: "active-key-secret",
+      },
+      "supplier redaction check",
+    );
+
+    for (const secret of [
+      "credential-secret",
+      "map-secret",
+      "secret-key-secret",
+      "encryption-key-secret",
+      "ciphertext-secret",
+      "auth-tag-secret",
+      "json-keyring-secret",
+      "active-key-secret",
+    ]) {
+      expect(output).not.toContain(secret);
+    }
+    expect(output).toContain(REDACT_CENSOR);
+  });
 });

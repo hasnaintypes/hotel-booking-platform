@@ -1,3 +1,5 @@
+import { parseSupplierCredentialKeyring } from "./supplier-credential-keys";
+
 const REQUIRED_ENV_VARS = [
   "JWT_SECRET_KEY",
   "CLOUDINARY_CLOUD_NAME",
@@ -310,6 +312,15 @@ export const validateEnv = (config: Record<string, unknown>) => {
       }
     }
   }
+
+  // Supplier credentials are encrypted at rest with AES-256-GCM. A production deployment must
+  // provide its own keyring; local development gets a fixed fallback key. Parsing never echoes
+  // key material in errors.
+  parseSupplierCredentialKeyring({
+    raw: config.SUPPLIER_CREDENTIAL_KEYS,
+    activeKeyId: config.SUPPLIER_CREDENTIAL_ACTIVE_KEY_ID,
+    nodeEnv,
+  });
 
   for (const [name, min, max] of INTEGER_SETTINGS) {
     const value = config[name];

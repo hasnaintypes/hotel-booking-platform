@@ -89,6 +89,17 @@ export const routes = {
     rollups: "/api/v1/admin/reports/rollups",
   },
   ai: { suggest: "/api/v1/manage/ai/suggestions" },
+  suppliers: {
+    list: "/api/v1/admin/suppliers",
+    byId: (id: string) => `/api/v1/admin/suppliers/${id}`,
+    config: (id: string, environment: string) =>
+      `/api/v1/admin/suppliers/${id}/environments/${environment}`,
+    healthCheck: (id: string, environment: string) =>
+      `/api/v1/admin/suppliers/${id}/environments/${environment}/health-check`,
+    rotateCredential: (id: string) => `/api/v1/admin/suppliers/${id}/credentials/rotate`,
+    retireCredential: (id: string, credentialId: string) =>
+      `/api/v1/admin/suppliers/${id}/credentials/${credentialId}/retire`,
+  },
   myHotels: {
     list: "/api/v1/manage/hotels",
     byId: (id: string) => `/api/v1/manage/hotels/${id}`,

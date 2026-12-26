@@ -154,6 +154,12 @@ export const configuration = () => {
     booking: {
       maxNights: parseInt(process.env.BOOKING_MAX_NIGHTS || "30", 10),
     },
+    suppliers: {
+      // JSON map of key id to base64 32-byte key for AES-256-GCM credentials. Production requires
+      // explicit keys and an active key id; local development uses a fixed fallback key.
+      credentialKeys: process.env.SUPPLIER_CREDENTIAL_KEYS,
+      activeCredentialKeyId: process.env.SUPPLIER_CREDENTIAL_ACTIVE_KEY_ID,
+    },
     inventory: {
       // How long a frozen quote can be booked before the guest must request a new one.
       offerTtlMinutes: parseInt(process.env.OFFER_TTL_MINUTES || "15", 10),
