@@ -10,6 +10,7 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  Package,
   Scale,
   ScrollText,
   Star,
@@ -28,6 +29,7 @@ const nav = [
   { to: "/reviews", label: "Reviews", icon: Star },
   { to: "/bookings", label: "Bookings", icon: Calendar },
   { to: "/reconciliation", label: "Reconciliation", icon: Scale },
+  { to: "/suppliers", label: "Suppliers", icon: Package },
   { to: "/audit", label: "Audit log", icon: ScrollText },
   { to: "/system", label: "Operations", icon: Activity },
 ];
