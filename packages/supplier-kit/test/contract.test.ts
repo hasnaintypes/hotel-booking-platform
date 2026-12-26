@@ -5,6 +5,7 @@ import type {
   SupplierBookRequest,
   SupplierBooking,
   SupplierBookingLookup,
+  SupplierBookingStatus,
   SupplierCallContext,
   SupplierCancelRequest,
   SupplierCancelResult,
@@ -164,6 +165,33 @@ class MissingHealthCheckAdapter {
 const incompleteAdapter: SupplierAdapter = new MissingHealthCheckAdapter();
 
 describe("supplier adapter contract", () => {
+  it("models unknown booking and cancellation outcomes explicitly", () => {
+    const unknownBooking: SupplierBooking = {
+      supplierReference: "travelgate-ref-2",
+      clientReference: "client-ref-2",
+      status: "unknown",
+      confirmationMode: "on_request",
+    };
+    const pendingCancel: SupplierCancelResult = {
+      supplierReference: "travelgate-ref-2",
+      status: "pending",
+    };
+    const unknownCancel: SupplierCancelResult = {
+      supplierReference: "travelgate-ref-2",
+      status: "unknown",
+    };
+
+    expectTypeOf<SupplierBookingStatus>().toEqualTypeOf<
+      "pending" | "confirmed" | "cancelled" | "unknown"
+    >();
+    expectTypeOf<SupplierCancelResult["status"]>().toEqualTypeOf<
+      "cancelled" | "pending" | "unknown"
+    >();
+    expect(unknownBooking.status).toBe("unknown");
+    expect(pendingCancel.status).toBe("pending");
+    expect(unknownCancel.status).toBe("unknown");
+  });
+
   it("is satisfied by both a mock adapter and a stub real adapter", async () => {
     const mock: SupplierAdapter = new MockSupplierAdapter();
     const real: SupplierAdapter = new StubTravelgateAdapter();
