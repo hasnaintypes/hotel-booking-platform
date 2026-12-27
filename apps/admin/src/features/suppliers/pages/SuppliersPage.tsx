@@ -20,6 +20,7 @@ import { flattenPages, nextCursorPageParam } from "@/shared/lib/infinite-pages";
 import { fetchSupplier, fetchSuppliers, updateSupplier } from "../api";
 import CreateSupplierForm from "../components/CreateSupplierForm";
 import EnvironmentConfigCard from "../components/EnvironmentConfigCard";
+import SupplierKillSwitchPanel from "../components/SupplierKillSwitchPanel";
 
 type EnabledFilter = "" | "true" | "false";
 type AppliedFilters = { enabled?: "true" | "false"; q?: string };
@@ -252,6 +253,8 @@ const SuppliersPage = () => {
                   </div>
                 </CardHeader>
               </Card>
+
+              <SupplierKillSwitchPanel selectedSupplier={supplier} />
 
               <div className="grid gap-4 xl:grid-cols-2">
                 <EnvironmentConfigCard supplier={supplier} environment="sandbox" />
