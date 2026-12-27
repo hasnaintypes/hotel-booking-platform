@@ -102,3 +102,96 @@ const response = await client.request<SupplierSearchResponse>({
 
 The client only classifies and surfaces ambiguous mutations; reconciliation via `getBooking` and
 the supplier effect ledger belongs to the adapter/core layer.
+
+## Testing utilities
+
+The separate `@hotel-booking/supplier-kit/testing` entrypoint contains test doubles, fixture
+helpers and the reusable adapter conformance suite. Everything in it is synthetic and clearly
+marked `fake: true`; passing it is not supplier certification, and no live integration is claimed.
+
+### Configurable mock supplier
+
+`ConfigurableMockSupplier` implements the full `SupplierAdapter` contract with deterministic fake
+data: search and quote (`checkRate`), price/availability drift, expiring rate keys, instant and
+on-request booking, idempotent duplicate client references, cancellation-policy charge mapping,
+booking reads, cancellation, content, health checks, typed failure profiles, a token-bucket rate
+limit and abort-aware latency.
+
+```ts
+import { ConfigurableMockSupplier, MOCK_FUTURE_SEARCH_DATES } from "@hotel-booking/supplier-kit/testing";
+
+const clock = { now: () => new Date() };
+const supplier = new ConfigurableMockSupplier({
+  supplierId: "mock-supplier",
+  clock,
+  confirmationMode: "instant", // or "on_request"
+  priceDrift: { netAmountDeltaMinor: 1_500 },
+  failureProfile: [
+    { operation: "book", category: "ambiguous", code: "timeout_after_send", times: 1 },
+  ],
+  latencyMs: { healthCheck: 25 },
+  rateLimit: { capacity: 100, refillPerSecond: 10 },
+});
+
+// Controls used by conformance checks (and available to adapter tests):
+supplier.driftNextQuote(500);
+supplier.expireRateKeys();
+supplier.queueFailure("searchAvailability", "retryable", { code: "rate_limited" });
+supplier.setLatency("cancel", 100);
+supplier.reset();
+```
+
+`MOCK_FUTURE_SEARCH_DATES(clock)` returns a future two-night stay that stays inside the mock's free
+cancellation window.
+
+### Conformance suite
+
+`runSupplierConformance(adapter, options)` runs named checks against any `SupplierAdapter`:
+adapter shape/capabilities, search and quote contracts, price drift on quote, expiring tokens,
+idempotent book by client reference, confirmation-mode mapping, cancellation-policy mapping,
+idempotent cancel, error classification, failure profiles, timeout budgets and abort safety.
+`assertSupplierConformance(report)` throws a readable list of failed checks, and
+`formatSupplierConformanceReport(report)` renders a plain-text table.
+
+The checks never abort the whole run on a broken adapter: each check is reported as `passed`,
+`failed` or `skipped`. Scenario-dependent checks need optional `SupplierConformanceControls`
+(`reset`, `driftNextQuote`, `expireRateKeys`, `queueFailure`, `setLatency`); these are detected
+automatically for `ConfigurableMockSupplier` or can be supplied via `options.controls`. Adapters
+without controls have those checks listed as `skipped`. `ConfigurableMockSupplier` passes every
+check; deliberately broken adapters fail the specific named checks.
+
+### Sanitized recorded fixtures
+
+`fixtures/sample-recorded.sanitized.json` is a clearly fake sample fixture (schema version 1) for
+a full workflow. Fixture files must declare `fake: true` and are always run through deep
+sanitisation when parsed: tokens/auth headers/cookies, secrets/credentials/cards, emails, phones,
+names and addresses are replaced with fake placeholders, while rate-key expiry and other
+non-sensitive structure are preserved.
+
+- `sanitizeSupplierFixtureValue(value, options?)` — deep sanitiser for requests/responses.
+- `createSupplierFixtureRecord` / `createSupplierFixtureFile` — build sanitized fixture records
+  and files; `createSupplierFixtureFile` always stamps `fake: true`.
+- `parseSupplierFixtureFile(input)` — validates the schema, rejects non-fake files, and forces
+  sanitization again before use.
+- `SupplierFixtureReplayAdapter` — implements `SupplierAdapter` by consuming each sanitized
+  fixture record once per `reset()`, reviving `Date` fields, reconstructing typed
+  `SupplierDefinitiveError` / `SupplierRetryableError` / `SupplierAmbiguousError` failures, and
+  throwing a definitive `fixture_not_found` when no matching record remains. It never falls back
+  to network access.
+
+### On-demand sandbox suite
+
+`packages/supplier-kit/test/sandbox-conformance.test.ts` is skipped by default. To run the
+conformance suite against a real sandbox adapter on demand, point it at an adapter module:
+
+```bash
+SUPPLIER_SANDBOX_ADAPTER_MODULE=./path/to/sandbox-adapter.mjs \
+SUPPLIER_SANDBOX_SUPPLIER_ID=hotelx-sandbox \
+SUPPLIER_SANDBOX_CREDENTIALS='{"clientId":"...","clientSecret":"..."}' \
+pnpm --filter @hotel-booking/supplier-kit exec vitest run test/sandbox-conformance.test.ts
+```
+
+The module must export `createSandboxAdapter({ supplierId, environment: "sandbox", credentials })`
+(or a default factory with the same signature) returning a `SupplierAdapter`. Credentials are
+passed only to the factory and are never logged. Live HotelX integration remains blocked on
+credentials and verification under #80.
