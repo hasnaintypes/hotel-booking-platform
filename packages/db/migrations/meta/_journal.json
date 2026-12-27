@@ -155,6 +155,13 @@
       "when": 1798364718527,
       "tag": "0021_supplier_effects",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1798385852231,
+      "tag": "0022_blue_argent",
+      "breakpoints": true
     }
   ]
 }

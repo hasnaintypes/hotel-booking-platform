@@ -1,0 +1,41 @@
+CREATE TABLE "pricing_rules" (
+	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"name" text NOT NULL,
+	"scope" text NOT NULL,
+	"scope_value" text NOT NULL,
+	"kind" text NOT NULL,
+	"priority" integer DEFAULT 0 NOT NULL,
+	"currency_code" text DEFAULT 'GBP' NOT NULL,
+	"percent_bps" integer,
+	"fixed_minor" integer,
+	"tiers" jsonb DEFAULT '[]'::jsonb NOT NULL,
+	"rounding_mode" text DEFAULT 'half-up' NOT NULL,
+	"rounding_increment_minor" integer DEFAULT 1 NOT NULL,
+	"display_policy" jsonb DEFAULT '{"taxes":"separate","fees":"separate"}'::jsonb NOT NULL,
+	"allow_negative_margin" boolean DEFAULT false NOT NULL,
+	"enabled" boolean DEFAULT true NOT NULL,
+	"valid_from" timestamp with time zone,
+	"valid_until" timestamp with time zone,
+	"created_by_user_id" uuid,
+	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
+	"updated_at" timestamp with time zone DEFAULT now() NOT NULL,
+	CONSTRAINT "pricing_rules_scope_check" CHECK ("pricing_rules"."scope" in ('market', 'supplier', 'agency', 'hotel')),
+	CONSTRAINT "pricing_rules_kind_check" CHECK ("pricing_rules"."kind" in ('percent', 'fixed', 'tiered')),
+	CONSTRAINT "pricing_rules_name_check" CHECK (length(trim("pricing_rules"."name")) between 1 and 120),
+	CONSTRAINT "pricing_rules_scope_value_check" CHECK (length(trim("pricing_rules"."scope_value")) between 1 and 120),
+	CONSTRAINT "pricing_rules_priority_check" CHECK ("pricing_rules"."priority" between 0 and 1000),
+	CONSTRAINT "pricing_rules_currency_check" CHECK ("pricing_rules"."currency_code" = 'GBP'),
+	CONSTRAINT "pricing_rules_percent_bps_check" CHECK ("pricing_rules"."percent_bps" is null or "pricing_rules"."percent_bps" between -100000 and 100000),
+	CONSTRAINT "pricing_rules_fixed_minor_check" CHECK ("pricing_rules"."fixed_minor" is null or "pricing_rules"."fixed_minor" between -100000000 and 100000000),
+	CONSTRAINT "pricing_rules_tiers_check" CHECK (jsonb_typeof("pricing_rules"."tiers") = 'array'),
+	CONSTRAINT "pricing_rules_kind_shape_check" CHECK (("pricing_rules"."kind" = 'percent' and "pricing_rules"."percent_bps" is not null and "pricing_rules"."fixed_minor" is null and jsonb_array_length("pricing_rules"."tiers") = 0) or ("pricing_rules"."kind" = 'fixed' and "pricing_rules"."fixed_minor" is not null and "pricing_rules"."percent_bps" is null and jsonb_array_length("pricing_rules"."tiers") = 0) or ("pricing_rules"."kind" = 'tiered' and "pricing_rules"."percent_bps" is null and "pricing_rules"."fixed_minor" is null and jsonb_array_length("pricing_rules"."tiers") between 1 and 20)),
+	CONSTRAINT "pricing_rules_negative_margin_check" CHECK ("pricing_rules"."allow_negative_margin" or (coalesce("pricing_rules"."percent_bps", 0) >= 0 and coalesce("pricing_rules"."fixed_minor", 0) >= 0)),
+	CONSTRAINT "pricing_rules_rounding_mode_check" CHECK ("pricing_rules"."rounding_mode" in ('half-up', 'half-even', 'down', 'up')),
+	CONSTRAINT "pricing_rules_rounding_increment_check" CHECK ("pricing_rules"."rounding_increment_minor" between 1 and 10000),
+	CONSTRAINT "pricing_rules_display_policy_check" CHECK (jsonb_typeof("pricing_rules"."display_policy") = 'object'),
+	CONSTRAINT "pricing_rules_validity_check" CHECK ("pricing_rules"."valid_from" is null or "pricing_rules"."valid_until" is null or "pricing_rules"."valid_from" < "pricing_rules"."valid_until")
+);
+--> statement-breakpoint
+ALTER TABLE "pricing_rules" ADD CONSTRAINT "pricing_rules_created_by_user_id_users_id_fk" FOREIGN KEY ("created_by_user_id") REFERENCES "public"."users"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
+CREATE INDEX "pricing_rules_scope_idx" ON "pricing_rules" USING btree ("scope","scope_value","enabled");--> statement-breakpoint
+CREATE INDEX "pricing_rules_priority_idx" ON "pricing_rules" USING btree ("enabled","priority");
