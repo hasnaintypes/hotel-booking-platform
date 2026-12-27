@@ -53,6 +53,10 @@ const INTEGER_SETTINGS: Array<[string, number, number]> = [
   ["JOB_MISSING_PROVIDER_GRACE_MINUTES", 1, 43_200],
   ["JOB_LEDGER_LOOKBACK_DAYS", 1, 3_650],
   ["JOB_LEDGER_BATCH_SIZE", 1, 10_000],
+  ["JOB_SUPPLIER_RECONCILE_STALE_MINUTES", 1, 43_200],
+  ["JOB_SUPPLIER_RECONCILE_BATCH_SIZE", 1, 1_000],
+  ["JOB_SUPPLIER_RECONCILE_TIMEOUT_MS", 100, 120_000],
+  ["SUPPLIER_KILL_SWITCH_CACHE_TTL_MS", 0, 600_000],
   // Number of reverse-proxy hops in front of the API. `app.set("trust proxy", ...)` uses it to
   // read X-Forwarded-* from the right hop; 0 means the API is exposed directly.
   ["TRUST_PROXY", 0, 10],

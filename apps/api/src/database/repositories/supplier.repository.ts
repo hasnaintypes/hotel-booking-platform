@@ -188,6 +188,11 @@ export class SuppliersRepository {
     }));
   }
 
+  /** All supplier identities, used by the kill switch overview. */
+  async listAll(): Promise<Supplier[]> {
+    return this.db.select().from(suppliers).orderBy(suppliers.key, suppliers.id);
+  }
+
   async listPage(
     filters: SupplierListFilters,
     params: SupplierPageParams,

@@ -36,6 +36,7 @@ export class JobWorkerService implements OnApplicationBootstrap, OnApplicationSh
       reconcileCron: this.config.get<string>("jobs.schedules.reconcile")!,
       ledgerCron: this.config.get<string>("jobs.schedules.ledger")!,
       cleanupCron: this.config.get<string>("jobs.schedules.cleanup")!,
+      supplierReconcileCron: this.config.get<string>("jobs.schedules.supplierReconcile")!,
     });
     await this.queue.startWorker();
     this.started = true;

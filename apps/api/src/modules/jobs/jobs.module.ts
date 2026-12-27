@@ -4,6 +4,7 @@ import { DatabaseRepositoriesModule } from "../../database/repositories/reposito
 import { OutboxRepository } from "../../database/repositories/outbox.repository";
 import { InventoryModule } from "../inventory/inventory.module";
 import { ReconciliationModule } from "../reconciliation/reconciliation.module";
+import { SuppliersModule } from "../suppliers/suppliers.module";
 import { JobHandlers } from "./job-handlers.service";
 import { JOB_QUEUE, JOB_QUEUE_SETTINGS, type JobQueueSettings } from "./job-queue.settings";
 import { JobWorkerService } from "./job-worker.service";
@@ -12,7 +13,7 @@ import { PgBossJobQueue } from "./pg-boss-job-queue";
 const integer = (config: ConfigService, key: string): number => config.getOrThrow<number>(key);
 
 @Module({
-  imports: [DatabaseRepositoriesModule, InventoryModule, ReconciliationModule],
+  imports: [DatabaseRepositoriesModule, InventoryModule, ReconciliationModule, SuppliersModule],
   providers: [
     {
       provide: JOB_QUEUE_SETTINGS,
