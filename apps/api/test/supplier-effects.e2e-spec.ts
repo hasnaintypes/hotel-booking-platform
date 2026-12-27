@@ -216,6 +216,7 @@ describe("supplier effect ledger, reconciliation and kill switches (#72)", () =>
       request: bookRequest("client-reject-1"),
     });
     expect(first.kind).toBe("failed");
+    if (first.kind !== "failed") throw new Error("expected recorded failure");
     expect(first.replayed).toBe(false);
     expect(bookMock).toHaveBeenCalledTimes(1);
 
@@ -226,6 +227,7 @@ describe("supplier effect ledger, reconciliation and kill switches (#72)", () =>
       request: bookRequest("client-reject-1"),
     });
     expect(replay.kind).toBe("failed");
+    if (replay.kind !== "failed") throw new Error("expected replayed failure");
     expect(replay.replayed).toBe(true);
     expect(bookMock).toHaveBeenCalledTimes(1);
   });
@@ -246,6 +248,7 @@ describe("supplier effect ledger, reconciliation and kill switches (#72)", () =>
       request,
     });
     expect(first.kind).toBe("unknown");
+    if (first.kind !== "unknown") throw new Error("expected unknown outcome");
     expect(first.replayed).toBe(false);
     expect(bookMock).toHaveBeenCalledTimes(1);
 
@@ -256,6 +259,7 @@ describe("supplier effect ledger, reconciliation and kill switches (#72)", () =>
       request,
     });
     expect(replay.kind).toBe("unknown");
+    if (replay.kind !== "unknown") throw new Error("expected replayed unknown outcome");
     expect(replay.replayed).toBe(true);
     expect(bookMock).toHaveBeenCalledTimes(1);
 
@@ -394,6 +398,7 @@ describe("supplier effect ledger, reconciliation and kill switches (#72)", () =>
       },
     });
     expect(pendingReplay.kind).toBe("succeeded");
+    if (pendingReplay.kind !== "succeeded") throw new Error("expected replayed cancel success");
     expect(pendingReplay.replayed).toBe(true);
     expect(cancelMock).toHaveBeenCalledTimes(1);
 
@@ -522,6 +527,7 @@ describe("supplier effect ledger, reconciliation and kill switches (#72)", () =>
       request: bookRequest("client-kill-1"),
     });
     expect(replay.kind).toBe("succeeded");
+    if (replay.kind !== "succeeded") throw new Error("expected replayed success");
     expect(replay.replayed).toBe(true);
     expect(bookMock).toHaveBeenCalledTimes(1);
 

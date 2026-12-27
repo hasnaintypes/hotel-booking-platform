@@ -9,9 +9,11 @@ import {
 } from "@hotel-booking/contracts";
 import { CLOCK, type Clock } from "../../common/clock";
 import { PreconditionFailedException } from "../../common/errors/precondition-failed.exception";
-import { FeatureFlagRepository } from "../../database/repositories/feature-flag.repository";
+import {
+  FeatureFlagRepository,
+  type FeatureFlag,
+} from "../../database/repositories/feature-flag.repository";
 import { SuppliersRepository } from "../../database/repositories/supplier.repository";
-import type { FeatureFlag } from "@hotel-booking/db";
 
 type CachedFlag = { flag: FeatureFlag | null; expiresAt: number };
 
