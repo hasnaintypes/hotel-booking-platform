@@ -94,7 +94,13 @@ const supplierSummary = (supplier: Supplier) => ({
   enabled: supplier.enabled,
 });
 
-const configSummary = (environment: string, configuration: SupplierConfigDraft) => ({
+const configSummary = (
+  environment: string,
+  configuration: Pick<SupplierConfigDraft, "enabled" | "liveMode"> & {
+    markets: unknown;
+    currencies: unknown;
+  },
+) => ({
   environment,
   enabled: configuration.enabled,
   liveMode: configuration.liveMode,
