@@ -448,9 +448,9 @@ describe("SuppliersPage", () => {
     );
     renderPage();
     await screen.findByText("Mutation kill switches");
-    expect(screen.getByText(/provider outage/)).toBeInTheDocument();
+    expect(await screen.findByText(/provider outage/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Release global kill switch" })).toBeInTheDocument();
-    await waitFor(() => expect(screen.getByText("effective: engaged")).toBeInTheDocument());
+    expect(await screen.findByText("effective: engaged")).toBeInTheDocument();
   });
 
   it("shows an empty state when the registry has no suppliers", async () => {
