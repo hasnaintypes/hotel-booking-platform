@@ -38,6 +38,9 @@ x-api-environment: &api-environment
   EMAIL_WEBHOOK_SECRET: ${EMAIL_WEBHOOK_SECRET:-local-compose-email-webhook-secret}
   VOUCHER_SIGNING_SECRET: ${VOUCHER_SIGNING_SECRET:-local-compose-voucher-signing-secret}
   UNSUBSCRIBE_SIGNING_SECRET: ${UNSUBSCRIBE_SIGNING_SECRET:-local-compose-unsubscribe-secret}
+  # Local-only supplier credential encryption keyring. Base64 of exactly 32 bytes per key.
+  SUPPLIER_CREDENTIAL_KEYS: '${SUPPLIER_CREDENTIAL_KEYS:-{"local-compose-key":"bG9jYWwtY29tcG9zZS1zdXBwbGllci1rZXktMDAwMDA="}}'
+  SUPPLIER_CREDENTIAL_ACTIVE_KEY_ID: ${SUPPLIER_CREDENTIAL_ACTIVE_KEY_ID:-local-compose-key}
 
 services:
   postgres:
