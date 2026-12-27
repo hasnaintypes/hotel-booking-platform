@@ -148,6 +148,13 @@
       "when": 1798311504015,
       "tag": "0020_supplier_registry",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1798364718527,
+      "tag": "0021_supplier_effects",
+      "breakpoints": true
     }
   ]
 }

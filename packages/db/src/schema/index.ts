@@ -7,6 +7,7 @@ import { credentials } from "./credentials.js";
 import { currencies } from "./currencies.js";
 import { emailSuppressions } from "./email-suppressions.js";
 import { exchangeRates } from "./exchange-rates.js";
+import { featureFlags } from "./feature-flags.js";
 import { fxRateSnapshots } from "./fx-rate-snapshots.js";
 import { facilities, hotelFacilities } from "./facilities.js";
 import { hotelImages } from "./hotel-images.js";
@@ -28,6 +29,7 @@ import { rateLimitHits } from "./rate-limit-hits.js";
 import { reconciliationDiscrepancies } from "./reconciliation-discrepancies.js";
 import { reviews } from "./reviews.js";
 import { sessions } from "./sessions.js";
+import { supplierEffects } from "./supplier-effects.js";
 import { supplierConfigs, supplierCredentials, suppliers } from "./suppliers.js";
 import { users } from "./users.js";
 
@@ -151,6 +153,9 @@ export type {
   ReconciliationDiscrepancy,
 } from "./reconciliation-discrepancies.js";
 
+export { featureFlags };
+export type { FeatureFlag, NewFeatureFlag } from "./feature-flags.js";
+
 export { supplierConfigs, supplierCredentials, suppliers };
 export type {
   NewSupplier,
@@ -160,6 +165,9 @@ export type {
   SupplierConfig,
   SupplierCredential,
 } from "./suppliers.js";
+
+export { supplierEffects };
+export type { NewSupplierEffect, SupplierEffect } from "./supplier-effects.js";
 
 export {
   bookingStatus,
@@ -218,7 +226,9 @@ export const schema = {
   reconciliationDiscrepancies,
   rateLimitHits,
   privacyRequests,
+  featureFlags,
   supplierConfigs,
   supplierCredentials,
   suppliers,
+  supplierEffects,
 };
