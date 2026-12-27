@@ -157,36 +157,47 @@ export class SuppliersService {
       throw new NotFoundException("Supplier configuration not found");
     }
 
-    let status: SupplierHealthStatus = "down";
-    let error: string | null = null;
-    try {
-      const adapter = await this.adapters.createForHealthCheck(detail.supplier, configuration);
-      if (!adapter) {
-        status = "down";
-        error = `No adapter is registered for kind "${detail.supplier.adapterKind}"`;
-      } else {
+    const result = await (async (): Promise<{
+      status: SupplierHealthStatus;
+      error: string | null;
+    }> => {
+      try {
+        const adapter = await this.adapters.createForHealthCheck(detail.supplier, configuration);
+        if (!adapter) {
+          return {
+            status: "down",
+            error: `No adapter is registered for kind "${detail.supplier.adapterKind}"`,
+          };
+        }
         const health = await adapter.healthCheck({
           signal: AbortSignal.timeout(HEALTH_CHECK_TIMEOUT_MS),
         });
-        status = health.status;
-        if (status === "ok") {
-          error = null;
-        } else {
-          error = scrubSecrets(health.message ?? `Health check reported ${status}`).slice(0, 500);
+        if (health.status === "ok") {
+          return { status: health.status, error: null };
         }
+        return {
+          status: health.status,
+          error: scrubSecrets(health.message ?? `Health check reported ${health.status}`).slice(
+            0,
+            500,
+          ),
+        };
+      } catch (cause) {
+        return {
+          status: "down",
+          error:
+            cause instanceof Error &&
+            cause.message === "Supplier credential could not be decrypted."
+              ? "Supplier credential could not be decrypted."
+              : "Health check failed.",
+        };
       }
-    } catch (cause) {
-      status = "down";
-      error =
-        cause instanceof Error && cause.message === "Supplier credential could not be decrypted."
-          ? "Supplier credential could not be decrypted."
-          : "Health check failed.";
-    }
+    })();
 
     const saved = await this.repository.recordHealthCheck(
       id,
       environment,
-      { status, checkedAt: this.clock.now(), error },
+      { ...result, checkedAt: this.clock.now() },
       actorUserId,
     );
     if (!saved) {
