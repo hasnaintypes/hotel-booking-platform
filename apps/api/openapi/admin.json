@@ -3611,6 +3611,156 @@
         ],
         "type": "object"
       },
+      "SupplierKillSwitchOverviewDto_Output": {
+        "additionalProperties": false,
+        "properties": {
+          "global": {
+            "additionalProperties": false,
+            "properties": {
+              "engaged": {
+                "type": "boolean"
+              },
+              "key": {
+                "type": "string"
+              },
+              "reason": {
+                "nullable": true,
+                "type": "string"
+              },
+              "supplierId": {
+                "format": "uuid",
+                "nullable": true,
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "type": "string"
+              },
+              "updatedAt": {
+                "format": "date-time",
+                "nullable": true,
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "key",
+              "supplierId",
+              "engaged",
+              "reason",
+              "updatedAt"
+            ],
+            "type": "object"
+          },
+          "suppliers": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "effectiveEngaged": {
+                  "type": "boolean"
+                },
+                "override": {
+                  "additionalProperties": false,
+                  "nullable": true,
+                  "properties": {
+                    "engaged": {
+                      "type": "boolean"
+                    },
+                    "key": {
+                      "type": "string"
+                    },
+                    "reason": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "supplierId": {
+                      "format": "uuid",
+                      "nullable": true,
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                      "type": "string"
+                    },
+                    "updatedAt": {
+                      "format": "date-time",
+                      "nullable": true,
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "supplierId",
+                    "engaged",
+                    "reason",
+                    "updatedAt"
+                  ],
+                  "type": "object"
+                },
+                "supplierEnabled": {
+                  "type": "boolean"
+                },
+                "supplierId": {
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "type": "string"
+                },
+                "supplierKey": {
+                  "type": "string"
+                },
+                "supplierName": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "supplierId",
+                "supplierKey",
+                "supplierName",
+                "supplierEnabled",
+                "override",
+                "effectiveEngaged"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "global",
+          "suppliers"
+        ],
+        "type": "object"
+      },
+      "SupplierKillSwitchStateDto_Output": {
+        "additionalProperties": false,
+        "properties": {
+          "engaged": {
+            "type": "boolean"
+          },
+          "key": {
+            "type": "string"
+          },
+          "reason": {
+            "nullable": true,
+            "type": "string"
+          },
+          "supplierId": {
+            "format": "uuid",
+            "nullable": true,
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "nullable": true,
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "supplierId",
+          "engaged",
+          "reason",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
       "SupplierPageDto_Output": {
         "additionalProperties": false,
         "properties": {
@@ -4147,6 +4297,22 @@
             "type": "string"
           }
         },
+        "type": "object"
+      },
+      "UpdateSupplierKillSwitchDto": {
+        "properties": {
+          "engaged": {
+            "type": "boolean"
+          },
+          "reason": {
+            "maxLength": 500,
+            "minLength": 3,
+            "type": "string"
+          }
+        },
+        "required": [
+          "engaged"
+        ],
         "type": "object"
       }
     },
@@ -4948,6 +5114,98 @@
         },
         "tags": [
           "AdminReviews"
+        ]
+      }
+    },
+    "/api/v1/admin/supplier-kill-switches": {
+      "get": {
+        "operationId": "AdminSupplierKillSwitchesController_overview_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupplierKillSwitchOverviewDto_Output"
+                }
+              }
+            },
+            "description": "Current global and per-supplier kill switch states"
+          }
+        },
+        "tags": [
+          "AdminSupplierKillSwitches"
+        ]
+      }
+    },
+    "/api/v1/admin/supplier-kill-switches/global": {
+      "patch": {
+        "operationId": "AdminSupplierKillSwitchesController_setGlobal_v1",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSupplierKillSwitchDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupplierKillSwitchStateDto_Output"
+                }
+              }
+            },
+            "description": "The updated global kill switch state"
+          }
+        },
+        "tags": [
+          "AdminSupplierKillSwitches"
+        ]
+      }
+    },
+    "/api/v1/admin/supplier-kill-switches/suppliers/{supplierId}": {
+      "patch": {
+        "operationId": "AdminSupplierKillSwitchesController_setSupplier_v1",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "supplierId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSupplierKillSwitchDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupplierKillSwitchStateDto_Output"
+                }
+              }
+            },
+            "description": "The updated supplier kill switch override"
+          }
+        },
+        "tags": [
+          "AdminSupplierKillSwitches"
         ]
       }
     },
