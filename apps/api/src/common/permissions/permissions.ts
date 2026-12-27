@@ -21,6 +21,8 @@ export const PERMISSIONS = [
   "system.manage",
   "supplier.read",
   "supplier.manage",
+  "pricing.read",
+  "pricing.manage",
 ] as const;
 
 export type Permission = (typeof PERMISSIONS)[number];

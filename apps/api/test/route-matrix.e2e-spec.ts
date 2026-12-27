@@ -233,6 +233,11 @@ const MATRIX: Case[] = [
     path: routes.supplierKillSwitches.supplier(id),
     status: 401,
   },
+  { name: "list pricing rules", method: "get", path: routes.pricing.list, status: 401 },
+  { name: "create pricing rule", method: "post", path: routes.pricing.list, status: 401 },
+  { name: "preview pricing rule", method: "post", path: routes.pricing.preview, status: 401 },
+  { name: "pricing rule detail", method: "get", path: routes.pricing.byId(id), status: 401 },
+  { name: "update pricing rule", method: "patch", path: routes.pricing.byId(id), status: 401 },
   { name: "partner capabilities", method: "get", path: routes.partner.capabilities, status: 200 },
 
   { name: "list my hotels", method: "get", path: routes.myHotels.list, status: 401 },

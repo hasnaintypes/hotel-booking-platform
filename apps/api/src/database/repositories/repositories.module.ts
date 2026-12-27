@@ -16,6 +16,7 @@ import { IdempotencyRepository } from "./idempotency.repository";
 import { InboxRepository } from "./inbox.repository";
 import { NotificationRepository } from "./notification.repository";
 import { OutboxRepository } from "./outbox.repository";
+import { PricingRuleRepository } from "./pricing-rule.repository";
 import { PrivacyRepository } from "./privacy.repository";
 import { SupplierEffectsRepository } from "./supplier-effect.repository";
 import { SuppliersRepository } from "./supplier.repository";
@@ -43,6 +44,7 @@ import { UsersRepository } from "./users.repository";
     StripeWebhookRepository,
     PrivacyRepository,
     FeatureFlagRepository,
+    PricingRuleRepository,
     SupplierEffectsRepository,
     SuppliersRepository,
   ],
@@ -66,6 +68,7 @@ import { UsersRepository } from "./users.repository";
     StripeWebhookRepository,
     PrivacyRepository,
     FeatureFlagRepository,
+    PricingRuleRepository,
     SupplierEffectsRepository,
     SuppliersRepository,
   ],
