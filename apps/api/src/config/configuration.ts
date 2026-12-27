@@ -159,6 +159,9 @@ export const configuration = () => {
       // explicit keys and an active key id; local development uses a fixed fallback key.
       credentialKeys: process.env.SUPPLIER_CREDENTIAL_KEYS,
       activeCredentialKeyId: process.env.SUPPLIER_CREDENTIAL_ACTIVE_KEY_ID,
+      // How long an engaged kill switch is cached for the mutation fast path. Allowed states are
+      // still verified against PostgreSQL before a new supplier mutation.
+      killSwitchCacheTtlMs: parseInt(process.env.SUPPLIER_KILL_SWITCH_CACHE_TTL_MS || "5000", 10),
     },
     inventory: {
       // How long a frozen quote can be booked before the guest must request a new one.
@@ -210,12 +213,26 @@ export const configuration = () => {
       // Nightly ledger audit over recent bookings.
       ledgerLookbackDays: parseInt(process.env.JOB_LEDGER_LOOKBACK_DAYS || "30", 10),
       ledgerBatchSize: parseInt(process.env.JOB_LEDGER_BATCH_SIZE || "1000", 10),
+      // Supplier effect reconciliation: unknown outcomes plus pending rows older than the threshold.
+      supplierReconcileStaleMinutes: parseInt(
+        process.env.JOB_SUPPLIER_RECONCILE_STALE_MINUTES || "10",
+        10,
+      ),
+      supplierReconcileBatchSize: parseInt(
+        process.env.JOB_SUPPLIER_RECONCILE_BATCH_SIZE || "100",
+        10,
+      ),
+      supplierReconcileTimeoutMs: parseInt(
+        process.env.JOB_SUPPLIER_RECONCILE_TIMEOUT_MS || "10000",
+        10,
+      ),
       schedules: {
         expiry: process.env.JOB_EXPIRY_CRON || "*/5 * * * *",
         reconcile: process.env.JOB_RECONCILE_CRON || "*/15 * * * *",
         sweep: process.env.JOB_SWEEP_CRON || "*/10 * * * *",
         ledger: process.env.JOB_LEDGER_CRON || "0 3 * * *",
         cleanup: process.env.JOB_CLEANUP_CRON || "0 * * * *",
+        supplierReconcile: process.env.JOB_SUPPLIER_RECONCILE_CRON || "*/5 * * * *",
       },
     },
     ai: {

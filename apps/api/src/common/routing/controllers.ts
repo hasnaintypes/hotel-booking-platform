@@ -24,6 +24,7 @@ import { AdminReviewsController } from "../../modules/reviews/admin-reviews.cont
 import { BookingReviewsController } from "../../modules/reviews/booking-reviews.controller";
 import { HotelReviewsController } from "../../modules/reviews/hotel-reviews.controller";
 import { AdminSuppliersController } from "../../modules/suppliers/admin-suppliers.controller";
+import { AdminSupplierKillSwitchesController } from "../../modules/suppliers/admin-supplier-kill-switches.controller";
 import { AdminUsersController } from "../../modules/users/admin-users.controller";
 import { MeController } from "../../modules/users/me.controller";
 import { RegistrationController } from "../../modules/users/registration.controller";
@@ -75,6 +76,7 @@ export const AUDIENCE_GROUPS: readonly AudienceGroup[] = [
       AdminSystemController,
       AdminAuditController,
       AdminSuppliersController,
+      AdminSupplierKillSwitchesController,
     ],
   },
   {

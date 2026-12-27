@@ -7,6 +7,7 @@ export type JobScheduleSettings = {
   reconcileCron: string;
   ledgerCron: string;
   cleanupCron: string;
+  supplierReconcileCron: string;
 };
 
 export async function registerSchedules(
@@ -25,6 +26,12 @@ export async function registerSchedules(
   await queue.schedule(
     JOB_NAMES.cleanupPlatformTables,
     settings.cleanupCron,
+    {},
+    { key: "default" },
+  );
+  await queue.schedule(
+    JOB_NAMES.reconcileSupplierEffects,
+    settings.supplierReconcileCron,
     {},
     { key: "default" },
   );

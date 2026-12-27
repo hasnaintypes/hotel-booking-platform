@@ -100,6 +100,12 @@ export const routes = {
     retireCredential: (id: string, credentialId: string) =>
       `/api/v1/admin/suppliers/${id}/credentials/${credentialId}/retire`,
   },
+  supplierKillSwitches: {
+    overview: "/api/v1/admin/supplier-kill-switches",
+    global: "/api/v1/admin/supplier-kill-switches/global",
+    supplier: (supplierId: string) =>
+      `/api/v1/admin/supplier-kill-switches/suppliers/${supplierId}`,
+  },
   myHotels: {
     list: "/api/v1/manage/hotels",
     byId: (id: string) => `/api/v1/manage/hotels/${id}`,
