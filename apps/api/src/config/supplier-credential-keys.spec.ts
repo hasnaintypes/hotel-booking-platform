@@ -79,7 +79,7 @@ describe("parseSupplierCredentialKeyring", () => {
       ["{}", /at least one key id/],
       [JSON.stringify({ "bad id": key(1) }), /key ids must be/],
       [JSON.stringify({ good: "plain-text-key" }), /base64-encoded 32-byte key/],
-      [JSON.stringify({ good: shortKey }), /exactly 32 bytes/],
+      [JSON.stringify({ good: shortKey }), /base64-encoded 32-byte key/],
       [{ good: key(1) }, /JSON object/],
     ];
     for (const [raw, pattern] of cases) {

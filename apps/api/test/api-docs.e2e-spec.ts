@@ -105,7 +105,13 @@ describe("API documentation", () => {
   });
 
   describe("in production", () => {
-    const production = { NODE_ENV: "production" };
+    const production = {
+      NODE_ENV: "production",
+      SUPPLIER_CREDENTIAL_KEYS: JSON.stringify({
+        "test-key": Buffer.alloc(32, 7).toString("base64"),
+      }),
+      SUPPLIER_CREDENTIAL_ACTIVE_KEY_ID: "test-key",
+    };
 
     it("is disabled unless ENABLE_API_DOCS=true", async () => {
       const app = await boot(production);
