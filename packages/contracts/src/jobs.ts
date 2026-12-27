@@ -17,6 +17,7 @@ export const JOB_TOPIC_VALUES = [
   "notifications.email",
   "privacy.export",
   "privacy.deletion",
+  "suppliers.reconcile",
 ] as const;
 
 export const jobTopicSchema = z.enum(JOB_TOPIC_VALUES);
@@ -37,6 +38,7 @@ export const jobPayloadSchemas = {
   "notifications.email": notificationEmailJobSchema,
   "privacy.export": privacyJobPayloadSchema,
   "privacy.deletion": privacyJobPayloadSchema,
+  "suppliers.reconcile": jobPayloadSchema,
 } as const satisfies Record<JobTopic, z.ZodType>;
 
 export type JobTopic = z.infer<typeof jobTopicSchema>;

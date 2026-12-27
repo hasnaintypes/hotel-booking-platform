@@ -215,6 +215,24 @@ const MATRIX: Case[] = [
     path: routes.suppliers.retireCredential(id, hotelId),
     status: 401,
   },
+  {
+    name: "supplier kill switch overview",
+    method: "get",
+    path: routes.supplierKillSwitches.overview,
+    status: 401,
+  },
+  {
+    name: "global supplier kill switch",
+    method: "patch",
+    path: routes.supplierKillSwitches.global,
+    status: 401,
+  },
+  {
+    name: "supplier kill switch override",
+    method: "patch",
+    path: routes.supplierKillSwitches.supplier(id),
+    status: 401,
+  },
   { name: "partner capabilities", method: "get", path: routes.partner.capabilities, status: 200 },
 
   { name: "list my hotels", method: "get", path: routes.myHotels.list, status: 401 },

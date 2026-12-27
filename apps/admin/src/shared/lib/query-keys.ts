@@ -24,4 +24,5 @@ export const adminKeys = {
   suppliersList: (filters: Record<string, unknown>) =>
     [...adminKeys.suppliers, "list", filters] as const,
   supplierDetail: (id: string) => [...adminKeys.suppliers, "detail", id] as const,
+  supplierKillSwitches: () => [...adminKeys.suppliers, "kill-switches"] as const,
 };

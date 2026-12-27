@@ -8,6 +8,7 @@ import type { JobQueue } from "../../domain/jobs/job-queue";
 import { OffersService } from "../inventory/offers.service";
 import { BookingRecoveryService } from "../reconciliation/booking-recovery.service";
 import { ReconciliationService } from "../reconciliation/reconciliation.service";
+import { SupplierEffectReconciliationService } from "../suppliers/supplier-effect-reconciliation.service";
 import { JOB_NAMES } from "./job-names";
 
 const DAY_MS = 24 * 60 * 60 * 1_000;
@@ -23,6 +24,7 @@ export class JobHandlers {
   constructor(
     private readonly recovery: BookingRecoveryService,
     private readonly reconciliation: ReconciliationService,
+    private readonly supplierEffects: SupplierEffectReconciliationService,
     private readonly outbox: OutboxRepository,
     private readonly inbox: InboxRepository,
     private readonly idempotency: IdempotencyRepository,
@@ -45,6 +47,13 @@ export class JobHandlers {
       await this.reconciliation.checkLedger(job.id);
     });
     await queue.handle(JOB_NAMES.cleanupPlatformTables, (job) => this.cleanup(job.id));
+    await queue.handle(JOB_NAMES.reconcileSupplierEffects, async (job) => {
+      const result = await this.supplierEffects.reconcileUnresolved();
+      this.logger.log(
+        `Supplier effect reconciliation ${job.id}: checked ${result.checked}, resolved ` +
+          `${result.resolved}, failed ${result.failed}, unresolved ${result.unresolved}`,
+      );
+    });
   }
 
   private async cleanup(jobId: string): Promise<void> {

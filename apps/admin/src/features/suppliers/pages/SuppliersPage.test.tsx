@@ -1,7 +1,13 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
-import type { Supplier, SupplierConfig, SupplierCredential } from "@hotel-booking/contracts";
+import type {
+  Supplier,
+  SupplierConfig,
+  SupplierCredential,
+  SupplierKillSwitchOverview,
+  SupplierKillSwitchState,
+} from "@hotel-booking/contracts";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { expectNoSeriousViolations } from "@/test/axe";
 import SuppliersPage from "./SuppliersPage";
@@ -15,6 +21,9 @@ const supplierApi = vi.hoisted(() => ({
   runSupplierHealthCheck: vi.fn(),
   rotateSupplierCredential: vi.fn(),
   retireSupplierCredential: vi.fn(),
+  fetchSupplierKillSwitches: vi.fn(),
+  updateGlobalSupplierKillSwitch: vi.fn(),
+  updateSupplierKillSwitch: vi.fn(),
 }));
 
 const toastMock = vi.hoisted(() => ({
@@ -79,6 +88,34 @@ const supplier = (overrides: Partial<Supplier> = {}): Supplier => ({
   ...overrides,
 });
 
+const killSwitchState = (
+  overrides: Partial<SupplierKillSwitchState> = {},
+): SupplierKillSwitchState => ({
+  key: "supplier.mutation_kill_switch",
+  supplierId: null,
+  engaged: false,
+  reason: null,
+  updatedAt: null,
+  ...overrides,
+});
+
+const killSwitchOverview = (
+  overrides: Partial<SupplierKillSwitchOverview> = {},
+): SupplierKillSwitchOverview => ({
+  global: killSwitchState(),
+  suppliers: [
+    {
+      supplierId: SUPPLIER_ID,
+      supplierKey: "acme",
+      supplierName: "Acme Travel",
+      supplierEnabled: true,
+      override: null,
+      effectiveEngaged: false,
+    },
+  ],
+  ...overrides,
+});
+
 const renderPage = () => {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
@@ -109,6 +146,15 @@ describe("SuppliersPage", () => {
     supplierApi.retireSupplierCredential
       .mockReset()
       .mockResolvedValue(credential({ status: "retired", retiredAt: "2026-12-27T01:00:00.000Z" }));
+    supplierApi.fetchSupplierKillSwitches.mockReset().mockResolvedValue(killSwitchOverview());
+    supplierApi.updateGlobalSupplierKillSwitch
+      .mockReset()
+      .mockResolvedValue(killSwitchState({ engaged: true, reason: "provider outage" }));
+    supplierApi.updateSupplierKillSwitch
+      .mockReset()
+      .mockResolvedValue(
+        killSwitchState({ supplierId: SUPPLIER_ID, engaged: true, reason: "rate limit incident" }),
+      );
     toastMock.success.mockReset();
     toastMock.error.mockReset();
   });
@@ -323,6 +369,88 @@ describe("SuppliersPage", () => {
     );
     // The newly appended supplier appears in the registry.
     expect(await screen.findByText("Beta Travel")).toBeInTheDocument();
+  });
+
+  it("engages and reports the global mutation kill switch with a reason", async () => {
+    supplierApi.fetchSupplierKillSwitches.mockReset().mockResolvedValue(killSwitchOverview());
+    renderPage();
+    await screen.findByText("Mutation kill switches");
+    await waitFor(() => expect(supplierApi.fetchSupplierKillSwitches).toHaveBeenCalled());
+
+    fireEvent.change(screen.getByLabelText("Global kill switch reason"), {
+      target: { value: "  provider outage  " },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Engage global kill switch" }));
+
+    await waitFor(() =>
+      expect(supplierApi.updateGlobalSupplierKillSwitch).toHaveBeenCalledWith({
+        engaged: true,
+        reason: "provider outage",
+      }),
+    );
+    await waitFor(() =>
+      expect(toastMock.success).toHaveBeenCalledWith("Global kill switch engaged"),
+    );
+    await waitFor(() => expect(screen.getByLabelText("Global kill switch reason")).toHaveValue(""));
+  });
+
+  it("toggles the selected supplier override and surfaces failures", async () => {
+    supplierApi.fetchSupplierKillSwitches.mockReset().mockResolvedValue(killSwitchOverview());
+    supplierApi.updateSupplierKillSwitch
+      .mockReset()
+      .mockRejectedValueOnce(new Error("Request failed with status 403"))
+      .mockResolvedValueOnce(
+        killSwitchState({ supplierId: SUPPLIER_ID, engaged: true, reason: "rate limit incident" }),
+      );
+    renderPage();
+    await screen.findByText("Mutation kill switches");
+    await waitFor(() => expect(screen.getByText("Acme Travel override")).toBeInTheDocument());
+
+    fireEvent.change(screen.getByLabelText("Supplier kill switch reason (acme)"), {
+      target: { value: "rate limit incident" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Engage supplier kill switch" }));
+    await waitFor(() =>
+      expect(supplierApi.updateSupplierKillSwitch).toHaveBeenCalledWith(SUPPLIER_ID, {
+        engaged: true,
+        reason: "rate limit incident",
+      }),
+    );
+    await waitFor(() =>
+      expect(toastMock.error).toHaveBeenCalledWith(
+        "Could not update the supplier kill switch",
+        expect.objectContaining({ description: expect.any(String) }),
+      ),
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Engage supplier kill switch" }));
+    await waitFor(() =>
+      expect(toastMock.success).toHaveBeenCalledWith("Supplier kill switch engaged"),
+    );
+    expect(supplierApi.updateSupplierKillSwitch).toHaveBeenCalledTimes(2);
+  });
+
+  it("shows the effective engaged state when the global switch covers a supplier", async () => {
+    supplierApi.fetchSupplierKillSwitches.mockReset().mockResolvedValue(
+      killSwitchOverview({
+        global: killSwitchState({ engaged: true, reason: "provider outage" }),
+        suppliers: [
+          {
+            supplierId: SUPPLIER_ID,
+            supplierKey: "acme",
+            supplierName: "Acme Travel",
+            supplierEnabled: true,
+            override: null,
+            effectiveEngaged: true,
+          },
+        ],
+      }),
+    );
+    renderPage();
+    await screen.findByText("Mutation kill switches");
+    expect(await screen.findByText(/provider outage/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Release global kill switch" })).toBeInTheDocument();
+    expect(await screen.findByText("effective: engaged")).toBeInTheDocument();
   });
 
   it("shows an empty state when the registry has no suppliers", async () => {

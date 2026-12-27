@@ -19,6 +19,7 @@ import { ReconciliationModule } from "../modules/reconciliation/reconciliation.m
 import { AdminReconciliationController } from "../modules/reconciliation/admin-reconciliation.controller";
 import { SuppliersModule } from "../modules/suppliers/suppliers.module";
 import { AdminSuppliersController } from "../modules/suppliers/admin-suppliers.controller";
+import { AdminSupplierKillSwitchesController } from "../modules/suppliers/admin-supplier-kill-switches.controller";
 import { UsersModule } from "../modules/users/users.module";
 import { AdminUsersController } from "../modules/users/admin-users.controller";
 
@@ -48,6 +49,7 @@ import { AdminUsersController } from "../modules/users/admin-users.controller";
     AdminSystemController,
     AdminAuditController,
     AdminSuppliersController,
+    AdminSupplierKillSwitchesController,
   ],
   providers: [AdminSystemService],
 })
