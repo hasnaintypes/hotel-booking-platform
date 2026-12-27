@@ -466,11 +466,12 @@ export class SupplierHttpClient {
 
         const permit = await this.breaker.acquire(this.now());
         if (!permit.allowed) {
+          const retryAfterMs = "retryAfterMs" in permit ? permit.retryAfterMs : undefined;
           throw new SupplierRetryableError("Supplier circuit breaker is open", {
             operation,
             supplierId: this.supplierId,
             code: "CIRCUIT_OPEN",
-            ...(permit.retryAfterMs !== undefined ? { retryAfterMs: permit.retryAfterMs } : {}),
+            ...(retryAfterMs !== undefined ? { retryAfterMs } : {}),
           });
         }
         const stoppedAfterPermit = stoppedErrorBeforeSend();
