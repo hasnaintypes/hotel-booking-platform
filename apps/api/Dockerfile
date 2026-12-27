@@ -1,5 +1,6 @@
 # Build context must be the repository root.
-# The API depends on @hotel-booking/contracts, @hotel-booking/db and @hotel-booking/pricing.
+# The API depends on @hotel-booking/contracts, @hotel-booking/db, @hotel-booking/pricing and
+# @hotel-booking/supplier-kit.
 # The same image runs the HTTP API (`main.js`) and the background worker (`worker.js`).
 
 FROM node:22-alpine AS deps
@@ -13,6 +14,7 @@ COPY apps/api/package.json ./apps/api/
 COPY packages/contracts/package.json ./packages/contracts/
 COPY packages/db/package.json ./packages/db/
 COPY packages/pricing/package.json ./packages/pricing/
+COPY packages/supplier-kit/package.json ./packages/supplier-kit/
 RUN pnpm install --frozen-lockfile --filter @hotel-booking/api...
 
 # One-shot migration image. It keeps the development dependencies because drizzle-kit is a
@@ -28,6 +30,7 @@ COPY apps/api ./apps/api
 COPY packages/contracts ./packages/contracts
 COPY packages/db ./packages/db
 COPY packages/pricing ./packages/pricing
+COPY packages/supplier-kit ./packages/supplier-kit
 
 # Source-map upload settings are build-time inputs only. The auth token is an optional BuildKit
 # secret (never an ARG/ENV, so it is not persisted in the image); without it the build skips upload.
@@ -44,6 +47,7 @@ ENV APP_RELEASE=$APP_RELEASE \
 
 RUN pnpm --filter @hotel-booking/contracts build
 RUN pnpm --filter @hotel-booking/pricing build
+RUN pnpm --filter @hotel-booking/supplier-kit build
 RUN pnpm --filter @hotel-booking/db build
 RUN --mount=type=secret,id=sentry_auth_token,required=false \
     if [ -s /run/secrets/sentry_auth_token ]; then \
@@ -60,6 +64,7 @@ COPY apps/api/package.json ./apps/api/
 COPY packages/contracts/package.json ./packages/contracts/
 COPY packages/db/package.json ./packages/db/
 COPY packages/pricing/package.json ./packages/pricing/
+COPY packages/supplier-kit/package.json ./packages/supplier-kit/
 RUN pnpm install --frozen-lockfile --prod --filter @hotel-booking/api... && \
   rm -rf /root/.cache/node /root/.local/share/pnpm \
     /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
@@ -70,6 +75,7 @@ COPY --from=builder /app/apps/api/dist ./apps/api/dist
 COPY --from=builder /app/packages/contracts/dist ./packages/contracts/dist
 COPY --from=builder /app/packages/db/dist ./packages/db/dist
 COPY --from=builder /app/packages/pricing/dist ./packages/pricing/dist
+COPY --from=builder /app/packages/supplier-kit/dist ./packages/supplier-kit/dist
 
 # Source maps are uploaded during the build (when configured) and must never ship in the runtime
 # image. The JS keeps its debug IDs so uploaded maps can resolve stack traces.

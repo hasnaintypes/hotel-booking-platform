@@ -36,6 +36,14 @@ export const REDACT_PATHS: string[] = [
   "*.tokenHash",
   "*.resetToken",
   "*.verificationToken",
+  "*.credential",
+  "*.credentials",
+  "*.secretKey",
+  "*.encryptionKey",
+  "*.ciphertext",
+  "*.authTag",
+  "SUPPLIER_CREDENTIAL_KEYS",
+  "SUPPLIER_CREDENTIAL_ACTIVE_KEY_ID",
 ];
 
 export const REDACT_CENSOR = "[Redacted]";

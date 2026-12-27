@@ -12,6 +12,7 @@ import {
   optionalQueryString,
   optionalQueryUuid,
 } from "./query";
+export const ADMIN_SUPPLIER_ENABLED_FILTERS = ["true", "false"] as const;
 
 /**
  * Query schemas for every list endpoint.
@@ -88,6 +89,12 @@ export const auditLogListQuerySchema = cursorPageQuerySchema.extend({
 /** `GET /api/v1/manage/hotels` — the signed-in owner's hotels. */
 export const myHotelListQuerySchema = cursorPageQuerySchema;
 
+/** `GET /api/v1/admin/suppliers` — configured supplier integrations, newest first. */
+export const adminSupplierListQuerySchema = cursorPageQuerySchema.extend({
+  enabled: optionalQueryEnum(ADMIN_SUPPLIER_ENABLED_FILTERS),
+  q: optionalQueryString(120),
+});
+
 export type PublicHotelListQuery = z.infer<typeof publicHotelListQuerySchema>;
 export type AdminHotelListQuery = z.infer<typeof adminHotelListQuerySchema>;
 export type HotelReviewListQuery = z.infer<typeof hotelReviewListQuerySchema>;
@@ -100,3 +107,4 @@ export type DiscrepancyListQuery = z.infer<typeof discrepancyListQuerySchema>;
 export type RollupListQuery = z.infer<typeof rollupListQuerySchema>;
 export type AuditLogListQuery = z.infer<typeof auditLogListQuerySchema>;
 export type MyHotelListQuery = z.infer<typeof myHotelListQuerySchema>;
+export type AdminSupplierListQuery = z.infer<typeof adminSupplierListQuerySchema>;

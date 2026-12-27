@@ -11,6 +11,11 @@ const base = {
   STRIPE_WEBHOOK_SECRET: "whsec_test_abc",
 };
 
+const supplierCredentialKeys = JSON.stringify({
+  "primary-2026": Buffer.alloc(32, 7).toString("base64"),
+  "previous-2025": Buffer.alloc(32, 8).toString("base64"),
+});
+
 const production = {
   ...base,
   NODE_ENV: "production",
@@ -21,6 +26,8 @@ const production = {
   RESEND_API_KEY: "re_test_abc",
   VOUCHER_SIGNING_SECRET: "voucher-secret-with-at-least-32-chars",
   UNSUBSCRIBE_SIGNING_SECRET: "unsubscribe-secret-with-at-least-32-chars",
+  SUPPLIER_CREDENTIAL_KEYS: supplierCredentialKeys,
+  SUPPLIER_CREDENTIAL_ACTIVE_KEY_ID: "primary-2026",
 };
 
 describe("validateEnv", () => {
@@ -38,6 +45,48 @@ describe("validateEnv", () => {
     expect(() => validateEnv(rest)).toThrow(
       /JWT_SECRET_KEY[\s\S]*STRIPE_API_KEY[\s\S]*STRIPE_WEBHOOK_SECRET/,
     );
+  });
+
+  describe("supplier credential keyring", () => {
+    it("refuses a production deployment without SUPPLIER_CREDENTIAL_KEYS", () => {
+      const { SUPPLIER_CREDENTIAL_KEYS: _keys, ...rest } = production;
+      expect(() => validateEnv(rest)).toThrow(/SUPPLIER_CREDENTIAL_KEYS/);
+    });
+
+    it("refuses a production deployment without an active key id", () => {
+      const { SUPPLIER_CREDENTIAL_ACTIVE_KEY_ID: _active, ...rest } = production;
+      expect(() => validateEnv(rest)).toThrow(/SUPPLIER_CREDENTIAL_ACTIVE_KEY_ID/);
+    });
+
+    it("refuses an active key id that is not in the keyring", () => {
+      expect(() =>
+        validateEnv({ ...production, SUPPLIER_CREDENTIAL_ACTIVE_KEY_ID: "missing-key" }),
+      ).toThrow(/SUPPLIER_CREDENTIAL_ACTIVE_KEY_ID/);
+    });
+
+    it("refuses malformed or wrong-length key material without echoing it", () => {
+      const secret = Buffer.alloc(16, 5).toString("base64");
+      for (const keys of [
+        "not-json",
+        "[]",
+        "{}",
+        JSON.stringify({ primary: "not-base64" }),
+        JSON.stringify({ primary: secret }),
+      ]) {
+        let message = "";
+        try {
+          validateEnv({ ...production, SUPPLIER_CREDENTIAL_KEYS: keys });
+        } catch (error) {
+          message = error instanceof Error ? error.message : String(error);
+        }
+        expect(message).toMatch(/SUPPLIER_CREDENTIAL_KEYS/);
+        expect(message).not.toContain(secret);
+      }
+    });
+
+    it("allows local development without a keyring", () => {
+      expect(() => validateEnv({ ...base, NODE_ENV: "development" })).not.toThrow();
+    });
   });
 
   describe("live Stripe keys in production (until milestone M2)", () => {

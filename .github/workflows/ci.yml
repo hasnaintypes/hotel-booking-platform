@@ -174,6 +174,8 @@ jobs:
             -e RESEND_API_KEY=re_ci_only_used_for_startup \
             -e VOUCHER_SIGNING_SECRET=0000000000000000000000000000000000000000000000000000000000000000 \
             -e UNSUBSCRIBE_SIGNING_SECRET=1111111111111111111111111111111111111111111111111111111111111111 \
+            -e SUPPLIER_CREDENTIAL_KEYS='{"ci-key":"bG9jYWwtY29tcG9zZS1zdXBwbGllci1rZXktMDAwMDA="}' \
+            -e SUPPLIER_CREDENTIAL_ACTIVE_KEY_ID=ci-key \
             hotel-booking-api:ci
           for _ in $(seq 1 30); do
             curl -fsS http://localhost:5001/health/live > /dev/null 2>&1 && break
