@@ -8,6 +8,7 @@ import {
   type SupplierAdapter,
   type SupplierBookRequest,
   type SupplierBooking,
+  type SupplierCallContext,
   type SupplierCancelRequest,
   type SupplierCancelResult,
 } from "@hotel-booking/supplier-kit";
@@ -76,13 +77,15 @@ describe("supplier effect ledger, reconciliation and kill switches (#72)", () =>
 
   const bookMock = vi.fn<(request: SupplierBookRequest) => Promise<SupplierBooking>>();
   const cancelMock = vi.fn<(request: SupplierCancelRequest) => Promise<SupplierCancelResult>>();
-  const getBookingMock =
-    vi.fn<
-      (request: {
+  const getBookingMock = vi.fn<
+    (
+      request: {
         clientReference?: string;
         supplierReference?: string;
-      }) => Promise<SupplierBooking | null>
-    >();
+      },
+      context?: SupplierCallContext,
+    ) => Promise<SupplierBooking | null>
+  >();
 
   const adapter: SupplierAdapter = {
     supplierId: "effect-adapter",
@@ -96,7 +99,7 @@ describe("supplier effect ledger, reconciliation and kill switches (#72)", () =>
     checkRate: async () => ({ available: false, reason: "not used in effect tests" }),
     book: (request) => bookMock(request),
     cancel: (request) => cancelMock(request),
-    getBooking: (request) => getBookingMock(request),
+    getBooking: (request, context) => getBookingMock(request, context),
     fetchContent: async () => [],
     healthCheck: async () => ({ status: "ok", checkedAt: clock.now() }),
   };
