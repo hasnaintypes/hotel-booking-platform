@@ -17,9 +17,9 @@ import { toast } from "sonner";
 import { adminKeys } from "@/shared/lib/query-keys";
 import { invalidateAdminSuppliers } from "@/shared/lib/query-invalidation";
 import { flattenPages, nextCursorPageParam } from "@/shared/lib/infinite-pages";
-import { fetchSupplier, fetchSuppliers, updateSupplier } from "./api";
-import CreateSupplierForm from "./components/CreateSupplierForm";
-import EnvironmentConfigCard from "./components/EnvironmentConfigCard";
+import { fetchSupplier, fetchSuppliers, updateSupplier } from "../api";
+import CreateSupplierForm from "../components/CreateSupplierForm";
+import EnvironmentConfigCard from "../components/EnvironmentConfigCard";
 
 type EnabledFilter = "" | "true" | "false";
 type AppliedFilters = { enabled?: "true" | "false"; q?: string };
