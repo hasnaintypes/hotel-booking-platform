@@ -1,0 +1,269 @@
+{
+  "kind": "supplier-fixture",
+  "schemaVersion": 1,
+  "fake": true,
+  "supplierId": "fixture-supplier",
+  "environment": "sandbox",
+  "recordedAt": "2027-02-01T00:00:00.000Z",
+  "source": "synthetic sample fixture (not recorded from a real supplier)",
+  "records": [
+    {
+      "id": "search-london-2-nights",
+      "name": "Search availability for a future two-night stay",
+      "operation": "searchAvailability",
+      "request": {
+        "destination": "London",
+        "checkIn": "2027-03-10",
+        "checkOut": "2027-03-12",
+        "occupancy": { "adultCount": 2, "childCount": 0 },
+        "boardBasis": "breakfast",
+        "currency": "GBP"
+      },
+      "response": [
+        {
+          "supplierId": "fixture-supplier",
+          "hotelId": "fixture-hotel-1",
+          "rateKey": {
+            "token": "fixture-redacted-token",
+            "expiresAt": "2027-03-01T10:00:00.000Z"
+          },
+          "checkIn": "2027-03-10",
+          "checkOut": "2027-03-12",
+          "occupancy": { "adultCount": 2, "childCount": 0 },
+          "boardBasis": "breakfast",
+          "price": {
+            "currency": "GBP",
+            "netAmountMinor": 24000,
+            "taxesMinor": 2400,
+            "feesMinor": 500
+          },
+          "cancellationPolicy": {
+            "version": 1,
+            "source": "supplier",
+            "freeCancelHoursBeforeArrival": 48,
+            "penalty": { "type": "percent", "percent": 25 },
+            "rawText": "[FAKE] Free cancellation up to 48 hours before arrival."
+          },
+          "expiresAt": "2027-03-01T10:00:00.000Z",
+          "metadata": { "fake": true, "fixture": "sample-recorded.sanitized" }
+        }
+      ]
+    },
+    {
+      "id": "check-rate-fresh",
+      "name": "Check the fresh rate key from search",
+      "operation": "checkRate",
+      "request": {
+        "offer": {
+          "supplierId": "fixture-supplier",
+          "hotelId": "fixture-hotel-1",
+          "rateKey": {
+            "token": "fixture-redacted-token",
+            "expiresAt": "2027-03-01T10:00:00.000Z"
+          },
+          "checkIn": "2027-03-10",
+          "checkOut": "2027-03-12",
+          "occupancy": { "adultCount": 2, "childCount": 0 },
+          "boardBasis": "breakfast",
+          "price": {
+            "currency": "GBP",
+            "netAmountMinor": 24000,
+            "taxesMinor": 2400,
+            "feesMinor": 500
+          },
+          "cancellationPolicy": {
+            "version": 1,
+            "source": "supplier",
+            "freeCancelHoursBeforeArrival": 48,
+            "penalty": { "type": "percent", "percent": 25 },
+            "rawText": "[FAKE] Free cancellation up to 48 hours before arrival."
+          },
+          "expiresAt": "2027-03-01T10:00:00.000Z",
+          "metadata": { "fake": true, "fixture": "sample-recorded.sanitized" }
+        }
+      },
+      "response": {
+        "available": true,
+        "offer": {
+          "supplierId": "fixture-supplier",
+          "hotelId": "fixture-hotel-1",
+          "rateKey": {
+            "token": "fixture-redacted-token",
+            "expiresAt": "2027-03-01T10:00:00.000Z"
+          },
+          "checkIn": "2027-03-10",
+          "checkOut": "2027-03-12",
+          "occupancy": { "adultCount": 2, "childCount": 0 },
+          "boardBasis": "breakfast",
+          "price": {
+            "currency": "GBP",
+            "netAmountMinor": 24000,
+            "taxesMinor": 2400,
+            "feesMinor": 500
+          },
+          "cancellationPolicy": {
+            "version": 1,
+            "source": "supplier",
+            "freeCancelHoursBeforeArrival": 48,
+            "penalty": { "type": "percent", "percent": 25 },
+            "rawText": "[FAKE] Free cancellation up to 48 hours before arrival."
+          },
+          "expiresAt": "2027-03-01T10:00:00.000Z",
+          "metadata": { "fake": true, "fixture": "sample-recorded.sanitized" }
+        }
+      }
+    },
+    {
+      "id": "check-rate-expired",
+      "name": "Expired rate key rejection",
+      "operation": "checkRate",
+      "request": {
+        "offer": {
+          "supplierId": "fixture-supplier",
+          "hotelId": "fixture-hotel-1",
+          "rateKey": {
+            "token": "fixture-redacted-token",
+            "expiresAt": "2027-02-28T10:00:00.000Z"
+          },
+          "checkIn": "2027-03-10",
+          "checkOut": "2027-03-12",
+          "occupancy": { "adultCount": 2, "childCount": 0 },
+          "boardBasis": "breakfast",
+          "price": {
+            "currency": "GBP",
+            "netAmountMinor": 24000,
+            "taxesMinor": 2400,
+            "feesMinor": 500
+          },
+          "cancellationPolicy": {
+            "version": 1,
+            "source": "supplier",
+            "freeCancelHoursBeforeArrival": 48,
+            "penalty": { "type": "percent", "percent": 25 },
+            "rawText": "[FAKE] Free cancellation up to 48 hours before arrival."
+          },
+          "expiresAt": "2027-02-28T10:00:00.000Z",
+          "metadata": { "fake": true, "fixture": "sample-recorded.sanitized" }
+        }
+      },
+      "error": {
+        "category": "definitive",
+        "code": "rate_key_expired",
+        "message": "[FAKE] Fixture rate key has expired",
+        "httpStatus": 422
+      }
+    },
+    {
+      "id": "book-instant-confirmation",
+      "name": "Book with an instant confirmation supplier",
+      "operation": "book",
+      "request": {
+        "offer": {
+          "supplierId": "fixture-supplier",
+          "hotelId": "fixture-hotel-1",
+          "rateKey": {
+            "token": "fixture-redacted-token",
+            "expiresAt": "2027-03-01T10:00:00.000Z"
+          },
+          "checkIn": "2027-03-10",
+          "checkOut": "2027-03-12",
+          "occupancy": { "adultCount": 2, "childCount": 0 },
+          "boardBasis": "breakfast",
+          "price": {
+            "currency": "GBP",
+            "netAmountMinor": 24000,
+            "taxesMinor": 2400,
+            "feesMinor": 500
+          },
+          "cancellationPolicy": {
+            "version": 1,
+            "source": "supplier",
+            "freeCancelHoursBeforeArrival": 48,
+            "penalty": { "type": "percent", "percent": 25 },
+            "rawText": "[FAKE] Free cancellation up to 48 hours before arrival."
+          },
+          "expiresAt": "2027-03-01T10:00:00.000Z",
+          "metadata": { "fake": true, "fixture": "sample-recorded.sanitized" }
+        },
+        "guest": {
+          "firstName": "Fixture Guest",
+          "lastName": "Fixture Guest",
+          "email": "fixture@example.invalid",
+          "phone": "+00000000000"
+        },
+        "clientReference": "fixture-client-1"
+      },
+      "response": {
+        "supplierReference": "fixture-booking-1",
+        "clientReference": "fixture-client-1",
+        "status": "confirmed",
+        "confirmationMode": "instant",
+        "cancellationPolicy": {
+          "version": 1,
+          "source": "supplier",
+          "freeCancelHoursBeforeArrival": 48,
+          "penalty": { "type": "percent", "percent": 25 },
+          "rawText": "[FAKE] Free cancellation up to 48 hours before arrival."
+        },
+        "metadata": { "fake": true }
+      }
+    },
+    {
+      "id": "get-booking-after-cancel",
+      "name": "Read a cancelled booking by client reference",
+      "operation": "getBooking",
+      "request": { "clientReference": "fixture-client-1" },
+      "response": {
+        "supplierReference": "fixture-booking-1",
+        "clientReference": "fixture-client-1",
+        "status": "cancelled",
+        "confirmationMode": "instant",
+        "metadata": { "fake": true }
+      }
+    },
+    {
+      "id": "cancel-booking-free-window",
+      "name": "Cancel a booking inside the free-cancellation window",
+      "operation": "cancel",
+      "request": {
+        "supplierReference": "fixture-booking-1",
+        "clientReference": "fixture-client-1",
+        "reason": "Guest changed plans"
+      },
+      "response": {
+        "supplierReference": "fixture-booking-1",
+        "status": "cancelled",
+        "cancellationChargeMinor": 0,
+        "currency": "GBP",
+        "metadata": { "fake": true }
+      }
+    },
+    {
+      "id": "fetch-content",
+      "name": "Fetch synthetic hotel content",
+      "operation": "fetchContent",
+      "request": { "supplierHotelIds": ["fixture-hotel-1"], "language": "en" },
+      "response": [
+        {
+          "supplierHotelId": "fixture-hotel-1",
+          "name": "[FAKE] Fixture Hotel",
+          "description": "Synthetic sample content; not a real property.",
+          "amenities": ["Fake WiFi", "Fake Breakfast"],
+          "images": ["https://example.invalid/fixture-hotel.jpg"],
+          "metadata": { "fake": true }
+        }
+      ]
+    },
+    {
+      "id": "health-check",
+      "name": "Healthy supplier probe",
+      "operation": "healthCheck",
+      "request": {},
+      "response": {
+        "status": "ok",
+        "checkedAt": "2027-03-01T10:00:00.000Z",
+        "message": "Synthetic fixture health (FAKE)"
+      }
+    }
+  ]
+}
