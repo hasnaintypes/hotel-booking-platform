@@ -200,6 +200,6 @@ describe("supplier adapter conformance suite", () => {
       "timeouts.abort-safety",
     ]);
     expect(() => assertSupplierConformance(report)).not.toThrow();
-    expect(formatSupplierConformanceReport(report)).toContain("failed 0");
+    expect(formatSupplierConformanceReport(report)).toContain("0 failed");
   });
 });

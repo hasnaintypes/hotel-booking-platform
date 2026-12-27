@@ -131,7 +131,7 @@ const dateOnly = (date: Date): string => date.toISOString().slice(0, 10);
 const sleepWithSignal = (ms: number, signal?: AbortSignal): Promise<void> =>
   new Promise((resolve, reject) => {
     if (signal?.aborted) {
-      reject(signal.reason ?? new Error("aborted"));
+      reject(signal?.reason ?? new Error("aborted"));
       return;
     }
     const timer = setTimeout(() => {
@@ -141,7 +141,7 @@ const sleepWithSignal = (ms: number, signal?: AbortSignal): Promise<void> =>
     const onAbort = () => {
       clearTimeout(timer);
       signal?.removeEventListener("abort", onAbort);
-      reject(signal.reason ?? new Error("aborted"));
+      reject(signal?.reason ?? new Error("aborted"));
     };
     signal?.addEventListener("abort", onAbort, { once: true });
   });

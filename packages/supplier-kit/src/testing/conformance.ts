@@ -1,4 +1,3 @@
-import { randomUUID } from "node:crypto";
 import {
   SupplierAmbiguousError,
   SupplierDefinitiveError,
@@ -68,6 +67,14 @@ export type SupplierConformanceOptions = {
   readonly requestPrefix?: string;
 };
 
+let referenceCounter = 0;
+
+// Unique enough for test client references; conformance runs are not security-sensitive.
+const referenceTag = (): string => {
+  referenceCounter += 1;
+  return `${Date.now().toString(36)}-${referenceCounter.toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+};
+
 const CHECK_NAMES = new Set<string>(SUPPLIER_CONFORMANCE_CHECKS);
 const BOARD_BASES = ["room_only", "breakfast", "half_board", "full_board", "all_inclusive"];
 const DAY_MS = 24 * 60 * 60 * 1_000;
@@ -105,9 +112,9 @@ class SkipCheck extends Error {
   }
 }
 
-const assert = (condition: unknown, message: string): asserts condition => {
+function assert(condition: unknown, message: string): asserts condition {
   if (!condition) throw new Error(message);
-};
+}
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
@@ -392,7 +399,7 @@ const quoteOffer = async (context: CheckContext): Promise<SupplierOffer> => {
 };
 
 const bookOffer = async (context: CheckContext, offer: SupplierOffer, label: string) => {
-  const clientReference = `${context.prefix}-${label}-${randomUUID()}`;
+  const clientReference = `${context.prefix}-${label}-${referenceTag()}`;
   const request: SupplierBookRequest = {
     offer,
     guest: context.guest,
@@ -540,7 +547,7 @@ const CHECK_DEFINITIONS: readonly CheckDefinition[] = [
           context.adapter.book({
             offer,
             guest: context.guest,
-            clientReference: `${context.prefix}-expired-${randomUUID()}`,
+            clientReference: `${context.prefix}-expired-${referenceTag()}`,
           }),
         "definitive",
         "quote.expiring-token book",
@@ -722,7 +729,7 @@ const CHECK_DEFINITIONS: readonly CheckDefinition[] = [
       const bogusOffer: SupplierOffer = {
         ...valid,
         rateKey: {
-          token: `${context.prefix}-unknown-rate-key-${randomUUID()}`,
+          token: `${context.prefix}-unknown-rate-key-${referenceTag()}`,
           expiresAt: new Date(context.now().getTime() + 60 * 60 * 1_000),
         },
       };
@@ -740,14 +747,14 @@ const CHECK_DEFINITIONS: readonly CheckDefinition[] = [
           context.adapter.book({
             offer: bogusOffer,
             guest: context.guest,
-            clientReference: `${context.prefix}-bad-key-${randomUUID()}`,
+            clientReference: `${context.prefix}-bad-key-${referenceTag()}`,
           }),
         "definitive",
         "unknown rate key on book",
       );
 
       const missing = await context.adapter.getBooking({
-        clientReference: `${context.prefix}-missing-${randomUUID()}`,
+        clientReference: `${context.prefix}-missing-${referenceTag()}`,
       });
       assert(
         missing === null,
@@ -810,7 +817,7 @@ const CHECK_DEFINITIONS: readonly CheckDefinition[] = [
         "queued definitive checkRate failure",
       );
 
-      const clientReference = `${context.prefix}-ambiguous-${randomUUID()}`;
+      const clientReference = `${context.prefix}-ambiguous-${referenceTag()}`;
       await controls.queueFailure("book", "ambiguous", {
         code: "mock_ambiguous_test",
         remaining: 1,
@@ -881,7 +888,7 @@ const CHECK_DEFINITIONS: readonly CheckDefinition[] = [
       const controls = requireControls(context);
       if (!controls.setLatency) throw new SkipCheck();
       const offer = await quoteOffer(context);
-      const clientReference = `${context.prefix}-aborted-${randomUUID()}`;
+      const clientReference = `${context.prefix}-aborted-${referenceTag()}`;
       await controls.setLatency("book", 500);
       try {
         const start = Date.now();
@@ -931,7 +938,7 @@ export async function runSupplierConformance(
   const controls =
     options.controls ?? (adapter instanceof ConfigurableMockSupplier ? adapter : undefined);
   const now = options.now ?? (() => new Date());
-  const prefix = options.requestPrefix ?? `conformance-${randomUUID()}`;
+  const prefix = options.requestPrefix ?? `conformance-${referenceTag()}`;
   const baseSearch = options.searchRequest ?? defaultSearchRequest(now());
   const context: CheckContext = {
     adapter,

@@ -264,7 +264,8 @@ describe("supplier fixture files", () => {
       [{ ...base, recordedAt: "not-a-date" }, /ISO recordedAt/],
       [{ ...base, source: "" }, /needs a source/],
       [{ ...base, records: "none" }, /records array/],
-      [{ ...base, records: [{}] }, /Each fixture record must be an object/],
+      [{ ...base, records: [null] }, /Each fixture record must be an object/],
+      [{ ...base, records: [{}] }, /Each fixture record needs an id/],
       [{ ...base, records: [{ ...base.records[0], id: "" }] }, /Each fixture record needs an id/],
       [
         {
@@ -521,12 +522,7 @@ describe("SupplierFixtureReplayAdapter", () => {
     });
     const replay = new SupplierFixtureReplayAdapter({ fixture });
     const retryable = await captureError(() =>
-      replay.searchAvailability({
-        destination: "Retry",
-        checkIn: "2027-03-10",
-        checkOut: "2027-03-12",
-        occupancy: { adultCount: 2, childCount: 0 },
-      }),
+      replay.searchAvailability({ destination: "Retry" } as SupplierSearchRequest),
     );
     expect(retryable).toBeInstanceOf(SupplierRetryableError);
     expect(retryable).toMatchObject({
