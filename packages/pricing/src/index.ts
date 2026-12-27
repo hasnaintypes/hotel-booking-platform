@@ -43,6 +43,35 @@ export type {
 export { quoteStay } from "./quote.js";
 export type { StayQuoteInput } from "./quote.js";
 export {
+  DEFAULT_PRICING_DISPLAY_POLICY,
+  DEFAULT_PRICING_ROUNDING_POLICY,
+  PRICING_DISPLAY_MODES,
+  PRICING_RULE_KINDS,
+  PRICING_RULE_LIMITS,
+  PRICING_RULE_SCOPES,
+  PRICING_RULE_SCOPE_PRECEDENCE,
+  PRICING_SNAPSHOT_VERSION,
+  PRICING_TRACE_REASONS,
+  PricingRuleError,
+  applyPricingRule,
+  quoteSupplierPrice,
+  validatePricingRule,
+} from "./rules.js";
+export type {
+  PricingDisplayMode,
+  PricingDisplayPolicy,
+  PricingRule,
+  PricingRuleKind,
+  PricingRuleScope,
+  PricingRuleTier,
+  PricingRuleTraceEntry,
+  PricingRoundingPolicy,
+  PricingSnapshotV2,
+  PricingTraceReason,
+  SupplierPricingContext,
+  SupplierPricingInput,
+} from "./rules.js";
+export {
   CANCELLATION_POLICY_VERSION,
   CancellationPolicyError,
   DEFAULT_MANAGED_CANCELLATION_POLICY,
