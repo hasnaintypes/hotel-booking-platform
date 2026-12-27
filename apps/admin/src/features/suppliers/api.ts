@@ -9,11 +9,15 @@ import type {
   SupplierConfig,
   SupplierCredential,
   SupplierEnvironment,
+  SupplierKillSwitchOverview,
+  SupplierKillSwitchState,
   UpdateSupplierConfigRequest,
+  UpdateSupplierKillSwitchRequest,
   UpdateSupplierRequest,
 } from "@hotel-booking/contracts";
 
 const BASE = "/api/v1/admin/suppliers";
+const KILL_SWITCH_BASE = "/api/v1/admin/supplier-kill-switches";
 
 export const fetchSuppliers = async (
   filters: AdminSupplierListQuery = {},
@@ -80,5 +84,28 @@ export const retireSupplierCredential = async (
   input: RetireSupplierCredentialRequest = {},
 ): Promise<SupplierCredential> => {
   const response = await apiClient.post(`${BASE}/${id}/credentials/${credentialId}/retire`, input);
+  return response.data;
+};
+
+export const fetchSupplierKillSwitches = async (): Promise<SupplierKillSwitchOverview> => {
+  const response = await apiClient.get(KILL_SWITCH_BASE);
+  return response.data;
+};
+
+export const updateGlobalSupplierKillSwitch = async (
+  input: UpdateSupplierKillSwitchRequest,
+): Promise<SupplierKillSwitchState> => {
+  const response = await apiClient.patch(`${KILL_SWITCH_BASE}/global`, input);
+  return response.data;
+};
+
+export const updateSupplierKillSwitch = async (
+  supplierId: string,
+  input: UpdateSupplierKillSwitchRequest,
+): Promise<SupplierKillSwitchState> => {
+  const response = await apiClient.patch(
+    `${KILL_SWITCH_BASE}/suppliers/${encodeURIComponent(supplierId)}`,
+    input,
+  );
   return response.data;
 };
