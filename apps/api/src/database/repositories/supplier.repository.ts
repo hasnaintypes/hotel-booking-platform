@@ -1,5 +1,5 @@
 import { Inject, Injectable } from "@nestjs/common";
-import { and, desc, eq, ilike, inArray, ne, or, type SQL } from "drizzle-orm";
+import { and, desc, eq, ilike, inArray, ne, or, sql, type SQL } from "drizzle-orm";
 import {
   supplierConfigs,
   supplierCredentials,
@@ -191,6 +191,37 @@ export class SuppliersRepository {
   /** All supplier identities, used by the kill switch overview. */
   async listAll(): Promise<Supplier[]> {
     return this.db.select().from(suppliers).orderBy(suppliers.key, suppliers.id);
+  }
+
+  /**
+   * Suppliers eligible for read-only search in one environment: enabled supplier and config, with
+   * no currency restriction or a currency list containing the requested code. Bounded by `limit`
+   * and ordered by stable supplier key so fan-out and truncation are deterministic.
+   */
+  async listEligibleForSearch(input: {
+    environment: "sandbox" | "production";
+    currency: string;
+    limit: number;
+  }): Promise<Array<{ supplier: Supplier; configuration: SupplierConfig }>> {
+    const bounded = Math.max(1, Math.min(input.limit, 100));
+    const currencyMatch = sql`(
+      jsonb_array_length(${supplierConfigs.currencies}) = 0
+      or ${supplierConfigs.currencies} @> ${JSON.stringify([input.currency])}::jsonb
+    )`;
+    return this.db
+      .select({ supplier: suppliers, configuration: supplierConfigs })
+      .from(supplierConfigs)
+      .innerJoin(suppliers, eq(suppliers.id, supplierConfigs.supplierId))
+      .where(
+        and(
+          eq(suppliers.enabled, true),
+          eq(supplierConfigs.enabled, true),
+          eq(supplierConfigs.environment, input.environment),
+          currencyMatch,
+        ),
+      )
+      .orderBy(suppliers.key, suppliers.id)
+      .limit(bounded);
   }
 
   async listPage(
