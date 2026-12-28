@@ -39,6 +39,7 @@ import { validateStay } from "../../domain/bookings/stay-validation";
 import { PaymentsService } from "../payments/payments.service";
 import { NotificationsService } from "../notifications/notifications.service";
 import { OffersService } from "../inventory/offers.service";
+import { QuotesService } from "../inventory/quotes.service";
 import type {
   HotelBookingListQueryDto,
   MyBookingListQueryDto,
@@ -106,6 +107,7 @@ export class BookingsService {
     private readonly users: UsersRepository,
     private readonly payments: PaymentsService,
     private readonly offers: OffersService,
+    private readonly quotes: QuotesService,
     private readonly notifications: NotificationsService,
     private readonly config: ConfigService,
     @Inject(CLOCK) private readonly clock: Clock,
@@ -217,7 +219,7 @@ export class BookingsService {
     const existing = await this.bookings.findByOwnerAndIdempotencyKey(userId, idempotencyKey);
     if (existing) return this.finishCreation(existing);
 
-    const offer = dto.offerId
+    let offer = dto.offerId
       ? await this.offers.findBookable(dto.offerId, userId, {
           hotelId: dto.hotelId,
           checkIn: dto.checkIn,
@@ -236,6 +238,7 @@ export class BookingsService {
           userId,
         );
 
+    offer = await this.quotes.revalidateForBooking(offer);
     const now = this.clock.now();
     // Pay before either term expires: the offer's own TTL may be shorter than the payment hold.
     const expiresAt = new Date(
