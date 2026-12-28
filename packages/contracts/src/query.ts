@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { uuidSchema } from "./primitives";
+import { isoDateSchema, uuidSchema } from "./primitives";
 
 /**
  * Query-string coercion for request schemas.
@@ -35,6 +35,31 @@ export const optionalQueryString = (maxLength: number) =>
 
 export const optionalQueryInt = (min: number, max: number) =>
   z.preprocess(toNumber, z.number().int().min(min).max(max).optional());
+
+/** A required whole-number query parameter, coerced from text with the same empty rules. */
+export const requiredQueryInt = (min: number, max: number) =>
+  z.preprocess(toNumber, z.number().int().min(min).max(max));
+
+/**
+ * A required calendar date query parameter. Clients may send `YYYY-MM-DD` or an ISO 8601 instant
+ * with an offset; instants are normalised to their UTC calendar date so every provider sees the
+ * same stay date.
+ */
+export const requiredQueryDateOnly = z.preprocess((value) => {
+  const single = scalar(absent(value));
+  if (single === undefined) return undefined;
+  const text = typeof single === "number" ? String(single) : single.trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(text)) return text;
+  const parsed = new Date(text);
+  return Number.isNaN(parsed.getTime()) ? text : parsed.toISOString().slice(0, 10);
+}, isoDateSchema);
+
+/** An optional three-letter currency code, normalised to upper case. */
+export const optionalQueryCurrency = () =>
+  z.preprocess((value) => {
+    const single = scalar(absent(value));
+    return typeof single === "string" ? single.trim().toUpperCase() : single;
+  }, z.string().regex(/^[A-Z]{3}$/).optional());
 
 export const optionalQueryIntList = (maxItems: number, min: number, max: number) =>
   z.preprocess(

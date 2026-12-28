@@ -1,7 +1,17 @@
-import type { CancellationPolicy, PriceSnapshot } from "@hotel-booking/pricing";
+import type {
+  CancellationPolicy,
+  PriceSnapshot,
+  PricingSnapshotV2,
+} from "@hotel-booking/pricing";
 
 /** Where an offer's inventory comes from. Mirrors the database `inventory_source` enum. */
 export type InventorySource = "managed" | "supplier";
+
+/**
+ * Managed quotes use the v1 stay snapshot; supplier search/quote pricing uses the v2 markup
+ * snapshot. Both share the currency/totalMinor/nightlyRates shape booking and display rely on.
+ */
+export type OfferPriceSnapshot = PriceSnapshot | PricingSnapshotV2;
 
 /** Board basis as normalised from the provider; suppliers keep their own wording in metadata. */
 export type BoardBasis = "room_only" | "breakfast" | "half_board" | "full_board" | "all_inclusive";
@@ -19,7 +29,7 @@ export type RateOption = {
   readonly id: string;
   readonly boardBasis: BoardBasis;
   readonly occupancy: Occupancy;
-  readonly price: PriceSnapshot;
+  readonly price: OfferPriceSnapshot;
   readonly cancellationPolicy: CancellationPolicy;
 };
 
@@ -48,7 +58,7 @@ export type OfferDraft = {
   readonly rateOptions: readonly RateOption[];
   readonly selectedRateOptionId: string;
   /** The selected rate option's price, duplicated for a cheap and explicit booking path. */
-  readonly price: PriceSnapshot;
+  readonly price: OfferPriceSnapshot;
   /** The selected rate option's cancellation terms, frozen with the booking. */
   readonly cancellationPolicy: CancellationPolicy;
   /** The instant after which the quote must not be booked. */
