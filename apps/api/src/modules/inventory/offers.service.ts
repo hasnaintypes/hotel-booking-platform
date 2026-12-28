@@ -86,10 +86,19 @@ export class OffersService {
       throw new ConflictException("The provider returned an offer that is already expired");
     }
 
+    const supplierRateKey =
+      draft.source === "supplier" ? (draft.supplierRateKey ?? draft.supplierOfferId ?? null) : null;
+    const supplierNetAmountMinor =
+      draft.source === "supplier"
+        ? (draft.supplierNetAmountMinor ?? supplierNetFromPrice(draft.price))
+        : null;
+
     const row = await this.offers.create({
       source: draft.source,
       ...(draft.supplierId ? { supplierId: draft.supplierId } : {}),
       ...(draft.supplierOfferId ? { supplierOfferId: draft.supplierOfferId } : {}),
+      ...(supplierRateKey ? { supplierRateKey } : {}),
+      ...(supplierNetAmountMinor !== null ? { supplierNetAmountMinor } : {}),
       hotelId: draft.hotelId,
       createdByUserId: userId,
       checkIn: parseStayDate(draft.checkIn),
@@ -104,6 +113,10 @@ export class OffersService {
       selectedRateOptionId: draft.selectedRateOptionId,
       ...(draft.metadata ? { metadata: draft.metadata as Record<string, unknown> } : {}),
       expiresAt,
+      quoteStatus: "active",
+      quoteCheckedAt: now,
+      quoteVersion: 1,
+      pendingQuote: null,
     });
 
     return toOfferSnapshot(row);
@@ -140,6 +153,14 @@ export class OffersService {
       throw new ValidationFailedException([
         { field: "offerId", message: "offer does not match the requested hotel and stay" },
       ]);
+    }
+    if (offer.quoteStatus === "sold_out") {
+      throw new ConflictException("This offer is no longer available; request a fresh quote");
+    }
+    if (offer.quoteStatus === "price_changed") {
+      throw new ConflictException(
+        "This offer price has changed; review and accept the new price before booking",
+      );
     }
 
     return offer;
@@ -183,6 +204,8 @@ export function toOfferSnapshot(row: OfferRecord): OfferSnapshot {
     source: row.source,
     ...(row.supplierId ? { supplierId: row.supplierId } : {}),
     ...(row.supplierOfferId ? { supplierOfferId: row.supplierOfferId } : {}),
+    supplierRateKey: row.supplierRateKey ?? null,
+    supplierNetAmountMinor: row.supplierNetAmountMinor ?? null,
     hotelId: row.hotelId,
     createdByUserId: row.createdByUserId,
     checkIn: toDateOnly(row.checkIn),
@@ -197,7 +220,31 @@ export function toOfferSnapshot(row: OfferRecord): OfferSnapshot {
     ...(isRecord(row.metadata) ? { metadata: row.metadata } : {}),
     expiresAt: row.expiresAt,
     createdAt: row.createdAt,
+    quoteStatus: normalizeQuoteStatus(row.quoteStatus),
+    quoteCheckedAt: row.quoteCheckedAt ?? null,
+    quoteVersion: row.quoteVersion,
+    pendingQuote: isRecord(row.pendingQuote)
+      ? (row.pendingQuote as unknown as OfferSnapshot["pendingQuote"])
+      : null,
   };
+}
+
+const normalizeQuoteStatus = (value: string): OfferSnapshot["quoteStatus"] =>
+  value === "price_changed" || value === "sold_out" ? value : "active";
+
+/**
+ * Supplier net in minor units from a stored price snapshot. V2 snapshots keep the explicit net;
+ * legacy v1 supplier snapshots only have the subtotal, which was the net before markup.
+ */
+export function supplierNetFromPrice(price: OfferDraft["price"]): number {
+  if (isRecord(price) && isRecord(price.pricing)) {
+    const net = price.pricing.netAmountMinor;
+    if (typeof net === "number" && Number.isSafeInteger(net) && net >= 0) return net;
+  }
+  if (isRecord(price) && typeof price.subtotalMinor === "number") {
+    return price.subtotalMinor;
+  }
+  return price.totalMinor;
 }
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>

@@ -419,6 +419,8 @@ export class OfferSearchService {
           hotelId: hotel.id,
           supplierId: supplier.key,
           supplierOfferId: raw.rateKey.token,
+          supplierRateKey: raw.rateKey.token,
+          supplierNetAmountMinor: raw.price.netAmountMinor,
           checkIn: context.checkIn,
           checkOut: context.checkOut,
           adultCount: context.adultCount,
