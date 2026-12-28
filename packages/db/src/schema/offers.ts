@@ -10,7 +10,6 @@ import {
   smallint,
   text,
   timestamp,
-  uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
 import { currencies } from "./currencies.js";
@@ -26,6 +25,11 @@ import { users } from "./users.js";
  * `price_snapshot` and `cancellation_policy_snapshot` are the selected terms the guest will be
  * charged under, copied onto the booking when it is created. `rate_options` keeps the alternatives
  * the provider returned so an admin can see what was offered without calling the provider again.
+ *
+ * Quote lifecycle state (M4-07): supplier quotes keep their opaque rate key and net amount
+ * internally so `checkRate` can re-price them. `quote_status`, `quote_checked_at`, `quote_version`
+ * and `pending_quote` track the last re-check: a changed supplier price is held in `pending_quote`
+ * until the guest accepts it, and `quote_version` guards optimistic updates.
  */
 export const offers = pgTable(
   "offers",
@@ -34,6 +38,10 @@ export const offers = pgTable(
     source: inventorySource("source").notNull().default("managed"),
     supplierId: text("supplier_id"),
     supplierOfferId: text("supplier_offer_id"),
+    /** Opaque supplier rate key used for checkRate; never exposed to guests or logged. */
+    supplierRateKey: text("supplier_rate_key"),
+    /** Supplier net amount in minor units; the selling price snapshot is computed from it. */
+    supplierNetAmountMinor: integer("supplier_net_amount_minor"),
     hotelId: uuid("hotel_id")
       .notNull()
       .references(() => hotels.id, { onDelete: "restrict" }),
@@ -61,6 +69,14 @@ export const offers = pgTable(
       .default(sql`'{}'::jsonb`),
     /** After this instant the offer can no longer be booked. */
     expiresAt: timestamp("expires_at", { withTimezone: true, mode: "date" }).notNull(),
+    /** Quote lifecycle: active, price_changed (pending acceptance) or sold_out. */
+    quoteStatus: text("quote_status").notNull().default("active"),
+    /** When the quote was last checked against the provider; null until first checked. */
+    quoteCheckedAt: timestamp("quote_checked_at", { withTimezone: true, mode: "date" }),
+    /** Incremented on every refresh for optimistic concurrency. */
+    quoteVersion: integer("quote_version").notNull().default(1),
+    /** Proposed terms from a price-drift check, held until the guest accepts them. */
+    pendingQuote: jsonb("pending_quote"),
     createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
   },
   (table) => [
@@ -82,17 +98,36 @@ export const offers = pgTable(
     check("offers_metadata_check", sql`jsonb_typeof(${table.metadata}) = 'object'`),
     check("offers_expires_at_check", sql`${table.expiresAt} > ${table.createdAt}`),
     check(
+      "offers_supplier_net_amount_check",
+      sql`${table.supplierNetAmountMinor} is null or ${table.supplierNetAmountMinor} >= 0`,
+    ),
+    check(
+      "offers_quote_status_check",
+      sql`${table.quoteStatus} in ('active', 'price_changed', 'sold_out')`,
+    ),
+    check("offers_quote_version_check", sql`${table.quoteVersion} >= 1`),
+    check(
+      "offers_pending_quote_check",
+      sql`${table.pendingQuote} is null or jsonb_typeof(${table.pendingQuote}) = 'object'`,
+    ),
+    check(
       "offers_supplier_fields_check",
       sql`(
         (${table.source} = 'managed'
           and ${table.supplierId} is null
-          and ${table.supplierOfferId} is null)
+          and ${table.supplierOfferId} is null
+          and ${table.supplierRateKey} is null
+          and ${table.supplierNetAmountMinor} is null)
         or (${table.source} = 'supplier'
           and ${table.supplierId} is not null
-          and ${table.supplierOfferId} is not null)
+          and ${table.supplierOfferId} is not null
+          and ${table.supplierRateKey} is not null
+          and ${table.supplierNetAmountMinor} is not null)
       )`,
     ),
-    uniqueIndex("offers_supplier_reference_unique")
+    // Rate keys may legitimately repeat across guests or repeated searches; uniqueness is not a
+    // quote invariant. The index still speeds up support lookups by supplier reference.
+    index("offers_supplier_reference_idx")
       .on(table.supplierId, table.supplierOfferId)
       .where(sql`${table.source} = 'supplier'`),
     index("offers_hotel_check_in_idx").on(table.hotelId, table.checkIn),
