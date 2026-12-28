@@ -64,6 +64,20 @@ export class OffersService {
     }
 
     const draft = await provider.quote(drafts[0], { now });
+    return this.createQuoteFromDraft(draft, userId, now);
+  }
+
+  /**
+   * Persists an already-priced provider draft as a frozen quote for one guest. Search uses this
+   * directly after pricing supplier nets through the pricing engine; the offer TTL cap and
+   * provider-reference checks are shared with `createOffer` so no path can persist a longer-lived
+   * or incomplete quote.
+   */
+  async createQuoteFromDraft(
+    draft: OfferDraft,
+    userId: string,
+    now: Date = this.clock.now(),
+  ): Promise<OfferSnapshot> {
     if (draft.source === "supplier" && (!draft.supplierId || !draft.supplierOfferId)) {
       throw new ConflictException("The supplier offer is missing its provider reference");
     }
