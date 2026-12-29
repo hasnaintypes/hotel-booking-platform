@@ -115,6 +115,7 @@ const MATRIX: Case[] = [
     status: 401,
   },
   { name: "create offer", method: "post", path: routes.offers.create, status: 401 },
+  { name: "search offers", method: "get", path: routes.offers.search, status: 401 },
   { name: "list bookings", method: "get", path: routes.bookings.list, status: 401 },
   { name: "my bookings", method: "get", path: routes.bookings.myBookings, status: 401 },
   { name: "create booking", method: "post", path: routes.bookings.create, status: 401 },

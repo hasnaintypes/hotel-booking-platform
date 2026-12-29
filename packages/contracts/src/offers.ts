@@ -1,5 +1,14 @@
 import { z } from "zod";
+import { cursorPageQuerySchema, pageInfoSchema } from "./pagination";
 import { isoDateSchema, isoDateTimeInputSchema, isoDateTimeSchema, uuidSchema } from "./primitives";
+import {
+  optionalQueryCurrency,
+  optionalQueryEnum,
+  optionalQueryInt,
+  optionalQueryString,
+  optionalQueryUuid,
+  requiredQueryDateOnly,
+} from "./query";
 
 /**
  * `POST /api/v1/offers`: a quote request. The stay is described only; prices and policies always
@@ -24,6 +33,44 @@ export const BOARD_BASIS_VALUES = [
 ] as const;
 
 export const boardBasisSchema = z.enum(BOARD_BASIS_VALUES);
+
+/** Where an offer's inventory came from; mirrors the database `inventory_source` enum. */
+export const OFFER_SOURCE_VALUES = ["managed", "supplier"] as const;
+export const offerSourceSchema = z.enum(OFFER_SOURCE_VALUES);
+
+/** Sort orders accepted by `GET /api/v1/offers`. */
+export const OFFER_SEARCH_SORT_OPTIONS = ["priceAsc", "priceDesc"] as const;
+export const offerSearchSortSchema = z.enum(OFFER_SEARCH_SORT_OPTIONS);
+export type OfferSearchSortOption = (typeof OFFER_SEARCH_SORT_OPTIONS)[number];
+
+/** Per-supplier fan-out outcome. `partial` is true when any supplier timed out or errored. */
+export const OFFER_SUPPLIER_STATUS_VALUES = ["ok", "empty", "timeout", "error"] as const;
+export const offerSupplierStatusValueSchema = z.enum(OFFER_SUPPLIER_STATUS_VALUES);
+export type OfferSupplierStatusValue = (typeof OFFER_SUPPLIER_STATUS_VALUES)[number];
+
+/**
+ * `GET /api/v1/offers` — dated, bookable search across own inventory and eligible suppliers.
+ *
+ * Stay dates are required calendar dates; ISO instants are accepted and normalised to UTC dates.
+ * Prices are filterable and sortable in whole currency units (`maxPrice`/`minPrice`), matching the
+ * hotel search contract. `limit` and `cursor` come from the shared cursor-page schema.
+ */
+export const offerSearchQuerySchema = cursorPageQuerySchema.extend({
+  hotelId: optionalQueryUuid(),
+  destination: optionalQueryString(100),
+  checkIn: requiredQueryDateOnly,
+  checkOut: requiredQueryDateOnly,
+  adultCount: optionalQueryInt(1, 50),
+  childCount: optionalQueryInt(0, 50),
+  currency: optionalQueryCurrency(),
+  boardBasis: optionalQueryEnum(BOARD_BASIS_VALUES),
+  source: optionalQueryEnum(OFFER_SOURCE_VALUES),
+  minPrice: optionalQueryInt(0, 1_000_000),
+  maxPrice: optionalQueryInt(0, 1_000_000),
+  sortOption: optionalQueryEnum(OFFER_SEARCH_SORT_OPTIONS),
+});
+
+export type OfferSearchQuery = z.infer<typeof offerSearchQuerySchema>;
 
 /**
  * The cancellation penalty frozen with an offer. Declared here rather than imported from
@@ -80,5 +127,55 @@ export const offerSchema = z.object({
   expiresAt: isoDateTimeSchema,
 });
 
+/** The public hotel summary attached to a search result; owner/internal fields are never included. */
+export const offerHotelSummarySchema = z.object({
+  id: uuidSchema,
+  name: z.string(),
+  city: z.string(),
+  country: z.string(),
+  starRating: z.number().int(),
+  imageUrl: z.string().nullable(),
+});
+
+/** Public supplier identity for display; credentials and rate keys are never part of it. */
+export const offerSupplierInfoSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+});
+
+/** One dated search result: a frozen, persisted offer plus display-only hotel/supplier context. */
+export const offerSearchItemSchema = offerSchema.extend({
+  source: offerSourceSchema,
+  hotel: offerHotelSummarySchema,
+  supplier: offerSupplierInfoSchema.nullable(),
+  boardBasis: boardBasisSchema,
+});
+
+export const offerSupplierStatusSchema = z.object({
+  supplierId: z.string(),
+  supplierName: z.string(),
+  status: offerSupplierStatusValueSchema,
+  latencyMs: z.number().int().nonnegative(),
+  offerCount: z.number().int().nonnegative(),
+});
+
+/**
+ * `GET /api/v1/offers` response. `data` and `pageInfo` paginate the assembled result set;
+ * `partial`, `suppliers` and `cached` describe how that set was produced.
+ */
+export const offerSearchResponseSchema = z.object({
+  data: z.array(offerSearchItemSchema),
+  pageInfo: pageInfoSchema,
+  partial: z.boolean(),
+  suppliers: z.array(offerSupplierStatusSchema),
+  cached: z.boolean(),
+  generatedAt: isoDateTimeSchema,
+});
+
 export type Offer = z.infer<typeof offerSchema>;
 export type OfferRateOption = z.infer<typeof offerRateOptionSchema>;
+export type OfferHotelSummary = z.infer<typeof offerHotelSummarySchema>;
+export type OfferSupplierInfo = z.infer<typeof offerSupplierInfoSchema>;
+export type OfferSearchItem = z.infer<typeof offerSearchItemSchema>;
+export type OfferSupplierStatus = z.infer<typeof offerSupplierStatusSchema>;
+export type OfferSearchResponse = z.infer<typeof offerSearchResponseSchema>;

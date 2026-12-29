@@ -250,6 +250,7 @@ describe("OpenAPI snapshot", () => {
     expect(schemaOf("/api/v1/auth/login", "post", "200")).toContain("LoginResponseDto_Output");
     expect(schemaOf("/api/v1/auth/register", "post", "201")).toContain("PublicUserDto_Output");
     expect(schemaOf("/api/v1/offers", "post", "201")).toContain("OfferDto_Output");
+    expect(schemaOf("/api/v1/offers", "get", "200")).toContain("OfferSearchResponseDto_Output");
     expect(schemaOf("/api/v1/manage/ai/suggestions", "post", "200")).toContain(
       "SuggestResponseDto_Output",
     );
@@ -287,6 +288,7 @@ describe("OpenAPI snapshot", () => {
       expect.arrayContaining([
         "LoginResponseDto_Output",
         "OfferDto_Output",
+        "OfferSearchResponseDto_Output",
         "SuggestResponseDto_Output",
         "PartnerCapabilitiesDto_Output",
         "ReportsOverviewDto_Output",

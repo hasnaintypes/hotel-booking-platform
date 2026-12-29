@@ -167,6 +167,17 @@ export const configuration = () => {
       // How long a frozen quote can be booked before the guest must request a new one.
       offerTtlMinutes: parseInt(process.env.OFFER_TTL_MINUTES || "15", 10),
     },
+    search: {
+      // Concurrent supplier fan-out budgets. A per-supplier deadline is always capped by the
+      // global deadline so one hanging supplier cannot hold the whole search response.
+      perSupplierBudgetMs: parseInt(process.env.SEARCH_PER_SUPPLIER_BUDGET_MS || "4000", 10),
+      globalBudgetMs: parseInt(process.env.SEARCH_GLOBAL_BUDGET_MS || "6000", 10),
+      maxSuppliers: parseInt(process.env.SEARCH_MAX_SUPPLIERS || "10", 10),
+      maxHotels: parseInt(process.env.SEARCH_MAX_HOTELS || "20", 10),
+      // In-memory assembled-result cache keyed by user + stay query. 0 disables caching.
+      cacheTtlMs: parseInt(process.env.SEARCH_CACHE_TTL_MS || "30000", 10),
+      cacheMaxEntries: parseInt(process.env.SEARCH_CACHE_MAX_ENTRIES || "200", 10),
+    },
     payment: {
       // Lease held while a capture/refund/creation provider call is in flight.
       claimTimeoutMs: parseInt(process.env.PAYMENT_CLAIM_TIMEOUT_MS || "30000", 10),
