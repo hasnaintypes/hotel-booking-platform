@@ -3,11 +3,11 @@ import { eq } from "drizzle-orm";
 import { bookings, offers, type Database } from "@hotel-booking/db";
 import { quoteResponseSchema } from "@hotel-booking/contracts";
 import {
-  ConfigurableMockSupplier,
   type SupplierAdapter,
   type SupplierCallContext,
   type SupplierCheckRateRequest,
 } from "@hotel-booking/supplier-kit";
+import { ConfigurableMockSupplier } from "@hotel-booking/supplier-kit/testing";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { DATABASE } from "../src/database/postgres.database";
 import { OffersService } from "../src/modules/inventory/offers.service";
@@ -523,9 +523,13 @@ describe("quote lifecycle and supplier revalidation (#76)", () => {
     const hotel = await newHotel();
     const guest = await registerUser(t);
     const stay = futureStay();
-    const quoted = await guest.agent
-      .post(routes.offers.create)
-      .send({ hotelId: hotel.id, adultCount: 1, childCount: 0, ...stay });
+    const quoted = await guest.agent.post(routes.offers.create).send({
+      hotelId: hotel.id,
+      adultCount: 1,
+      childCount: 0,
+      checkIn: `${stay.checkIn}T00:00:00.000Z`,
+      checkOut: `${stay.checkOut}T00:00:00.000Z`,
+    });
     expect(quoted.status).toBe(201);
 
     const res = await guest.agent.post(routes.quotes.create).send({ offerId: quoted.body.id });
