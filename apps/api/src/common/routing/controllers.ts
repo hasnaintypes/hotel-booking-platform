@@ -11,6 +11,7 @@ import { AdminSystemController } from "../../modules/health/admin-system.control
 import { AdminHotelsController } from "../../modules/hotels/admin-hotels.controller";
 import { HotelsController } from "../../modules/hotels/hotels.controller";
 import { OffersController } from "../../modules/inventory/offers.controller";
+import { QuotesController } from "../../modules/inventory/quotes.controller";
 import { MyHotelsController } from "../../modules/my-hotels/my-hotels.controller";
 import {
   NotificationsController,
@@ -56,6 +57,7 @@ export const AUDIENCE_GROUPS: readonly AudienceGroup[] = [
       NotificationsController,
       UnsubscribeController,
       OffersController,
+      QuotesController,
     ],
   },
   {

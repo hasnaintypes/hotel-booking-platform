@@ -6,6 +6,7 @@ import { HotelsModule } from "../modules/hotels/hotels.module";
 import { HotelsController } from "../modules/hotels/hotels.controller";
 import { InventoryModule } from "../modules/inventory/inventory.module";
 import { OffersController } from "../modules/inventory/offers.controller";
+import { QuotesController } from "../modules/inventory/quotes.controller";
 import { NotificationsModule } from "../modules/notifications/notifications.module";
 import {
   NotificationsController,
@@ -47,6 +48,7 @@ import { RegistrationController } from "../modules/users/registration.controller
     NotificationsController,
     UnsubscribeController,
     OffersController,
+    QuotesController,
   ],
 })
 export class PublicRoutesModule {}

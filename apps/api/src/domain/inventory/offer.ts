@@ -47,6 +47,10 @@ export type OfferDraft = {
   readonly hotelId: string;
   readonly supplierId?: string;
   readonly supplierOfferId?: string;
+  /** Opaque supplier rate key for checkRate; persisted internally and never returned to guests. */
+  readonly supplierRateKey?: string;
+  /** Supplier net amount in minor units before the pricing engine computes the selling price. */
+  readonly supplierNetAmountMinor?: number;
   readonly checkIn: string;
   readonly checkOut: string;
   readonly adultCount: number;
@@ -62,11 +66,33 @@ export type OfferDraft = {
   readonly metadata?: Readonly<Record<string, unknown>>;
 };
 
+/** Lifecycle state of a persisted quote. `sold_out` and `price_changed` cannot be booked. */
+export type QuoteStatus = "active" | "price_changed" | "sold_out";
+
+/** Proposed quote terms stored while a supplier price change waits for guest acceptance. */
+export type PendingQuoteData = {
+  readonly priceSnapshot: Record<string, unknown>;
+  readonly cancellationPolicySnapshot: Record<string, unknown>;
+  readonly rateOptions: readonly RateOption[];
+  readonly selectedRateOptionId: string;
+  readonly totalAmountMinor: number;
+  readonly currencyCode: string;
+  readonly supplierNetAmountMinor: number | null;
+  readonly supplierRateKey: string | null;
+  readonly expiresAt: string;
+};
+
 /** A persisted offer, as loaded by the offer service. */
 export type OfferSnapshot = OfferDraft & {
   readonly id: string;
   readonly createdByUserId: string;
   readonly createdAt: Date;
+  readonly supplierRateKey: string | null;
+  readonly supplierNetAmountMinor: number | null;
+  readonly quoteStatus: QuoteStatus;
+  readonly quoteCheckedAt: Date | null;
+  readonly quoteVersion: number;
+  readonly pendingQuote: PendingQuoteData | null;
 };
 
 /** A supplier reservation reference returned by hold/commit/book. Managed inventory has none. */

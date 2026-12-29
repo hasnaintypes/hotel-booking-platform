@@ -266,6 +266,19 @@ export class SuppliersRepository {
     return detail;
   }
 
+  /** Looks up a supplier by its stable key (the identifier stored on offers and supplier effects). */
+  async findByKey(key: string): Promise<SupplierDetail | undefined> {
+    if (!key) return undefined;
+    const [supplier] = await this.db
+      .select()
+      .from(suppliers)
+      .where(eq(suppliers.key, key))
+      .limit(1);
+    if (!supplier) return undefined;
+    const [detail] = await this.attach(this.db, [supplier]);
+    return detail;
+  }
+
   /** Raw active credential envelopes; only the credential vault and adapter registry call this. */
   async findActiveCredentials(
     supplierId: string,

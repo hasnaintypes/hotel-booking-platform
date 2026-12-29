@@ -58,6 +58,9 @@ export const routes = {
     create: "/api/v1/offers",
     search: "/api/v1/offers",
   },
+  quotes: {
+    create: "/api/v1/quotes",
+  },
   bookings: {
     list: "/api/v1/admin/bookings",
     myBookings: "/api/v1/bookings",

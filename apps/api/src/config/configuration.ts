@@ -166,6 +166,13 @@ export const configuration = () => {
     inventory: {
       // How long a frozen quote can be booked before the guest must request a new one.
       offerTtlMinutes: parseInt(process.env.OFFER_TTL_MINUTES || "15", 10),
+      // How old an active quote may be before booking re-checks it with the provider.
+      quoteRecheckThresholdSeconds: parseInt(
+        process.env.QUOTE_RECHECK_THRESHOLD_SECONDS || "300",
+        10,
+      ),
+      // Per-call deadline for a supplier checkRate before the quote API answers 502.
+      quoteCheckTimeoutMs: parseInt(process.env.QUOTE_CHECK_TIMEOUT_MS || "10000", 10),
     },
     search: {
       // Concurrent supplier fan-out budgets. A per-supplier deadline is always capped by the

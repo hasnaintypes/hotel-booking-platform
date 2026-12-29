@@ -6,6 +6,8 @@ import { CanonicalHotelMapper, OfferSearchService } from "./offer-search.service
 import { OffersController } from "./offers.controller";
 import { OffersService } from "./offers.service";
 import { ManagedInventoryProvider } from "./providers/managed-inventory.provider";
+import { QuotesController } from "./quotes.controller";
+import { QuotesService } from "./quotes.service";
 
 /**
  * The unified inventory boundary. Booking and cancellation import `OffersService` only; supplier
@@ -13,14 +15,21 @@ import { ManagedInventoryProvider } from "./providers/managed-inventory.provider
  */
 @Module({
   imports: [PricingModule, SuppliersModule],
-  controllers: [OffersController],
+  controllers: [OffersController, QuotesController],
   providers: [
     ManagedInventoryProvider,
     InventoryProviderRegistry,
     OffersService,
+    QuotesService,
     CanonicalHotelMapper,
     OfferSearchService,
   ],
-  exports: [OffersService, OfferSearchService, InventoryProviderRegistry, ManagedInventoryProvider],
+  exports: [
+    OffersService,
+    QuotesService,
+    OfferSearchService,
+    InventoryProviderRegistry,
+    ManagedInventoryProvider,
+  ],
 })
 export class InventoryModule {}
