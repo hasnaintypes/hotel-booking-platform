@@ -2315,6 +2315,22 @@
         ],
         "type": "object"
       },
+      "CreateQuoteDto": {
+        "properties": {
+          "acceptPriceChange": {
+            "type": "boolean"
+          },
+          "offerId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "offerId"
+        ],
+        "type": "object"
+      },
       "CreateSupplierDto": {
         "properties": {
           "adapterKind": {
@@ -5920,6 +5936,447 @@
           "emailVerified",
           "createdAt",
           "updatedAt"
+        ],
+        "type": "object"
+      },
+      "QuoteResponseDto_Output": {
+        "additionalProperties": false,
+        "properties": {
+          "checkedAt": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "offer": {
+            "additionalProperties": false,
+            "properties": {
+              "adultCount": {
+                "maximum": 9007199254740991,
+                "minimum": -9007199254740991,
+                "type": "integer"
+              },
+              "cancellationPolicy": {
+                "additionalProperties": false,
+                "properties": {
+                  "freeCancelHoursBeforeArrival": {
+                    "nullable": true,
+                    "type": "number"
+                  },
+                  "penalty": {
+                    "anyOf": [
+                      {
+                        "additionalProperties": false,
+                        "properties": {
+                          "percent": {
+                            "type": "number"
+                          },
+                          "type": {
+                            "enum": [
+                              "percent"
+                            ],
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "type",
+                          "percent"
+                        ],
+                        "type": "object"
+                      },
+                      {
+                        "additionalProperties": false,
+                        "properties": {
+                          "nights": {
+                            "type": "number"
+                          },
+                          "type": {
+                            "enum": [
+                              "nights"
+                            ],
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "type",
+                          "nights"
+                        ],
+                        "type": "object"
+                      },
+                      {
+                        "additionalProperties": false,
+                        "properties": {
+                          "type": {
+                            "enum": [
+                              "full"
+                            ],
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "type"
+                        ],
+                        "type": "object"
+                      }
+                    ]
+                  },
+                  "rawText": {
+                    "type": "string"
+                  },
+                  "source": {
+                    "enum": [
+                      "managed",
+                      "supplier"
+                    ],
+                    "type": "string"
+                  },
+                  "version": {
+                    "enum": [
+                      1
+                    ],
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "version",
+                  "source",
+                  "freeCancelHoursBeforeArrival",
+                  "penalty"
+                ],
+                "type": "object"
+              },
+              "checkIn": {
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+                "type": "string"
+              },
+              "checkOut": {
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+                "type": "string"
+              },
+              "childCount": {
+                "maximum": 9007199254740991,
+                "minimum": -9007199254740991,
+                "type": "integer"
+              },
+              "currency": {
+                "type": "string"
+              },
+              "expiresAt": {
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                "type": "string"
+              },
+              "hotelId": {
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "type": "string"
+              },
+              "id": {
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "type": "string"
+              },
+              "rateOptions": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "boardBasis": {
+                      "enum": [
+                        "room_only",
+                        "breakfast",
+                        "half_board",
+                        "full_board",
+                        "all_inclusive"
+                      ],
+                      "type": "string"
+                    },
+                    "currency": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "totalCost": {
+                      "type": "number"
+                    },
+                    "totalMinor": {
+                      "maximum": 9007199254740991,
+                      "minimum": -9007199254740991,
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "boardBasis",
+                    "totalMinor",
+                    "totalCost",
+                    "currency"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "source": {
+                "enum": [
+                  "managed",
+                  "supplier"
+                ],
+                "type": "string"
+              },
+              "totalCost": {
+                "type": "number"
+              },
+              "totalMinor": {
+                "maximum": 9007199254740991,
+                "minimum": -9007199254740991,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "id",
+              "source",
+              "hotelId",
+              "checkIn",
+              "checkOut",
+              "adultCount",
+              "childCount",
+              "totalMinor",
+              "totalCost",
+              "currency",
+              "cancellationPolicy",
+              "rateOptions",
+              "expiresAt"
+            ],
+            "type": "object"
+          },
+          "proposedOffer": {
+            "additionalProperties": false,
+            "nullable": true,
+            "properties": {
+              "adultCount": {
+                "maximum": 9007199254740991,
+                "minimum": -9007199254740991,
+                "type": "integer"
+              },
+              "cancellationPolicy": {
+                "additionalProperties": false,
+                "properties": {
+                  "freeCancelHoursBeforeArrival": {
+                    "nullable": true,
+                    "type": "number"
+                  },
+                  "penalty": {
+                    "anyOf": [
+                      {
+                        "additionalProperties": false,
+                        "properties": {
+                          "percent": {
+                            "type": "number"
+                          },
+                          "type": {
+                            "enum": [
+                              "percent"
+                            ],
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "type",
+                          "percent"
+                        ],
+                        "type": "object"
+                      },
+                      {
+                        "additionalProperties": false,
+                        "properties": {
+                          "nights": {
+                            "type": "number"
+                          },
+                          "type": {
+                            "enum": [
+                              "nights"
+                            ],
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "type",
+                          "nights"
+                        ],
+                        "type": "object"
+                      },
+                      {
+                        "additionalProperties": false,
+                        "properties": {
+                          "type": {
+                            "enum": [
+                              "full"
+                            ],
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "type"
+                        ],
+                        "type": "object"
+                      }
+                    ]
+                  },
+                  "rawText": {
+                    "type": "string"
+                  },
+                  "source": {
+                    "enum": [
+                      "managed",
+                      "supplier"
+                    ],
+                    "type": "string"
+                  },
+                  "version": {
+                    "enum": [
+                      1
+                    ],
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "version",
+                  "source",
+                  "freeCancelHoursBeforeArrival",
+                  "penalty"
+                ],
+                "type": "object"
+              },
+              "checkIn": {
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+                "type": "string"
+              },
+              "checkOut": {
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+                "type": "string"
+              },
+              "childCount": {
+                "maximum": 9007199254740991,
+                "minimum": -9007199254740991,
+                "type": "integer"
+              },
+              "currency": {
+                "type": "string"
+              },
+              "expiresAt": {
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                "type": "string"
+              },
+              "hotelId": {
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "type": "string"
+              },
+              "id": {
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "type": "string"
+              },
+              "rateOptions": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "boardBasis": {
+                      "enum": [
+                        "room_only",
+                        "breakfast",
+                        "half_board",
+                        "full_board",
+                        "all_inclusive"
+                      ],
+                      "type": "string"
+                    },
+                    "currency": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "totalCost": {
+                      "type": "number"
+                    },
+                    "totalMinor": {
+                      "maximum": 9007199254740991,
+                      "minimum": -9007199254740991,
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "boardBasis",
+                    "totalMinor",
+                    "totalCost",
+                    "currency"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "source": {
+                "enum": [
+                  "managed",
+                  "supplier"
+                ],
+                "type": "string"
+              },
+              "totalCost": {
+                "type": "number"
+              },
+              "totalMinor": {
+                "maximum": 9007199254740991,
+                "minimum": -9007199254740991,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "id",
+              "source",
+              "hotelId",
+              "checkIn",
+              "checkOut",
+              "adultCount",
+              "childCount",
+              "totalMinor",
+              "totalCost",
+              "currency",
+              "cancellationPolicy",
+              "rateOptions",
+              "expiresAt"
+            ],
+            "type": "object"
+          },
+          "requiresAcceptance": {
+            "type": "boolean"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "price_changed"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "requiresAcceptance",
+          "offer",
+          "proposedOffer",
+          "checkedAt"
         ],
         "type": "object"
       },
@@ -12065,6 +12522,37 @@
         },
         "tags": [
           "PartnerCapabilities"
+        ]
+      }
+    },
+    "/api/v1/quotes": {
+      "post": {
+        "operationId": "QuotesController_check_v1",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateQuoteDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuoteResponseDto_Output"
+                }
+              }
+            },
+            "description": "The checked quote and, for a price change, the proposed new terms"
+          }
+        },
+        "tags": [
+          "Quotes"
         ]
       }
     },
