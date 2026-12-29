@@ -124,7 +124,12 @@ export class PricingService {
         dto.percentBps !== undefined ? dto.percentBps : kindChanged ? null : base.percentBps,
       fixedMinor:
         dto.fixedMinor !== undefined ? dto.fixedMinor : kindChanged ? null : base.fixedMinor,
-      tiers: dto.tiers !== undefined ? dto.tiers : kindChanged ? [] : base.tiers,
+      tiers:
+        dto.tiers !== undefined
+          ? dto.tiers.map((tier) => this.normalizeTier(tier))
+          : kindChanged
+            ? []
+            : base.tiers,
       rounding: dto.rounding ?? base.rounding,
       displayPolicy: dto.displayPolicy ?? base.displayPolicy,
       allowNegativeMargin: dto.allowNegativeMargin ?? base.allowNegativeMargin,
@@ -229,7 +234,7 @@ export class PricingService {
       currencyCode: PRICING_CURRENCY,
       percentBps: dto.percentBps ?? null,
       fixedMinor: dto.fixedMinor ?? null,
-      tiers: (dto.tiers ?? []).map((tier) => ({ ...tier })),
+      tiers: (dto.tiers ?? []).map((tier) => this.normalizeTier(tier)),
       rounding: dto.rounding ?? DEFAULT_PRICING_ROUNDING_POLICY,
       displayPolicy: dto.displayPolicy ?? DEFAULT_PRICING_DISPLAY_POLICY,
       allowNegativeMargin: dto.allowNegativeMargin ?? false,
@@ -294,6 +299,20 @@ export class PricingService {
     };
   }
 
+  private normalizeTier(tier: {
+    fromNetMinor: number;
+    toNetMinor?: number | null;
+    percentBps?: number | null;
+    fixedMinor?: number | null;
+  }): PricingRuleTier {
+    return {
+      fromNetMinor: tier.fromNetMinor,
+      toNetMinor: tier.toNetMinor ?? null,
+      ...(tier.percentBps === undefined ? {} : { percentBps: tier.percentBps }),
+      ...(tier.fixedMinor === undefined ? {} : { fixedMinor: tier.fixedMinor }),
+    };
+  }
+
   private readTiers(value: unknown): PricingRuleTier[] {
     if (!Array.isArray(value)) return [];
     return value.map((entry) => {
@@ -347,6 +366,6 @@ export class PricingService {
   }
 
   private toEngineRule(row: PricingRuleRow): PricingRule {
-    return this.toDraft(row);
+    return { ...this.toDraft(row), id: row.id };
   }
 }
