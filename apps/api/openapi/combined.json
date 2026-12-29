@@ -2154,6 +2154,167 @@
         ],
         "type": "object"
       },
+      "CreatePricingRuleDto": {
+        "properties": {
+          "allowNegativeMargin": {
+            "type": "boolean"
+          },
+          "currencyCode": {
+            "enum": [
+              "GBP"
+            ],
+            "type": "string"
+          },
+          "displayPolicy": {
+            "properties": {
+              "fees": {
+                "enum": [
+                  "separate",
+                  "included"
+                ],
+                "type": "string"
+              },
+              "taxes": {
+                "enum": [
+                  "separate",
+                  "included"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "taxes",
+              "fees"
+            ],
+            "type": "object"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "fixedMinor": {
+            "maximum": 100000000,
+            "minimum": -100000000,
+            "nullable": true,
+            "type": "integer"
+          },
+          "kind": {
+            "enum": [
+              "percent",
+              "fixed",
+              "tiered"
+            ],
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "type": "string"
+          },
+          "percentBps": {
+            "maximum": 100000,
+            "minimum": -100000,
+            "nullable": true,
+            "type": "integer"
+          },
+          "priority": {
+            "maximum": 1000,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "rounding": {
+            "properties": {
+              "incrementMinor": {
+                "maximum": 10000,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "mode": {
+                "enum": [
+                  "half-up",
+                  "half-even",
+                  "down",
+                  "up"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "mode",
+              "incrementMinor"
+            ],
+            "type": "object"
+          },
+          "scope": {
+            "enum": [
+              "market",
+              "supplier",
+              "agency",
+              "hotel"
+            ],
+            "type": "string"
+          },
+          "scopeValue": {
+            "maxLength": 120,
+            "minLength": 1,
+            "type": "string"
+          },
+          "tiers": {
+            "items": {
+              "properties": {
+                "fixedMinor": {
+                  "maximum": 100000000,
+                  "minimum": -100000000,
+                  "nullable": true,
+                  "type": "integer"
+                },
+                "fromNetMinor": {
+                  "maximum": 9007199254740991,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "percentBps": {
+                  "maximum": 100000,
+                  "minimum": -100000,
+                  "nullable": true,
+                  "type": "integer"
+                },
+                "toNetMinor": {
+                  "maximum": 9007199254740991,
+                  "minimum": 0,
+                  "nullable": true,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "fromNetMinor",
+                "toNetMinor"
+              ],
+              "type": "object"
+            },
+            "maxItems": 20,
+            "type": "array"
+          },
+          "validFrom": {
+            "format": "date-time",
+            "nullable": true,
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+            "type": "string"
+          },
+          "validUntil": {
+            "format": "date-time",
+            "nullable": true,
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "scope",
+          "scopeValue",
+          "kind"
+        ],
+        "type": "object"
+      },
       "CreateSupplierDto": {
         "properties": {
           "adapterKind": {
@@ -4010,6 +4171,921 @@
         "required": [
           "audience",
           "available"
+        ],
+        "type": "object"
+      },
+      "PricingPreviewDto": {
+        "properties": {
+          "checkIn": {
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+            "type": "string"
+          },
+          "checkOut": {
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+            "type": "string"
+          },
+          "computedAt": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+            "type": "string"
+          },
+          "context": {
+            "properties": {
+              "agencyId": {
+                "maxLength": 120,
+                "minLength": 1,
+                "type": "string"
+              },
+              "hotelId": {
+                "maxLength": 120,
+                "minLength": 1,
+                "type": "string"
+              },
+              "market": {
+                "maxLength": 120,
+                "minLength": 1,
+                "type": "string"
+              },
+              "supplierId": {
+                "maxLength": 120,
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "draftRule": {
+            "properties": {
+              "allowNegativeMargin": {
+                "type": "boolean"
+              },
+              "currencyCode": {
+                "enum": [
+                  "GBP"
+                ],
+                "type": "string"
+              },
+              "displayPolicy": {
+                "properties": {
+                  "fees": {
+                    "enum": [
+                      "separate",
+                      "included"
+                    ],
+                    "type": "string"
+                  },
+                  "taxes": {
+                    "enum": [
+                      "separate",
+                      "included"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "taxes",
+                  "fees"
+                ],
+                "type": "object"
+              },
+              "enabled": {
+                "type": "boolean"
+              },
+              "fixedMinor": {
+                "maximum": 100000000,
+                "minimum": -100000000,
+                "nullable": true,
+                "type": "integer"
+              },
+              "kind": {
+                "enum": [
+                  "percent",
+                  "fixed",
+                  "tiered"
+                ],
+                "type": "string"
+              },
+              "name": {
+                "maxLength": 120,
+                "minLength": 1,
+                "type": "string"
+              },
+              "percentBps": {
+                "maximum": 100000,
+                "minimum": -100000,
+                "nullable": true,
+                "type": "integer"
+              },
+              "priority": {
+                "maximum": 1000,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "rounding": {
+                "properties": {
+                  "incrementMinor": {
+                    "maximum": 10000,
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  "mode": {
+                    "enum": [
+                      "half-up",
+                      "half-even",
+                      "down",
+                      "up"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "mode",
+                  "incrementMinor"
+                ],
+                "type": "object"
+              },
+              "scope": {
+                "enum": [
+                  "market",
+                  "supplier",
+                  "agency",
+                  "hotel"
+                ],
+                "type": "string"
+              },
+              "scopeValue": {
+                "maxLength": 120,
+                "minLength": 1,
+                "type": "string"
+              },
+              "tiers": {
+                "items": {
+                  "properties": {
+                    "fixedMinor": {
+                      "maximum": 100000000,
+                      "minimum": -100000000,
+                      "nullable": true,
+                      "type": "integer"
+                    },
+                    "fromNetMinor": {
+                      "maximum": 9007199254740991,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "percentBps": {
+                      "maximum": 100000,
+                      "minimum": -100000,
+                      "nullable": true,
+                      "type": "integer"
+                    },
+                    "toNetMinor": {
+                      "maximum": 9007199254740991,
+                      "minimum": 0,
+                      "nullable": true,
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "fromNetMinor",
+                    "toNetMinor"
+                  ],
+                  "type": "object"
+                },
+                "maxItems": 20,
+                "type": "array"
+              },
+              "validFrom": {
+                "format": "date-time",
+                "nullable": true,
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+                "type": "string"
+              },
+              "validUntil": {
+                "format": "date-time",
+                "nullable": true,
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "scope",
+              "scopeValue",
+              "kind"
+            ],
+            "type": "object"
+          },
+          "feesMinor": {
+            "maximum": 100000000000,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "netAmountMinor": {
+            "maximum": 100000000000,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "taxesMinor": {
+            "maximum": 100000000000,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "netAmountMinor",
+          "checkIn",
+          "checkOut"
+        ],
+        "type": "object"
+      },
+      "PricingPreviewResponseDto_Output": {
+        "additionalProperties": false,
+        "properties": {
+          "appliedRuleName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "snapshot": {
+            "additionalProperties": false,
+            "properties": {
+              "computedAt": {
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                "type": "string"
+              },
+              "currency": {
+                "type": "string"
+              },
+              "feesMinor": {
+                "maximum": 9007199254740991,
+                "minimum": -9007199254740991,
+                "type": "integer"
+              },
+              "fx": {
+                "additionalProperties": false,
+                "properties": {
+                  "rate": {
+                    "type": "string"
+                  },
+                  "rateSnapshotId": {
+                    "type": "string"
+                  },
+                  "sourceCurrency": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "rateSnapshotId",
+                  "sourceCurrency",
+                  "rate"
+                ],
+                "type": "object"
+              },
+              "nightlyRates": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "amountMinor": {
+                      "maximum": 9007199254740991,
+                      "minimum": -9007199254740991,
+                      "type": "integer"
+                    },
+                    "date": {
+                      "format": "date",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "date",
+                    "amountMinor"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "nights": {
+                "maximum": 9007199254740991,
+                "minimum": -9007199254740991,
+                "type": "integer"
+              },
+              "pricing": {
+                "additionalProperties": false,
+                "properties": {
+                  "appliedRuleId": {
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "computedFrom": {
+                    "enum": [
+                      "supplier_net"
+                    ],
+                    "type": "string"
+                  },
+                  "display": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "fees": {
+                        "enum": [
+                          "separate",
+                          "included"
+                        ],
+                        "type": "string"
+                      },
+                      "taxes": {
+                        "enum": [
+                          "separate",
+                          "included"
+                        ],
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "taxes",
+                      "fees"
+                    ],
+                    "type": "object"
+                  },
+                  "marginMinor": {
+                    "maximum": 9007199254740991,
+                    "minimum": -9007199254740991,
+                    "type": "integer"
+                  },
+                  "netAmountMinor": {
+                    "maximum": 9007199254740991,
+                    "minimum": -9007199254740991,
+                    "type": "integer"
+                  },
+                  "ruleTrace": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "outcome": {
+                          "enum": [
+                            "applied",
+                            "skipped"
+                          ],
+                          "type": "string"
+                        },
+                        "priority": {
+                          "maximum": 9007199254740991,
+                          "minimum": -9007199254740991,
+                          "type": "integer"
+                        },
+                        "reason": {
+                          "enum": [
+                            "applied",
+                            "disabled",
+                            "currency_mismatch",
+                            "not_yet_valid",
+                            "expired",
+                            "scope_mismatch",
+                            "no_matching_tier",
+                            "lower_precedence"
+                          ],
+                          "type": "string"
+                        },
+                        "ruleId": {
+                          "type": "string"
+                        },
+                        "scope": {
+                          "enum": [
+                            "market",
+                            "supplier",
+                            "agency",
+                            "hotel"
+                          ],
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "ruleId",
+                        "name",
+                        "scope",
+                        "priority",
+                        "outcome",
+                        "reason"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "netAmountMinor",
+                  "marginMinor",
+                  "appliedRuleId",
+                  "ruleTrace",
+                  "display",
+                  "computedFrom"
+                ],
+                "type": "object"
+              },
+              "rounding": {
+                "additionalProperties": false,
+                "properties": {
+                  "currencyExponent": {
+                    "maximum": 9007199254740991,
+                    "minimum": -9007199254740991,
+                    "type": "integer"
+                  },
+                  "incrementMinor": {
+                    "maximum": 9007199254740991,
+                    "minimum": -9007199254740991,
+                    "type": "integer"
+                  },
+                  "mode": {
+                    "enum": [
+                      "half-up",
+                      "half-even",
+                      "down",
+                      "up"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "mode",
+                  "currencyExponent",
+                  "incrementMinor"
+                ],
+                "type": "object"
+              },
+              "rules": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "subtotalMinor": {
+                "maximum": 9007199254740991,
+                "minimum": -9007199254740991,
+                "type": "integer"
+              },
+              "taxesMinor": {
+                "maximum": 9007199254740991,
+                "minimum": -9007199254740991,
+                "type": "integer"
+              },
+              "totalMinor": {
+                "maximum": 9007199254740991,
+                "minimum": -9007199254740991,
+                "type": "integer"
+              },
+              "version": {
+                "enum": [
+                  2
+                ],
+                "type": "number"
+              }
+            },
+            "required": [
+              "version",
+              "currency",
+              "nights",
+              "nightlyRates",
+              "subtotalMinor",
+              "taxesMinor",
+              "feesMinor",
+              "totalMinor",
+              "computedAt",
+              "rounding",
+              "rules",
+              "pricing"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "snapshot",
+          "appliedRuleName"
+        ],
+        "type": "object"
+      },
+      "PricingRuleDto_Output": {
+        "additionalProperties": false,
+        "properties": {
+          "allowNegativeMargin": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
+          "createdByUserId": {
+            "format": "uuid",
+            "nullable": true,
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "currencyCode": {
+            "enum": [
+              "GBP"
+            ],
+            "type": "string"
+          },
+          "displayPolicy": {
+            "additionalProperties": false,
+            "properties": {
+              "fees": {
+                "enum": [
+                  "separate",
+                  "included"
+                ],
+                "type": "string"
+              },
+              "taxes": {
+                "enum": [
+                  "separate",
+                  "included"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "taxes",
+              "fees"
+            ],
+            "type": "object"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "fixedMinor": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "nullable": true,
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "percent",
+              "fixed",
+              "tiered"
+            ],
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "percentBps": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "nullable": true,
+            "type": "integer"
+          },
+          "priority": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          "rounding": {
+            "additionalProperties": false,
+            "properties": {
+              "incrementMinor": {
+                "maximum": 10000,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "mode": {
+                "enum": [
+                  "half-up",
+                  "half-even",
+                  "down",
+                  "up"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "mode",
+              "incrementMinor"
+            ],
+            "type": "object"
+          },
+          "scope": {
+            "enum": [
+              "market",
+              "supplier",
+              "agency",
+              "hotel"
+            ],
+            "type": "string"
+          },
+          "scopeValue": {
+            "type": "string"
+          },
+          "tiers": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "fixedMinor": {
+                  "maximum": 100000000,
+                  "minimum": -100000000,
+                  "nullable": true,
+                  "type": "integer"
+                },
+                "fromNetMinor": {
+                  "maximum": 9007199254740991,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "percentBps": {
+                  "maximum": 100000,
+                  "minimum": -100000,
+                  "nullable": true,
+                  "type": "integer"
+                },
+                "toNetMinor": {
+                  "maximum": 9007199254740991,
+                  "minimum": 0,
+                  "nullable": true,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "fromNetMinor",
+                "toNetMinor"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
+          "validFrom": {
+            "format": "date-time",
+            "nullable": true,
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
+          "validUntil": {
+            "format": "date-time",
+            "nullable": true,
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "scope",
+          "scopeValue",
+          "kind",
+          "priority",
+          "currencyCode",
+          "percentBps",
+          "fixedMinor",
+          "tiers",
+          "rounding",
+          "displayPolicy",
+          "allowNegativeMargin",
+          "enabled",
+          "validFrom",
+          "validUntil",
+          "createdByUserId",
+          "createdAt",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "PricingRulePageDto_Output": {
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "allowNegativeMargin": {
+                  "type": "boolean"
+                },
+                "createdAt": {
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                  "type": "string"
+                },
+                "createdByUserId": {
+                  "format": "uuid",
+                  "nullable": true,
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "type": "string"
+                },
+                "currencyCode": {
+                  "enum": [
+                    "GBP"
+                  ],
+                  "type": "string"
+                },
+                "displayPolicy": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "fees": {
+                      "enum": [
+                        "separate",
+                        "included"
+                      ],
+                      "type": "string"
+                    },
+                    "taxes": {
+                      "enum": [
+                        "separate",
+                        "included"
+                      ],
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "taxes",
+                    "fees"
+                  ],
+                  "type": "object"
+                },
+                "enabled": {
+                  "type": "boolean"
+                },
+                "fixedMinor": {
+                  "maximum": 9007199254740991,
+                  "minimum": -9007199254740991,
+                  "nullable": true,
+                  "type": "integer"
+                },
+                "id": {
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "type": "string"
+                },
+                "kind": {
+                  "enum": [
+                    "percent",
+                    "fixed",
+                    "tiered"
+                  ],
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "percentBps": {
+                  "maximum": 9007199254740991,
+                  "minimum": -9007199254740991,
+                  "nullable": true,
+                  "type": "integer"
+                },
+                "priority": {
+                  "maximum": 9007199254740991,
+                  "minimum": -9007199254740991,
+                  "type": "integer"
+                },
+                "rounding": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "incrementMinor": {
+                      "maximum": 10000,
+                      "minimum": 1,
+                      "type": "integer"
+                    },
+                    "mode": {
+                      "enum": [
+                        "half-up",
+                        "half-even",
+                        "down",
+                        "up"
+                      ],
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "mode",
+                    "incrementMinor"
+                  ],
+                  "type": "object"
+                },
+                "scope": {
+                  "enum": [
+                    "market",
+                    "supplier",
+                    "agency",
+                    "hotel"
+                  ],
+                  "type": "string"
+                },
+                "scopeValue": {
+                  "type": "string"
+                },
+                "tiers": {
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "fixedMinor": {
+                        "maximum": 100000000,
+                        "minimum": -100000000,
+                        "nullable": true,
+                        "type": "integer"
+                      },
+                      "fromNetMinor": {
+                        "maximum": 9007199254740991,
+                        "minimum": 0,
+                        "type": "integer"
+                      },
+                      "percentBps": {
+                        "maximum": 100000,
+                        "minimum": -100000,
+                        "nullable": true,
+                        "type": "integer"
+                      },
+                      "toNetMinor": {
+                        "maximum": 9007199254740991,
+                        "minimum": 0,
+                        "nullable": true,
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "fromNetMinor",
+                      "toNetMinor"
+                    ],
+                    "type": "object"
+                  },
+                  "type": "array"
+                },
+                "updatedAt": {
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                  "type": "string"
+                },
+                "validFrom": {
+                  "format": "date-time",
+                  "nullable": true,
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                  "type": "string"
+                },
+                "validUntil": {
+                  "format": "date-time",
+                  "nullable": true,
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "scope",
+                "scopeValue",
+                "kind",
+                "priority",
+                "currencyCode",
+                "percentBps",
+                "fixedMinor",
+                "tiers",
+                "rounding",
+                "displayPolicy",
+                "allowNegativeMargin",
+                "enabled",
+                "validFrom",
+                "validUntil",
+                "createdByUserId",
+                "createdAt",
+                "updatedAt"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "pageInfo": {
+            "additionalProperties": false,
+            "properties": {
+              "hasMore": {
+                "type": "boolean"
+              },
+              "nextCursor": {
+                "nullable": true,
+                "type": "string"
+              }
+            },
+            "required": [
+              "nextCursor",
+              "hasMore"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "data",
+          "pageInfo"
         ],
         "type": "object"
       },
@@ -6877,6 +7953,161 @@
         ],
         "type": "object"
       },
+      "UpdatePricingRuleDto": {
+        "properties": {
+          "allowNegativeMargin": {
+            "type": "boolean"
+          },
+          "currencyCode": {
+            "enum": [
+              "GBP"
+            ],
+            "type": "string"
+          },
+          "displayPolicy": {
+            "properties": {
+              "fees": {
+                "enum": [
+                  "separate",
+                  "included"
+                ],
+                "type": "string"
+              },
+              "taxes": {
+                "enum": [
+                  "separate",
+                  "included"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "taxes",
+              "fees"
+            ],
+            "type": "object"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "fixedMinor": {
+            "maximum": 100000000,
+            "minimum": -100000000,
+            "nullable": true,
+            "type": "integer"
+          },
+          "kind": {
+            "enum": [
+              "percent",
+              "fixed",
+              "tiered"
+            ],
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "type": "string"
+          },
+          "percentBps": {
+            "maximum": 100000,
+            "minimum": -100000,
+            "nullable": true,
+            "type": "integer"
+          },
+          "priority": {
+            "maximum": 1000,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "rounding": {
+            "properties": {
+              "incrementMinor": {
+                "maximum": 10000,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "mode": {
+                "enum": [
+                  "half-up",
+                  "half-even",
+                  "down",
+                  "up"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "mode",
+              "incrementMinor"
+            ],
+            "type": "object"
+          },
+          "scope": {
+            "enum": [
+              "market",
+              "supplier",
+              "agency",
+              "hotel"
+            ],
+            "type": "string"
+          },
+          "scopeValue": {
+            "maxLength": 120,
+            "minLength": 1,
+            "type": "string"
+          },
+          "tiers": {
+            "items": {
+              "properties": {
+                "fixedMinor": {
+                  "maximum": 100000000,
+                  "minimum": -100000000,
+                  "nullable": true,
+                  "type": "integer"
+                },
+                "fromNetMinor": {
+                  "maximum": 9007199254740991,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "percentBps": {
+                  "maximum": 100000,
+                  "minimum": -100000,
+                  "nullable": true,
+                  "type": "integer"
+                },
+                "toNetMinor": {
+                  "maximum": 9007199254740991,
+                  "minimum": 0,
+                  "nullable": true,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "fromNetMinor",
+                "toNetMinor"
+              ],
+              "type": "object"
+            },
+            "maxItems": 20,
+            "type": "array"
+          },
+          "validFrom": {
+            "format": "date-time",
+            "nullable": true,
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+            "type": "string"
+          },
+          "validUntil": {
+            "format": "date-time",
+            "nullable": true,
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "UpdateProfileDto": {
         "properties": {
           "firstName": {
@@ -7499,6 +8730,223 @@
         },
         "tags": [
           "AdminHotels"
+        ]
+      }
+    },
+    "/api/v1/admin/pricing-rules": {
+      "get": {
+        "operationId": "AdminPricingRulesController_list_v1",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "maxLength": 512,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "scope",
+            "required": false,
+            "schema": {
+              "enum": [
+                "market",
+                "supplier",
+                "agency",
+                "hotel"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "kind",
+            "required": false,
+            "schema": {
+              "enum": [
+                "percent",
+                "fixed",
+                "tiered"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "enabled",
+            "required": false,
+            "schema": {
+              "enum": [
+                "true",
+                "false"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "maxLength": 120,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PricingRulePageDto_Output"
+                }
+              }
+            },
+            "description": "One page of pricing rules, newest first"
+          }
+        },
+        "tags": [
+          "AdminPricingRules"
+        ]
+      },
+      "post": {
+        "operationId": "AdminPricingRulesController_create_v1",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePricingRuleDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PricingRuleDto_Output"
+                }
+              }
+            },
+            "description": "The created pricing rule"
+          }
+        },
+        "tags": [
+          "AdminPricingRules"
+        ]
+      }
+    },
+    "/api/v1/admin/pricing-rules/preview": {
+      "post": {
+        "operationId": "AdminPricingRulesController_preview_v1",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PricingPreviewDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PricingPreviewResponseDto_Output"
+                }
+              }
+            },
+            "description": "The priced snapshot and trace without persisting anything"
+          }
+        },
+        "tags": [
+          "AdminPricingRules"
+        ]
+      }
+    },
+    "/api/v1/admin/pricing-rules/{id}": {
+      "get": {
+        "operationId": "AdminPricingRulesController_get_v1",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PricingRuleDto_Output"
+                }
+              }
+            },
+            "description": "A pricing rule"
+          }
+        },
+        "tags": [
+          "AdminPricingRules"
+        ]
+      },
+      "patch": {
+        "operationId": "AdminPricingRulesController_update_v1",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePricingRuleDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PricingRuleDto_Output"
+                }
+              }
+            },
+            "description": "The updated pricing rule"
+          }
+        },
+        "tags": [
+          "AdminPricingRules"
         ]
       }
     },
