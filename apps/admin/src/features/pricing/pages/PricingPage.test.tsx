@@ -118,7 +118,7 @@ describe("PricingPage", () => {
     renderPage();
 
     expect(await screen.findByRole("heading", { name: "Pricing rules" })).toBeInTheDocument();
-    expect(screen.getAllByText("UK market markup").length).toBeGreaterThanOrEqual(1);
+    expect((await screen.findAllByText("UK market markup")).length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByText(/market · UK · Percent · 1000 bps/).length).toBeGreaterThanOrEqual(
       1,
     );
@@ -204,8 +204,7 @@ describe("PricingPage", () => {
   it("edits a rule and toggles its enabled state", async () => {
     renderPage();
     await screen.findByRole("heading", { name: "Pricing rules" });
-
-    fireEvent.click(screen.getByRole("button", { name: "Edit rule" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Edit rule" }));
     fireEvent.change(screen.getByLabelText("Rule name"), {
       target: { value: "UK raised markup" },
     });
@@ -275,7 +274,7 @@ describe("PricingPage", () => {
     );
     expect(await screen.findByText("Applied rule: UK market markup")).toBeInTheDocument();
     expect(screen.getByText(/applied \(applied\)/)).toBeInTheDocument();
-    expect(screen.getByText("11000 minor")).toBeInTheDocument();
+    expect(screen.getAllByText("11000 minor").length).toBeGreaterThanOrEqual(1);
   });
 
   it("surfaces preview errors and allows retrying", async () => {

@@ -149,7 +149,7 @@ const PricingRuleForm = ({ rule, onSaved, onCancel }: PricingRuleFormProps) => {
         <CardTitle>{rule ? `Edit ${rule.name}` : "New pricing rule"}</CardTitle>
       </CardHeader>
       <CardContent>
-        <form className="grid gap-3 sm:grid-cols-2" onSubmit={submit}>
+        <form className="grid gap-3 sm:grid-cols-2" onSubmit={submit} noValidate>
           <label className="text-sm font-medium text-slate-700" htmlFor="pricing-rule-name">
             Rule name
             <input
