@@ -215,11 +215,7 @@ export const pricingSnapshotSchema = z.object({
 
 /** `POST /api/v1/admin/pricing-rules/preview`. Read-only calculation over current rules. */
 export const pricingPreviewRequestSchema = z.object({
-  netAmountMinor: z
-    .number()
-    .int()
-    .min(0)
-    .max(PRICING_RULE_LIMITS.netAmountMaxMinor),
+  netAmountMinor: z.number().int().min(0).max(PRICING_RULE_LIMITS.netAmountMaxMinor),
   taxesMinor: z.number().int().min(0).max(PRICING_RULE_LIMITS.netAmountMaxMinor).optional(),
   feesMinor: z.number().int().min(0).max(PRICING_RULE_LIMITS.netAmountMaxMinor).optional(),
   checkIn: isoDateSchema,

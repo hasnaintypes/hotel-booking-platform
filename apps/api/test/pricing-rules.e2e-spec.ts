@@ -35,11 +35,13 @@ describe("pricing rules admin API", () => {
     expect((await guest.agent.get(routes.pricing.list)).status).toBe(403);
     expect((await guest.agent.post(routes.pricing.list).send(baseRule())).status).toBe(403);
     expect(
-      (await guest.agent.post(routes.pricing.preview).send({
-        netAmountMinor: 10_000,
-        checkIn: "2026-07-01",
-        checkOut: "2026-07-03",
-      })).status,
+      (
+        await guest.agent.post(routes.pricing.preview).send({
+          netAmountMinor: 10_000,
+          checkIn: "2026-07-01",
+          checkOut: "2026-07-03",
+        })
+      ).status,
     ).toBe(403);
     expect((await guest.agent.get(routes.pricing.byId(randomUUID()))).status).toBe(403);
     expect(
@@ -103,7 +105,9 @@ describe("pricing rules admin API", () => {
     const audit = await admin.agent.get(routes.auditLog).query({ entityType: "pricing_rule" });
     expect(audit.status).toBe(200);
     const actions = audit.body.data.map((entry: { action: string }) => entry.action);
-    expect(actions).toEqual(expect.arrayContaining(["pricing_rule.created", "pricing_rule.updated"]));
+    expect(actions).toEqual(
+      expect.arrayContaining(["pricing_rule.created", "pricing_rule.updated"]),
+    );
 
     expect((await admin.agent.patch(routes.pricing.byId(ruleId)).send({})).status).toBe(400);
     expect((await admin.agent.get(routes.pricing.byId(randomUUID()))).status).toBe(404);

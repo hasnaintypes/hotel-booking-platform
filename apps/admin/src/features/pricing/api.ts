@@ -27,9 +27,7 @@ export const fetchPricingRule = async (id: string): Promise<PricingRule> => {
   return response.data;
 };
 
-export const createPricingRule = async (
-  input: CreatePricingRuleRequest,
-): Promise<PricingRule> => {
+export const createPricingRule = async (input: CreatePricingRuleRequest): Promise<PricingRule> => {
   const response = await apiClient.post(BASE, input);
   return response.data;
 };

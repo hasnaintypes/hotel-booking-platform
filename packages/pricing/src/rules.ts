@@ -243,14 +243,16 @@ function validateDisplayPolicy(value: unknown): PricingDisplayPolicy {
 }
 
 function validateTierAdjustment(
-  tier: PricingRuleTier,
+  tier: Record<string, unknown>,
   index: number,
   allowNegativeMargin: boolean,
 ): void {
   const hasPercent = tier.percentBps !== undefined && tier.percentBps !== null;
   const hasFixed = tier.fixedMinor !== undefined && tier.fixedMinor !== null;
   if (hasPercent === hasFixed) {
-    throw new PricingRuleError(`Tier ${index + 1} must set exactly one of percentBps or fixedMinor`);
+    throw new PricingRuleError(
+      `Tier ${index + 1} must set exactly one of percentBps or fixedMinor`,
+    );
   }
   if (hasPercent) {
     const percentBps = assertBoundedInteger(
@@ -386,9 +388,7 @@ export function validatePricingRule(rule: PricingRule): void {
         throw new PricingRuleError("A tiered rule must define its adjustment in tiers only");
       }
       if (tiers.length === 0 || tiers.length > PRICING_RULE_LIMITS.tierMaxCount) {
-        throw new PricingRuleError(
-          `Tiered rules need 1-${PRICING_RULE_LIMITS.tierMaxCount} tiers`,
-        );
+        throw new PricingRuleError(`Tiered rules need 1-${PRICING_RULE_LIMITS.tierMaxCount} tiers`);
       }
       let previousUpper: number | null = null;
       for (const [index, tier] of tiers.entries()) {
@@ -490,10 +490,6 @@ function selectPricingRule(
     });
 
   for (const rule of sorted) {
-    if (winner) {
-      skip(rule, "lower_precedence");
-      continue;
-    }
     if (!rule.enabled) {
       skip(rule, "disabled");
       continue;
@@ -525,14 +521,19 @@ function selectPricingRule(
       skip(rule, "scope_mismatch");
       continue;
     }
+    let candidateTier: PricingRuleTier | null = null;
     if (rule.kind === "tiered") {
-      const tier = tierForNet(rule.tiers, input.netAmountMinor);
-      if (!tier) {
+      candidateTier = tierForNet(rule.tiers, input.netAmountMinor);
+      if (!candidateTier) {
         skip(rule, "no_matching_tier");
         continue;
       }
-      winningTier = tier;
     }
+    if (winner) {
+      skip(rule, "lower_precedence");
+      continue;
+    }
+    winningTier = candidateTier;
     winner = rule;
     trace.push({
       ruleId: rule.id,
@@ -575,7 +576,9 @@ const adjustmentFor = (netAmountMinor: number, tier: PricingRuleTier | null, rul
 export function applyPricingRule(
   netAmountMinor: number,
   rule: PricingRule,
-  tier: PricingRuleTier | null = rule.kind === "tiered" ? tierForNet(rule.tiers, netAmountMinor) : null,
+  tier: PricingRuleTier | null = rule.kind === "tiered"
+    ? tierForNet(rule.tiers, netAmountMinor)
+    : null,
 ): { readonly sellingAmountMinor: number; readonly marginMinor: number } {
   validatePricingRule(rule);
   assertAmountMinor(netAmountMinor);

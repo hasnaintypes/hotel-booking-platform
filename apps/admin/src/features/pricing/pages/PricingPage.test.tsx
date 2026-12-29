@@ -119,7 +119,9 @@ describe("PricingPage", () => {
 
     expect(await screen.findByRole("heading", { name: "Pricing rules" })).toBeInTheDocument();
     expect(screen.getAllByText("UK market markup").length).toBeGreaterThanOrEqual(1);
-    expect(screen.getAllByText(/market · UK · Percent · 1000 bps/).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(/market · UK · Percent · 1000 bps/).length).toBeGreaterThanOrEqual(
+      1,
+    );
     expect(screen.getByText("half-up · increment 1 minor")).toBeInTheDocument();
     expect(screen.getByText("taxes separate · fees separate")).toBeInTheDocument();
     expect(screen.getByText("Pricing preview")).toBeInTheDocument();
@@ -228,9 +230,7 @@ describe("PricingPage", () => {
     await waitFor(() =>
       expect(pricingApi.updatePricingRule).toHaveBeenCalledWith(RULE_ID, { enabled: false }),
     );
-    await waitFor(() =>
-      expect(toastMock.success).toHaveBeenCalledWith("Pricing rule disabled"),
-    );
+    await waitFor(() => expect(toastMock.success).toHaveBeenCalledWith("Pricing rule disabled"));
   });
 
   it("validates form input and reports mutation failures", async () => {

@@ -323,8 +323,8 @@ const PricingPage = () => {
                   <div>
                     <p className="text-xs text-slate-500">Rounding</p>
                     <p className="font-medium text-slate-800">
-                      {selectedRule.rounding.mode} · increment {selectedRule.rounding.incrementMinor}{" "}
-                      minor
+                      {selectedRule.rounding.mode} · increment{" "}
+                      {selectedRule.rounding.incrementMinor} minor
                     </p>
                   </div>
                   <div>

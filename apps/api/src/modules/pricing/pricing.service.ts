@@ -207,9 +207,7 @@ export class PricingService {
       computedAt: input.now,
       rules,
       ...(input.context ? { context: input.context } : {}),
-      ...(input.nightlyNetRatesMinor
-        ? { nightlyNetRatesMinor: input.nightlyNetRatesMinor }
-        : {}),
+      ...(input.nightlyNetRatesMinor ? { nightlyNetRatesMinor: input.nightlyNetRatesMinor } : {}),
     });
   }
 

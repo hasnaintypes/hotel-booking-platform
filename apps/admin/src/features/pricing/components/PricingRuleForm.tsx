@@ -258,7 +258,10 @@ const PricingRuleForm = ({ rule, onSaved, onCancel }: PricingRuleFormProps) => {
             </label>
           )}
 
-          <label className="text-sm font-medium text-slate-700" htmlFor="pricing-rule-rounding-mode">
+          <label
+            className="text-sm font-medium text-slate-700"
+            htmlFor="pricing-rule-rounding-mode"
+          >
             Rounding mode
             <select
               id="pricing-rule-rounding-mode"
@@ -287,7 +290,10 @@ const PricingRuleForm = ({ rule, onSaved, onCancel }: PricingRuleFormProps) => {
               onChange={(event) => setRoundingIncrement(event.target.value)}
             />
           </label>
-          <label className="text-sm font-medium text-slate-700" htmlFor="pricing-rule-taxes-display">
+          <label
+            className="text-sm font-medium text-slate-700"
+            htmlFor="pricing-rule-taxes-display"
+          >
             Taxes display
             <select
               id="pricing-rule-taxes-display"
@@ -360,11 +366,7 @@ const PricingRuleForm = ({ rule, onSaved, onCancel }: PricingRuleFormProps) => {
 
           <div className="flex gap-2 sm:col-span-2">
             <Button type="submit" size="sm" disabled={!valid || mutation.isPending}>
-              {mutation.isPending
-                ? "Saving…"
-                : rule
-                  ? "Save changes"
-                  : "Create rule"}
+              {mutation.isPending ? "Saving…" : rule ? "Save changes" : "Create rule"}
             </Button>
             <Button
               type="button"

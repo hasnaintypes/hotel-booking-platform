@@ -756,10 +756,7 @@ describe.skipIf(!url)("schema constraints on PostgreSQL", () => {
 
     await insertRule();
     await expectDatabaseError(() => insertRule({ currency_code: "USD" }), "23514");
-    await expectDatabaseError(
-      () => insertRule({ kind: "fixed", fixed_minor: 500 }),
-      "23514",
-    );
+    await expectDatabaseError(() => insertRule({ kind: "fixed", fixed_minor: 500 }), "23514");
     await expectDatabaseError(
       () => insertRule({ percent_bps: -500, allow_negative_margin: false }),
       "23514",

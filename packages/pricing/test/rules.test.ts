@@ -50,7 +50,9 @@ const quote = (overrides: Partial<Parameters<typeof quoteSupplierPrice>[0]> = {}
 describe("pricing rule validation", () => {
   it("accepts each rule kind and rejects malformed shapes", () => {
     expect(() => validatePricingRule(rule())).not.toThrow();
-    expect(() => validatePricingRule(rule({ kind: "fixed", percentBps: null, fixedMinor: 500 }))).not.toThrow();
+    expect(() =>
+      validatePricingRule(rule({ kind: "fixed", percentBps: null, fixedMinor: 500 })),
+    ).not.toThrow();
     expect(() =>
       validatePricingRule(
         rule({
@@ -202,7 +204,12 @@ describe("pricing engine", () => {
       percentBps: 1_200,
     });
     const market = rule({ id: "market-rule", percentBps: 1_000 });
-    const context = { market: "uk", supplierId: "SUPPLIER-1", agencyId: "agency-1", hotelId: "hotel-1" };
+    const context = {
+      market: "uk",
+      supplierId: "SUPPLIER-1",
+      agencyId: "agency-1",
+      hotelId: "hotel-1",
+    };
 
     const withHotel = quote({ rules: [market, supplier, agency, hotel], context });
     expect(withHotel.pricing.appliedRuleId).toBe("hotel-rule");
@@ -220,8 +227,20 @@ describe("pricing engine", () => {
 
     const priorityTie = quote({
       rules: [
-        rule({ id: "b-rule", scope: "supplier", scopeValue: "supplier-1", priority: 10, percentBps: 800 }),
-        rule({ id: "a-rule", scope: "supplier", scopeValue: "supplier-1", priority: 10, percentBps: 900 }),
+        rule({
+          id: "b-rule",
+          scope: "supplier",
+          scopeValue: "supplier-1",
+          priority: 10,
+          percentBps: 800,
+        }),
+        rule({
+          id: "a-rule",
+          scope: "supplier",
+          scopeValue: "supplier-1",
+          priority: 10,
+          percentBps: 900,
+        }),
       ],
       context,
     });
@@ -277,13 +296,17 @@ describe("pricing engine", () => {
   it("uses the valid window boundary as inclusive start and exclusive end", () => {
     const start = quote({
       computedAt: "2026-06-01T00:00:00.000Z",
-      rules: [rule({ validFrom: "2026-06-01T00:00:00.000Z", validUntil: "2026-06-02T00:00:00.000Z" })],
+      rules: [
+        rule({ validFrom: "2026-06-01T00:00:00.000Z", validUntil: "2026-06-02T00:00:00.000Z" }),
+      ],
     });
     expect(start.pricing.appliedRuleId).toBe(rule().id);
 
     const end = quote({
       computedAt: "2026-06-02T00:00:00.000Z",
-      rules: [rule({ validFrom: "2026-06-01T00:00:00.000Z", validUntil: "2026-06-02T00:00:00.000Z" })],
+      rules: [
+        rule({ validFrom: "2026-06-01T00:00:00.000Z", validUntil: "2026-06-02T00:00:00.000Z" }),
+      ],
     });
     expect(end.pricing.appliedRuleId).toBeNull();
   });
@@ -319,7 +342,10 @@ describe("pricing engine", () => {
     });
     const gap = quote({ netAmountMinor: 2_000, rules: [gapRule] });
     expect(gap.pricing.appliedRuleId).toBeNull();
-    expect(gap.pricing.ruleTrace[0]).toMatchObject({ outcome: "skipped", reason: "no_matching_tier" });
+    expect(gap.pricing.ruleTrace[0]).toMatchObject({
+      outcome: "skipped",
+      reason: "no_matching_tier",
+    });
   });
 
   it("applies rounding modes and increments to the selling subtotal", () => {
@@ -417,19 +443,21 @@ describe("pricing properties", () => {
             snapshot.subtotalMinor + snapshot.taxesMinor + snapshot.feesMinor,
           );
           expect(snapshot.subtotalMinor).toBeGreaterThanOrEqual(netAmountMinor);
-          expect(quote({
-            netAmountMinor,
-            taxesMinor: 0,
-            feesMinor: 0,
-            checkIn: "2026-07-01",
-            checkOut: new Date(Date.UTC(2026, 6, 1 + nights)).toISOString().slice(0, 10),
-            rules: [
-              rule({
-                percentBps,
-                rounding: { mode: "half-up", incrementMinor: 1 },
-              }),
-            ],
-          })).toEqual(snapshot);
+          expect(
+            quote({
+              netAmountMinor,
+              taxesMinor: 0,
+              feesMinor: 0,
+              checkIn: "2026-07-01",
+              checkOut: new Date(Date.UTC(2026, 6, 1 + nights)).toISOString().slice(0, 10),
+              rules: [
+                rule({
+                  percentBps,
+                  rounding: { mode: "half-up", incrementMinor: 1 },
+                }),
+              ],
+            }),
+          ).toEqual(snapshot);
         },
       ),
     );
@@ -437,27 +465,30 @@ describe("pricing properties", () => {
 
   it("produces deterministic traces regardless of rule input order", () => {
     fc.assert(
-      fc.property(fc.shuffle(["a", "b", "c", "d"]), (ids) => {
-        const rules = ids.map((id, index) =>
-          rule({
-            id,
-            scope: index % 2 === 0 ? "market" : "supplier",
-            scopeValue: index % 2 === 0 ? "UK" : "supplier-1",
-            priority: (index * 7) % 4,
-            percentBps: 500 + index * 100,
-          }),
-        );
-        const snapshot = quote({
-          rules,
-          context: { market: "UK", supplierId: "supplier-1" },
-        });
-        const reversed = quote({
-          rules: [...rules].reverse(),
-          context: { market: "UK", supplierId: "supplier-1" },
-        });
-        expect(reversed).toEqual(snapshot);
-        expect(snapshot.totalMinor).toBeGreaterThanOrEqual(snapshot.subtotalMinor);
-      }),
+      fc.property(
+        fc.uniqueArray(fc.constantFrom("a", "b", "c", "d"), { minLength: 4, maxLength: 4 }),
+        (ids) => {
+          const rules = ids.map((id, index) =>
+            rule({
+              id,
+              scope: index % 2 === 0 ? "market" : "supplier",
+              scopeValue: index % 2 === 0 ? "UK" : "supplier-1",
+              priority: (index * 7) % 4,
+              percentBps: 500 + index * 100,
+            }),
+          );
+          const snapshot = quote({
+            rules,
+            context: { market: "UK", supplierId: "supplier-1" },
+          });
+          const reversed = quote({
+            rules: [...rules].reverse(),
+            context: { market: "UK", supplierId: "supplier-1" },
+          });
+          expect(reversed).toEqual(snapshot);
+          expect(snapshot.totalMinor).toBeGreaterThanOrEqual(snapshot.subtotalMinor);
+        },
+      ),
     );
   });
 });
