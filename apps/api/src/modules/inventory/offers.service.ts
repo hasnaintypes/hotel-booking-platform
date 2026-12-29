@@ -237,12 +237,13 @@ const normalizeQuoteStatus = (value: string): OfferSnapshot["quoteStatus"] =>
  * legacy v1 supplier snapshots only have the subtotal, which was the net before markup.
  */
 export function supplierNetFromPrice(price: OfferDraft["price"]): number {
-  if (isRecord(price) && isRecord(price.pricing)) {
-    const net = price.pricing.netAmountMinor;
+  const record = price as unknown as Record<string, unknown>;
+  if (isRecord(record.pricing)) {
+    const net = record.pricing.netAmountMinor;
     if (typeof net === "number" && Number.isSafeInteger(net) && net >= 0) return net;
   }
-  if (isRecord(price) && typeof price.subtotalMinor === "number") {
-    return price.subtotalMinor;
+  if (typeof record.subtotalMinor === "number") {
+    return record.subtotalMinor;
   }
   return price.totalMinor;
 }
