@@ -388,8 +388,9 @@ const quoteOffer = async (context: CheckContext): Promise<SupplierOffer> => {
   assert(isRecord(result), "checkRate must resolve to an object");
   assert(typeof result.available === "boolean", "checkRate.available must be a boolean");
   if (!result.available) {
+    const reason = (result as { readonly reason?: unknown }).reason;
     assert(
-      result.reason === undefined || typeof result.reason === "string",
+      reason === undefined || typeof reason === "string",
       "checkRate.reason must be a string when present",
     );
     throw new Error("checkRate was expected to be available for a freshly searched offer");
@@ -540,7 +541,11 @@ const CHECK_DEFINITIONS: readonly CheckDefinition[] = [
           "quote.expiring-token: expired rate key must not quote as available",
         );
       } else {
-        assertSupplierError(check.error, "definitive", "quote.expiring-token checkRate");
+        assertSupplierError(
+          (check as { error: unknown }).error,
+          "definitive",
+          "quote.expiring-token checkRate",
+        );
       }
       await expectCategory(
         () =>
@@ -740,7 +745,11 @@ const CHECK_DEFINITIONS: readonly CheckDefinition[] = [
           "errors.classification: unknown rate key must be unavailable or throw a definitive error",
         );
       } else {
-        assertSupplierError(check.error, "definitive", "unknown rate key on checkRate");
+        assertSupplierError(
+          (check as { error: unknown }).error,
+          "definitive",
+          "unknown rate key on checkRate",
+        );
       }
       await expectCategory(
         () =>
