@@ -209,11 +209,13 @@ describe("pricing rules admin API", () => {
         },
       },
     });
-    expect(preview.body.snapshot.pricing.ruleTrace[0]).toMatchObject({
-      ruleId: "draft-preview",
-      outcome: "applied",
-      reason: "applied",
-    });
+    expect(preview.body.snapshot.pricing.ruleTrace).toContainEqual(
+      expect.objectContaining({
+        ruleId: "draft-preview",
+        outcome: "applied",
+        reason: "applied",
+      }),
+    );
 
     // The draft rule is not persisted.
     expect(

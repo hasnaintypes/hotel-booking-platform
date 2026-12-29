@@ -762,7 +762,10 @@ describe.skipIf(!url)("schema constraints on PostgreSQL", () => {
       "23514",
     );
     await expectDatabaseError(
-      () => insertRule({ tiers: [{ fromNetMinor: 0, toNetMinor: null, percentBps: 500 }] }),
+      () =>
+        insertRule({
+          tiers: JSON.stringify([{ fromNetMinor: 0, toNetMinor: null, percentBps: 500 }]),
+        }),
       "23514",
     );
     await expectDatabaseError(
