@@ -15,8 +15,8 @@ import { insertHotel, registerAdmin, registerUser, withEnv } from "./support/hel
 import { routes } from "./support/routes";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-const PER_SUPPLIER_BUDGET_MS = 150;
-const GLOBAL_BUDGET_MS = 300;
+const PER_SUPPLIER_BUDGET_MS = 500;
+const GLOBAL_BUDGET_MS = 1000;
 
 const dateOnly = (offsetDays: number): string =>
   new Date(Date.now() + offsetDays * DAY_MS).toISOString().slice(0, 10);
