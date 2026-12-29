@@ -9,6 +9,7 @@ export const adminKeys = {
   rollups: ["admin", "rollups"] as const,
   auditLog: ["admin", "audit-log"] as const,
   suppliers: ["admin", "suppliers"] as const,
+  pricing: ["admin", "pricing"] as const,
   system: ["admin", "system"] as const,
   systemHealth: () => [...adminKeys.system, "health"] as const,
   systemJobs: () => [...adminKeys.system, "jobs"] as const,
@@ -25,4 +26,6 @@ export const adminKeys = {
     [...adminKeys.suppliers, "list", filters] as const,
   supplierDetail: (id: string) => [...adminKeys.suppliers, "detail", id] as const,
   supplierKillSwitches: () => [...adminKeys.suppliers, "kill-switches"] as const,
+  pricingList: (filters: Record<string, unknown>) =>
+    [...adminKeys.pricing, "list", filters] as const,
 };

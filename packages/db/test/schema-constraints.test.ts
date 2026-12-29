@@ -736,6 +736,59 @@ describe.skipIf(!url)("schema constraints on PostgreSQL", () => {
     );
   });
 
+  it("enforces pricing rule currency, shape and validity constraints", async () => {
+    const insertRule = (overrides: Record<string, unknown> = {}) => {
+      const columns: Record<string, unknown> = {
+        name: "UK markup",
+        scope: "market",
+        scope_value: "UK",
+        kind: "percent",
+        percent_bps: 1_000,
+        ...overrides,
+      };
+      const names = Object.keys(columns);
+      const placeholders = names
+        .map((name, index) => (name === "tiers" ? `$${index + 1}::jsonb` : `$${index + 1}`))
+        .join(", ");
+      const values = names.map((name) =>
+        name === "tiers" && typeof columns[name] !== "string"
+          ? JSON.stringify(columns[name])
+          : columns[name],
+      );
+      return client.query(
+        `insert into pricing_rules (${names.join(", ")}) values (${placeholders})`,
+        values,
+      );
+    };
+
+    await insertRule();
+    await expectDatabaseError(() => insertRule({ currency_code: "USD" }), "23514");
+    await expectDatabaseError(() => insertRule({ kind: "fixed", fixed_minor: 500 }), "23514");
+    await expectDatabaseError(
+      () => insertRule({ percent_bps: -500, allow_negative_margin: false }),
+      "23514",
+    );
+    await expectDatabaseError(
+      () =>
+        insertRule({
+          tiers: JSON.stringify([{ fromNetMinor: 0, toNetMinor: null, percentBps: 500 }]),
+        }),
+      "23514",
+    );
+    await expectDatabaseError(
+      () => insertRule({ kind: "tiered", percent_bps: null, tiers: [] }),
+      "23514",
+    );
+    await expectDatabaseError(
+      () =>
+        insertRule({
+          valid_from: "2026-02-01T00:00:00.000Z",
+          valid_until: "2026-01-01T00:00:00.000Z",
+        }),
+      "23514",
+    );
+  });
+
   it("stores no mutable counter columns", async () => {
     const result = await client.query<{ column_name: string }>(
       `select column_name

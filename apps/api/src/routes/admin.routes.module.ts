@@ -17,6 +17,8 @@ import { ReviewsModule } from "../modules/reviews/reviews.module";
 import { AdminReviewsController } from "../modules/reviews/admin-reviews.controller";
 import { ReconciliationModule } from "../modules/reconciliation/reconciliation.module";
 import { AdminReconciliationController } from "../modules/reconciliation/admin-reconciliation.controller";
+import { PricingModule } from "../modules/pricing/pricing.module";
+import { AdminPricingRulesController } from "../modules/pricing/admin-pricing-rules.controller";
 import { SuppliersModule } from "../modules/suppliers/suppliers.module";
 import { AdminSuppliersController } from "../modules/suppliers/admin-suppliers.controller";
 import { AdminSupplierKillSwitchesController } from "../modules/suppliers/admin-supplier-kill-switches.controller";
@@ -37,6 +39,7 @@ import { AdminUsersController } from "../modules/users/admin-users.controller";
     ReconciliationModule,
     AuditModule,
     SuppliersModule,
+    PricingModule,
   ],
   controllers: [
     AdminUsersController,
@@ -50,6 +53,7 @@ import { AdminUsersController } from "../modules/users/admin-users.controller";
     AdminAuditController,
     AdminSuppliersController,
     AdminSupplierKillSwitchesController,
+    AdminPricingRulesController,
   ],
   providers: [AdminSystemService],
 })

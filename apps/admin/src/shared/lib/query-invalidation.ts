@@ -24,3 +24,6 @@ export const invalidateAdminSystem = (queryClient: QueryClient) =>
 
 export const invalidateAdminSuppliers = (queryClient: QueryClient) =>
   invalidateKeys(queryClient, [adminKeys.suppliers]);
+
+export const invalidateAdminPricing = (queryClient: QueryClient) =>
+  invalidateKeys(queryClient, [adminKeys.pricing]);

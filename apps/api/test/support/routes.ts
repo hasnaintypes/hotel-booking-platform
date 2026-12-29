@@ -106,6 +106,11 @@ export const routes = {
     supplier: (supplierId: string) =>
       `/api/v1/admin/supplier-kill-switches/suppliers/${supplierId}`,
   },
+  pricing: {
+    list: "/api/v1/admin/pricing-rules",
+    preview: "/api/v1/admin/pricing-rules/preview",
+    byId: (id: string) => `/api/v1/admin/pricing-rules/${id}`,
+  },
   myHotels: {
     list: "/api/v1/manage/hotels",
     byId: (id: string) => `/api/v1/manage/hotels/${id}`,

@@ -12,6 +12,7 @@ export * from "./offers";
 export * from "./pagination";
 export * from "./partner";
 export * from "./passwords";
+export * from "./pricing";
 export * from "./primitives";
 export * from "./privacy";
 export * from "./problem";

@@ -2,6 +2,7 @@ import { z } from "zod";
 import { BOOKING_STATUS_VALUES } from "./bookings";
 import { HOTEL_STATUS_VALUES } from "./hotels";
 import { cursorPageQuerySchema } from "./pagination";
+import { PRICING_RULE_KIND_VALUES, PRICING_RULE_SCOPE_VALUES } from "./pricing";
 import { DISCREPANCY_KIND_VALUES, DISCREPANCY_STATUS_VALUES } from "./reconciliation";
 import { USER_ROLE_VALUES, USER_STATUS_VALUES } from "./users";
 import {
@@ -95,6 +96,14 @@ export const adminSupplierListQuerySchema = cursorPageQuerySchema.extend({
   q: optionalQueryString(120),
 });
 
+/** `GET /api/v1/admin/pricing-rules` — commercial markup rules, newest first. */
+export const adminPricingRuleListQuerySchema = cursorPageQuerySchema.extend({
+  scope: optionalQueryEnum(PRICING_RULE_SCOPE_VALUES),
+  kind: optionalQueryEnum(PRICING_RULE_KIND_VALUES),
+  enabled: optionalQueryEnum(ADMIN_SUPPLIER_ENABLED_FILTERS),
+  q: optionalQueryString(120),
+});
+
 export type PublicHotelListQuery = z.infer<typeof publicHotelListQuerySchema>;
 export type AdminHotelListQuery = z.infer<typeof adminHotelListQuerySchema>;
 export type HotelReviewListQuery = z.infer<typeof hotelReviewListQuerySchema>;
@@ -108,3 +117,4 @@ export type RollupListQuery = z.infer<typeof rollupListQuerySchema>;
 export type AuditLogListQuery = z.infer<typeof auditLogListQuerySchema>;
 export type MyHotelListQuery = z.infer<typeof myHotelListQuerySchema>;
 export type AdminSupplierListQuery = z.infer<typeof adminSupplierListQuerySchema>;
+export type AdminPricingRuleListQuery = z.infer<typeof adminPricingRuleListQuerySchema>;

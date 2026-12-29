@@ -11,6 +11,7 @@ import {
   LogOut,
   Menu,
   Package,
+  Percent,
   Scale,
   ScrollText,
   Star,
@@ -30,6 +31,7 @@ const nav = [
   { to: "/bookings", label: "Bookings", icon: Calendar },
   { to: "/reconciliation", label: "Reconciliation", icon: Scale },
   { to: "/suppliers", label: "Suppliers", icon: Package },
+  { to: "/pricing", label: "Pricing", icon: Percent },
   { to: "/audit", label: "Audit log", icon: ScrollText },
   { to: "/system", label: "Operations", icon: Activity },
 ];

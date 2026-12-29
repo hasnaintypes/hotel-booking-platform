@@ -24,6 +24,7 @@ import { offers } from "./offers.js";
 import { organisationRoles, organisations, rolePermissions } from "./organisations.js";
 import { outboxEvents } from "./outbox-events.js";
 import { payments } from "./payments.js";
+import { pricingRules } from "./pricing-rules.js";
 import { privacyRequests } from "./privacy-requests.js";
 import { rateLimitHits } from "./rate-limit-hits.js";
 import { reconciliationDiscrepancies } from "./reconciliation-discrepancies.js";
@@ -169,6 +170,9 @@ export type {
 export { supplierEffects };
 export type { NewSupplierEffect, SupplierEffect } from "./supplier-effects.js";
 
+export { pricingRules };
+export type { NewPricingRule, PricingRuleRow } from "./pricing-rules.js";
+
 export {
   bookingStatus,
   hotelSource,
@@ -231,4 +235,5 @@ export const schema = {
   supplierCredentials,
   suppliers,
   supplierEffects,
+  pricingRules,
 };
