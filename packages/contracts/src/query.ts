@@ -56,10 +56,16 @@ export const requiredQueryDateOnly = z.preprocess((value) => {
 
 /** An optional three-letter currency code, normalised to upper case. */
 export const optionalQueryCurrency = () =>
-  z.preprocess((value) => {
-    const single = scalar(absent(value));
-    return typeof single === "string" ? single.trim().toUpperCase() : single;
-  }, z.string().regex(/^[A-Z]{3}$/).optional());
+  z.preprocess(
+    (value) => {
+      const single = scalar(absent(value));
+      return typeof single === "string" ? single.trim().toUpperCase() : single;
+    },
+    z
+      .string()
+      .regex(/^[A-Z]{3}$/)
+      .optional(),
+  );
 
 export const optionalQueryIntList = (maxItems: number, min: number, max: number) =>
   z.preprocess(

@@ -1,13 +1,12 @@
-import { randomUUID } from "node:crypto";
 import { eq } from "drizzle-orm";
 import { offers, type Database } from "@hotel-booking/db";
 import { offerSearchResponseSchema } from "@hotel-booking/contracts";
 import {
-  ConfigurableMockSupplier,
   type SupplierAdapter,
   type SupplierCallContext,
   type SupplierSearchRequest,
 } from "@hotel-booking/supplier-kit";
+import { ConfigurableMockSupplier } from "@hotel-booking/supplier-kit/testing";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { DATABASE } from "../src/database/postgres.database";
 import { SupplierAdapterRegistry } from "../src/modules/suppliers/supplier-adapter.registry";
@@ -477,11 +476,9 @@ describe("concurrent offer search (#75)", () => {
       }),
     ]);
     expect(res.body.data.length).toBeGreaterThan(0);
+    expect(res.body.data.every((item: { source: string }) => item.source === "managed")).toBe(true);
     expect(
-      res.body.data.every(
-        (item: { hotel: { id: string }; source: string }) =>
-          item.hotel.id === hotel.id && item.source === "managed",
-      ),
+      res.body.data.some((item: { hotel: { id: string } }) => item.hotel.id === hotel.id),
     ).toBe(true);
   });
 

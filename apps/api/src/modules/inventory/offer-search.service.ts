@@ -20,7 +20,10 @@ import { encodeScopedCursor, readNumberCursor } from "../../common/pagination/so
 import { pageSize } from "../../common/pagination/cursor-page";
 import { isUuid } from "../../common/utils/uuid";
 import { HotelsRepository, type HotelRecord } from "../../database/repositories/hotels.repository";
-import { SuppliersRepository, type Supplier } from "../../database/repositories/supplier.repository";
+import {
+  SuppliersRepository,
+  type Supplier,
+} from "../../database/repositories/supplier.repository";
 import { validateStay } from "../../domain/bookings/stay-validation";
 import type { OfferDraft, OfferSnapshot, RateOption } from "../../domain/inventory/offer";
 import { SupplierAdapterRegistry } from "../suppliers/supplier-adapter.registry";
@@ -120,7 +123,8 @@ function supplierDedupeKey(item: OfferSearchItem): string {
 }
 
 function isPreferredOffer(candidate: OfferSearchItem, existing: OfferSearchItem): boolean {
-  if (candidate.totalMinor !== existing.totalMinor) return candidate.totalMinor < existing.totalMinor;
+  if (candidate.totalMinor !== existing.totalMinor)
+    return candidate.totalMinor < existing.totalMinor;
   const candidateSupplier = candidate.supplier?.id ?? "";
   const existingSupplier = existing.supplier?.id ?? "";
   if (candidateSupplier !== existingSupplier) return candidateSupplier < existingSupplier;
@@ -426,14 +430,8 @@ export class OfferSearchService {
           expiresAt,
           metadata: { provider: supplier.key, boardBasis: raw.boardBasis },
         };
-        const snapshot = await this.offers.createQuoteFromDraft(
-          draft,
-          context.userId,
-          context.now,
-        );
-        items.push(
-          this.toSearchItem(snapshot, hotel, { id: supplier.key, name: supplier.name }),
-        );
+        const snapshot = await this.offers.createQuoteFromDraft(draft, context.userId, context.now);
+        items.push(this.toSearchItem(snapshot, hotel, { id: supplier.key, name: supplier.name }));
       } catch (error) {
         this.logger.warn(
           `Skipping a supplier offer from ${supplier.key} after ${
@@ -526,9 +524,7 @@ export class OfferSearchService {
     const cursor = readNumberCursor(query.cursor, scope);
     const sorted = sortOfferItems(filterOfferItems(items, query), sortOption);
     const afterCursor = cursor
-      ? sorted.filter((item) =>
-          isAfterOfferCursor(item, cursor.value, cursor.id, sortOption),
-        )
+      ? sorted.filter((item) => isAfterOfferCursor(item, cursor.value, cursor.id, sortOption))
       : sorted;
     const hasMore = afterCursor.length > limit;
     const data = hasMore ? afterCursor.slice(0, limit) : afterCursor;

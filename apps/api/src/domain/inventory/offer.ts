@@ -1,8 +1,4 @@
-import type {
-  CancellationPolicy,
-  PriceSnapshot,
-  PricingSnapshotV2,
-} from "@hotel-booking/pricing";
+import type { CancellationPolicy, PriceSnapshot, PricingSnapshotV2 } from "@hotel-booking/pricing";
 
 /** Where an offer's inventory comes from. Mirrors the database `inventory_source` enum. */
 export type InventorySource = "managed" | "supplier";
