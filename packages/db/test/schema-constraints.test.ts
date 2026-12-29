@@ -747,10 +747,17 @@ describe.skipIf(!url)("schema constraints on PostgreSQL", () => {
         ...overrides,
       };
       const names = Object.keys(columns);
-      const placeholders = names.map((_, index) => `$${index + 1}`).join(", ");
+      const placeholders = names
+        .map((name, index) => (name === "tiers" ? `$${index + 1}::jsonb` : `$${index + 1}`))
+        .join(", ");
+      const values = names.map((name) =>
+        name === "tiers" && typeof columns[name] !== "string"
+          ? JSON.stringify(columns[name])
+          : columns[name],
+      );
       return client.query(
         `insert into pricing_rules (${names.join(", ")}) values (${placeholders})`,
-        Object.values(columns),
+        values,
       );
     };
 
